@@ -87,6 +87,11 @@ class AlumnoController extends Controller
 
     public function create(Request $request, int $id_grupo = 0)
     {
+        $id_grupo = $id_grupo ?: $request->integer('id_grupo');
+        if ($id_grupo <= 0 || ! GrupoMaster::whereKey($id_grupo)->exists()) {
+            return redirect('/alumno/index')->with('error', 'Selecciona un grupo antes de registrar un alumno.');
+        }
+
         $model = new Alumno;
         $model->id_grupo = $id_grupo;
 
@@ -98,7 +103,7 @@ class AlumnoController extends Controller
                 app(AlumnoAccountService::class)->sync($model);
             });
 
-            return redirect('/grupo-master/index?id='.$model->id.'&id_grupo='.$id_grupo)
+            return redirect('/alumno/index?id_grupo='.$id_grupo)
                 ->with('success', 'Alumno creado. Usuario: nombre completo; contraseña inicial: matrícula.');
         }
 

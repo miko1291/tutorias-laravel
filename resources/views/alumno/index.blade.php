@@ -21,7 +21,7 @@
 <div class="alumno-index">
     <x-ui.page-header eyebrow="Gestión de alumnos" title="Alumnos" description="Listado de alumnos registrados.">
         <a class="btn btn-outline-primary" href="{{ route('alumno.importar') }}"><i class="fas fa-file-excel" aria-hidden="true"></i> Importar Excel</a>
-        <a class="btn btn-primary" href="{{ url('/alumno/create') }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Nuevo alumno</a>
+        <a class="btn btn-primary" href="{{ url('/alumno/create'.($grupoSeleccionado ? '/'.$grupoSeleccionado->id : '')) }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Nuevo alumno</a>
     </x-ui.page-header>
 
     <section class="alumnos-panel" aria-labelledby="alumnos-listado">
