@@ -37,7 +37,7 @@
     <div class="card ui-table-card">
         <div class="table-responsive">
             <table class="table ui-table mb-0">
-                <thead><tr><th>Alumno</th><th>Matrícula</th><th>Grupo / tutora o tutor</th><th>Correo</th><th>Situación</th></tr></thead>
+                <thead><tr><th>Alumno</th><th>Matrícula</th><th>Grupo / tutor</th><th>Correo</th><th>Situación</th></tr></thead>
                 <tbody>
                 @forelse($pendientes as $alumno)
                     <tr>
@@ -57,3 +57,4 @@
     <div class="mt-3">{{ $pendientes->links() }}</div>
 </div>
 @endsection
+

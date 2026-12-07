@@ -7,7 +7,7 @@
 .student-area-page {
     --student-blue: var(--tecm-blue);
     --student-accent: var(--tecm-blue);
-    --student-line: #e0e8ef;
+    --student-line: var(--tecm-blue-line);
     --student-muted: #63788a;
     max-width: 1160px;
     margin: 8px auto 48px;
@@ -174,3 +174,69 @@
     .student-area-page.expediente-formulario .itsva-caratula { background: #fff !important; color: var(--tecm-blue) !important; }
     .student-area-page.expediente-formulario .itsva-caratula h1, .student-area-page.expediente-formulario .itsva-eyebrow { color: var(--tecm-blue) !important; }
 }
+
+/* Vista de consulta del expediente del alumno */
+.pit-home-shell .pit-main>.pit-content:has(.student-area-page){width:100%;max-width:none!important;padding-right:clamp(18px,3vw,46px);padding-left:clamp(18px,3vw,46px)}
+.student-area-page{max-width:1480px;margin:8px auto 48px}
+.student-area-page .student-page-heading{min-height:82px;margin-bottom:17px}
+.student-area-page .student-page-heading h1{font-size:clamp(27px,3vw,36px);color:var(--tecm-blue)}
+.student-area-page .student-page-heading p{font-size:14px}
+.student-area-page .student-heading-help{display:flex;align-items:center;gap:13px;max-width:420px;padding:15px 18px;border:1px solid var(--tecm-blue-line);border-radius:13px;background:var(--tecm-blue-soft);color:var(--tecm-blue);text-decoration:none!important}
+.student-area-page .student-heading-help>i:first-child{font-size:21px}.student-area-page .student-heading-help>i:last-child{margin-left:auto;font-size:18px}
+.student-area-page .student-heading-help strong,.student-area-page .student-heading-help small{display:block}.student-area-page .student-heading-help strong{font-size:14px}.student-area-page .student-heading-help small{margin-top:4px;color:var(--tecm-blue);font-size:12px}
+.student-area-page .student-page-tabs{margin-bottom:18px;border-bottom:1px solid var(--tecm-blue-line);border-radius:0;background:transparent;padding:0;gap:8px}
+.student-area-page .student-page-tab{padding:12px 19px;border:1px solid transparent;border-bottom:3px solid transparent;border-radius:11px 11px 0 0;color:var(--tecm-blue);font-size:14px}
+.student-area-page .student-page-tab.is-current{border-color:var(--tecm-blue-line);border-bottom-color:var(--tecm-blue);color:var(--tecm-blue);box-shadow:none}
+.student-area-page .student-record-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;padding:15px 18px;margin-bottom:17px;border-radius:13px}
+.student-area-page .student-record-summary>div{padding:4px 10px;border-right:1px solid #e6edf4}
+.student-area-page .student-record-summary small{margin-bottom:5px;font-size:12px}.student-area-page .student-record-summary strong{font-size:14px;color:var(--tecm-blue)}
+.student-area-page .student-record-summary .student-button{margin-left:0}
+.student-area-page .student-status{padding:6px 11px;font-size:13px}
+.student-area-page .ficha-body{grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:18px}
+.student-area-page .ficha-nav{top:94px;max-height:calc(100dvh - 112px);padding:17px 14px;border-radius:13px;box-shadow:0 5px 18px #183e6408}
+.student-area-page .ficha-nav__title{padding:0 9px 9px;color:var(--tecm-blue)}
+.student-area-page .ficha-nav a{min-height:40px;font-size:13px;border-radius:8px}
+.student-area-page .ficha-nav li.is-active a{background:var(--tecm-blue);color:#fff;border-color:var(--tecm-blue)}
+.student-area-page .ficha-nav li.is-active a::before{color:#fff}
+.student-area-page .ficha-section{padding:22px 24px;border-radius:13px;background:#fff;box-shadow:0 4px 16px #183e6408}
+.student-area-page .ficha-section h2{font-size:18px;color:var(--tecm-blue)}
+.student-area-page .ficha-field{background:#f7fafe;border-color:#e6edf4}
+.student-area-page .ficha-label{font-size:12px}
+.student-area-page .ficha-badge{font-size:14px}
+@media(max-width:900px){.student-area-page .ficha-body{grid-template-columns:1fr}.student-area-page .ficha-nav{top:110px;max-height:none}}
+@media(max-width:760px){.pit-home-shell .pit-main>.pit-content:has(.student-area-page){padding-right:14px;padding-left:14px}.student-area-page .student-page-heading{align-items:flex-start;flex-direction:column;gap:12px}.student-area-page .student-heading-help{max-width:none;width:100%}.student-area-page .student-record-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.student-area-page .student-record-summary>div{border:0;padding:4px}.student-area-page .student-record-summary .student-button{grid-column:1/-1;width:100%}.student-area-page .student-page-tabs{width:100%;overflow-x:auto}.student-area-page .student-page-tab{flex:0 0 auto}.student-area-page .ficha-nav{top:110px}}
+@media(max-width:520px){.student-area-page .student-record-summary{grid-template-columns:1fr 1fr;padding:12px}.student-area-page .ficha-section{padding:17px}.student-area-page .student-page-tab{padding:10px 11px;font-size:12px}}
+
+/* Cabeceras de Mi perfil y Mi expediente alineadas con Actualizar expediente */
+.pit-home-shell .pit-main>.pit-content:has(.student-area-page){padding-top:12px}
+.student-area-page .student-heading-main{display:flex;align-items:center;gap:18px}
+.student-area-page .student-heading-icon{display:grid;place-items:center;flex:0 0 78px;width:78px;height:76px;border-radius:16px;background:var(--tecm-blue-soft);color:var(--tecm-blue);font-size:31px}
+.student-area-page .student-page-heading>div>div{min-width:0}
+.student-area-page .student-profile-banner{align-items:center;padding:22px 25px;border:1px solid var(--tecm-blue-line);border-radius:14px;background:#fff;color:#172f4e;box-shadow:0 5px 18px #183e6408}
+.student-area-page .student-profile-avatar{flex-basis:58px;height:58px;border:0;border-radius:14px;background:var(--tecm-blue-soft);color:var(--tecm-blue);font-size:1.45rem}
+.student-area-page .student-profile-banner h2{margin-bottom:5px;color:var(--tecm-blue);font-size:1.3rem}
+.student-area-page .student-profile-banner p{color:#526b80;font-size:.85rem}
+.student-area-page .student-profile-banner .student-status{margin-left:auto}
+.student-area-page .student-profile-grid{gap:18px;margin:18px 0}
+.student-area-page .student-info-card{border-color:#d8e4ef;border-radius:14px;padding:22px;background:#fff;box-shadow:0 4px 16px #183e6408}
+.student-area-page .student-card-heading{padding-bottom:14px}
+.student-area-page .student-card-heading>i{width:42px;height:42px;background:var(--tecm-blue-soft);color:var(--tecm-blue)}
+.student-area-page .student-card-heading h2{font-size:17px;color:var(--tecm-blue)}
+.student-area-page .student-data-row{grid-template-columns:minmax(130px,180px) minmax(0,1fr);padding:11px 0}
+.student-area-page .student-next-step{padding:18px 22px;border-radius:13px;background:var(--tecm-blue-soft)}
+.student-area-page .student-next-step h2{font-size:15px}
+.student-area-page .student-next-step p{font-size:13px}
+.student-area-page .student-record-summary{box-shadow:0 4px 16px #183e6408}
+.student-area-page .ficha-body{align-items:start}
+.student-area-page .ficha-content{min-width:0}
+.student-area-page .student-empty{border-color:var(--tecm-blue-line);border-style:solid;border-radius:14px;box-shadow:0 4px 16px #183e6408}
+@media(max-width:760px){.student-area-page .student-heading-main{align-items:flex-start;gap:12px}.student-area-page .student-heading-icon{flex-basis:60px;width:60px;height:58px;font-size:25px}.student-area-page .student-profile-banner{align-items:flex-start;padding:18px}.student-area-page .student-profile-banner .student-status{margin-left:0}.student-area-page .student-profile-grid{margin:14px 0}.student-area-page .student-info-card{padding:18px}.student-area-page .student-data-row{grid-template-columns:120px minmax(0,1fr);gap:10px}.student-area-page .student-next-step{padding:17px}}
+
+/* Unificación tipográfica y de pestañas entre las pantallas del expediente */
+.student-area-page{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.6;color:#263b50}
+.student-area-page .student-page-tabs{display:flex;align-items:stretch;justify-content:flex-start;gap:8px;width:100%;max-width:none;margin:0 0 18px;padding:0;overflow:visible;border:0;border-bottom:1px solid var(--tecm-blue-line);border-radius:0;background:transparent}
+.student-area-page .student-page-tab{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:9px;min-height:64px;padding:12px 20px 13px;border:1px solid transparent;border-bottom:3px solid transparent;border-radius:12px 12px 0 0;color:var(--tecm-blue);font-family:inherit;font-size:14px;font-weight:500;line-height:1.6;text-decoration:none;white-space:nowrap}
+.student-area-page .student-page-tab.is-current{border-color:var(--tecm-blue-line);border-bottom-color:var(--tecm-blue);background:#fff;color:var(--tecm-blue);font-weight:650;box-shadow:none}
+.student-area-page .student-page-tab:hover:not(.is-current){background:#ffffff80;color:var(--tecm-blue)}
+.student-area-page .student-page-tab:focus-visible{outline:3px solid var(--tecm-focus);outline-offset:-3px}
+@media(max-width:520px){.student-area-page .student-page-tab{min-height:56px;padding:10px 12px;font-size:12px}}

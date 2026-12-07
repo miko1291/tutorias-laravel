@@ -1,11 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Tomar lista')
-@section('breadcrumbs')
-    <li class="breadcrumb-item"><a href="{{ route('asistencia.index', ['id_grupo' => $grupo->id]) }}">Asistencia</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Tomar lista</li>
-@endsection
 @section('content')
-<div class="ui-resource-page">
+<div class="ui-resource-page attendance-take-list">
     <x-ui.page-header eyebrow="Seguimiento tutorial" title="Tomar lista" :description="$grupo->nombre">
         <a class="btn btn-outline-primary" href="{{ route('asistencia.index', ['id_grupo' => $grupo->id]) }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al historial</a>
     </x-ui.page-header>
@@ -19,16 +15,27 @@
                 <input class="form-control @error('fecha') is-invalid @enderror" id="fecha" name="fecha" type="date" value="{{ old('fecha', $fecha) }}" required>
                 @error('fecha')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
+            <div class="attendance-toolbar">
+                <div class="attendance-toolbar-note" id="attendanceSelectionCount" role="status" aria-live="polite"></div>
+                <div class="attendance-toolbar-actions">
+                    <button class="btn btn-outline-primary" id="selectAllPresent" type="button" @disabled($grupo->alumnos->isEmpty())><i class="fas fa-check-double" aria-hidden="true"></i> <span>Seleccionar todos</span></button>
+                </div>
+            </div>
         </div></div>
         <x-ui.list-panel title="Lista del grupo">
-            <table class="table ui-table">
+            <table class="table ui-table attendance-table">
                 <thead><tr><th scope="col">Alumno</th><th scope="col">Asistencia</th></tr></thead>
                 <tbody>
-                    @forelse ($grupo->alumnos->sortBy('apellidop') as $alumno)
+                    @forelse ($grupo->alumnos as $alumno)
                         <tr><td><strong>{{ $alumno->nombre_completo }}</strong><small class="d-block text-muted">{{ $alumno->matricula }}</small></td>
                             <td>
-                                <input type="hidden" name="estado[{{ $alumno->id }}]" value="0">
-                                <label class="ui-attendance-check" for="presente-{{ $alumno->id }}"><input id="presente-{{ $alumno->id }}" type="checkbox" name="estado[{{ $alumno->id }}]" value="1" aria-label="Presente: {{ $alumno->nombre_completo }}" @checked(old("estado.{$alumno->id}", $asistencias[$alumno->id] ?? false))> Presente</label>
+                                @php
+                                    $estadoActual = old('estado.'.$alumno->id, $asistencias[$alumno->id] ?? 0);
+                                @endphp
+                                <div class="ui-attendance-options" role="radiogroup" aria-label="Asistencia de {{ $alumno->nombre_completo }}">
+                                    <label class="ui-attendance-option is-present" for="presente-{{ $alumno->id }}"><input id="presente-{{ $alumno->id }}" type="radio" name="estado[{{ $alumno->id }}]" value="1" @checked((string) $estadoActual === '1')> Presente</label>
+                                    <label class="ui-attendance-option is-absent" for="ausente-{{ $alumno->id }}"><input id="ausente-{{ $alumno->id }}" type="radio" name="estado[{{ $alumno->id }}]" value="0" @checked((string) $estadoActual === '0')> Ausente</label>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -37,10 +44,77 @@
                 </tbody>
             </table>
         </x-ui.list-panel>
-        <div class="ui-form-actions mt-3">
-            <button class="btn btn-primary" type="submit" @disabled($grupo->alumnos->isEmpty())><i class="fas fa-save" aria-hidden="true"></i> Guardar asistencia</button>
-            <a class="btn btn-outline-secondary" href="{{ route('asistencia.index', ['id_grupo' => $grupo->id]) }}">Cancelar</a>
+        <div class="attendance-sticky-actions">
+            <div class="attendance-sticky-actions-inner">
+                <div class="attendance-sticky-summary"><strong>Lista de asistencia</strong><small id="attendanceStickyCount" aria-live="polite"></small></div>
+                <div class="attendance-sticky-buttons">
+                    <a class="btn btn-outline-secondary" href="{{ route('asistencia.index', ['id_grupo' => $grupo->id]) }}">Cancelar</a>
+                    <button class="btn btn-primary" type="submit" @disabled($grupo->alumnos->isEmpty())><i class="fas fa-save" aria-hidden="true"></i> Registrar asistencia</button>
+                </div>
+            </div>
         </div>
     </form>
 </div>
 @endsection
+@push('scripts')
+<script>
+(() => {
+    const checkboxes = [...document.querySelectorAll('.attendance-table input[type="radio"][value="1"]')];
+    const selectAll = document.getElementById('selectAllPresent');
+    const count = document.getElementById('attendanceSelectionCount');
+    if (!selectAll || !count) return;
+
+    const refresh = () => {
+        const selected = checkboxes.filter(input => input.checked).length;
+        const allSelected = checkboxes.length > 0 && selected === checkboxes.length;
+        count.textContent = `${selected} de ${checkboxes.length} alumnos marcados como presentes`;
+        document.getElementById('attendanceStickyCount').textContent = `${selected} de ${checkboxes.length} presentes`;
+        selectAll.querySelector('span').textContent = allSelected ? 'Desmarcar todos' : 'Seleccionar todos';
+        selectAll.setAttribute('aria-pressed', allSelected ? 'true' : 'false');
+        selectAll.classList.toggle('is-selected', allSelected);
+    };
+
+    selectAll.addEventListener('click', () => {
+        const allSelected = checkboxes.length > 0 && checkboxes.every(input => input.checked);
+        checkboxes.forEach(input => {
+            input.checked = !allSelected;
+            if (input.checked) input.dispatchEvent(new Event('change', { bubbles: true }));
+            else document.getElementById(input.id.replace('presente-', 'ausente-')).checked = true;
+        });
+        refresh();
+    });
+    document.querySelectorAll('.attendance-table input[type="radio"]').forEach(input => input.addEventListener('change', refresh));
+    refresh();
+})();
+</script>
+@endpush
+@push('styles')
+<style>
+.attendance-take-list{padding-bottom:110px}
+.attendance-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid #e5ebf1}
+.attendance-toolbar-note{color:#6f8295;font-size:.84rem}
+.attendance-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+.attendance-toolbar-actions .btn{white-space:nowrap}
+.attendance-toolbar-actions .btn.is-selected{border-color:#c7d8e8;background:#eef4f9;color:#45617b}
+.attendance-toolbar-actions .btn>i{margin-right:5px}
+.attendance-table{min-width:600px}
+.attendance-table tbody td:last-child{width:42%;}
+.ui-attendance-options{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ui-attendance-option{display:inline-flex;align-items:center;gap:7px;margin:0;padding:7px 11px;border:1px solid #dce5ee;border-radius:999px;background:#f8fafc;color:#47617a;font-size:.84rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.ui-attendance-option input{width:16px;height:16px;margin:0;accent-color:#1c68a2}
+.ui-attendance-option.is-present:has(input:checked){border-color:#b5e0c6;background:#eaf7ef;color:#187348}
+.ui-attendance-option.is-present input{accent-color:#218653}
+.ui-attendance-option.is-absent:has(input:checked){border-color:#e7c9c9;background:#fff1f1;color:#a33d3d}
+.ui-attendance-option.is-absent input{accent-color:#b74747}
+.attendance-sticky-actions{position:fixed;right:0;bottom:0;left:0;z-index:1020;border-top:1px solid #dce5ee;background:rgba(255,255,255,.97);box-shadow:0 -8px 24px rgba(20,48,75,.09);backdrop-filter:blur(10px)}
+.attendance-sticky-actions-inner{display:flex;width:min(100%,1320px);min-height:76px;align-items:center;justify-content:space-between;gap:20px;margin:auto;padding:12px 24px}
+.attendance-sticky-summary{display:flex;flex-direction:column;gap:3px;color:#173b5d}
+.attendance-sticky-summary strong{font-size:.9rem}
+.attendance-sticky-summary small{color:#6c8094;font-size:.8rem}
+.attendance-sticky-buttons{display:flex;align-items:center;gap:10px}
+.attendance-sticky-buttons .btn{white-space:nowrap}
+@media(max-width:700px){.attendance-toolbar{align-items:stretch;flex-direction:column}.attendance-toolbar-actions{justify-content:stretch}.attendance-toolbar-actions .btn{flex:1}}
+@media(max-width:600px){.attendance-sticky-actions-inner{min-height:68px;padding:10px 14px}.attendance-sticky-summary strong{font-size:.8rem}.attendance-sticky-summary small{font-size:.72rem}.attendance-sticky-buttons{gap:7px}.attendance-sticky-buttons .btn{padding:8px 10px;font-size:.78rem}}
+@media(max-width:480px){.attendance-toolbar-actions{flex-direction:column}.attendance-toolbar-actions .btn{width:100%}.attendance-sticky-actions-inner{align-items:stretch;flex-direction:column;gap:8px}.attendance-sticky-summary{flex-direction:row;justify-content:space-between;align-items:center}.attendance-sticky-buttons{display:grid;grid-template-columns:auto 1fr}.attendance-sticky-buttons .btn{width:100%}.attendance-take-list{padding-bottom:130px}.ui-attendance-options{gap:6px}.ui-attendance-option{padding:6px 9px;font-size:.8rem}}
+</style>
+@endpush

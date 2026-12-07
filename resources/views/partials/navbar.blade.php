@@ -1,7 +1,5 @@
 @php
     $navigationRoles = auth()->user()?->roles() ?? [];
-    $unreadNotifications = auth()->check() ? \App\Models\Notification::unreadCount(auth()->id()) : 0;
-    $notifBadge = $unreadNotifications ? ' <span class="badge badge-warning">'.$unreadNotifications.'</span>' : '';
 @endphp
 <nav class="navbar navbar-expand-pit navbar-dark pit-navbar" aria-label="Navegación principal">
     <a class="navbar-brand" href="{{ url('/') }}">{{ config('app.name') }}</a>
@@ -10,15 +8,13 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarMain">
         <ul class="navbar-nav ml-auto">
-            <li class="nav-item"><a class="nav-link" href="{{ url('/site/index') }}"><i class="bi bi-house-door" aria-hidden="true"></i> INICIO</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url(in_array('admin', $navigationRoles, true) ? '/admin/index' : '/site/index') }}"><i class="bi bi-house-door" aria-hidden="true"></i> INICIO</a></li>
             @if(auth()->check())
-                <li class="nav-item"><a class="nav-link" href="{{ url('/notification/index') }}"><i class="bi bi-bell" aria-hidden="true"></i> NOTIFICACIONES{!! $notifBadge !!}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url('/manual') }}"><i class="bi bi-book" aria-hidden="true"></i> AYUDA</a></li>
             @endif
             @if(!auth()->check())
                 <li class="nav-item"><a class="nav-link" href="{{ $ingresarUrl }}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> INGRESAR</a></li>
             @elseif(in_array('admin', $navigationRoles, true))
-                <li class="nav-item"><a class="nav-link" href="{{ url('/admin/index') }}"><i class="bi bi-speedometer2" aria-hidden="true"></i> PANEL</a></li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="{{ url('/admin/users') }}" id="navAdminGestion" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="bi bi-people-fill" aria-hidden="true"></i> GESTIÓN</a>
                     <div class="dropdown-menu" aria-labelledby="navAdminGestion">
@@ -31,8 +27,9 @@
                     </div>
                 </li>
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="{{ url('/admin/pat') }}" id="navAdminPrograma" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> SEGUIMIENTO</a>
+                    <a class="nav-link dropdown-toggle {{ request()->is('admin/dashboard*') || request()->is('admin/pat') || request()->is('admin/semanas') || request()->is('admin/performance') || request()->is('asistencia/*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}" id="navAdminPrograma" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> SEGUIMIENTO</a>
                     <div class="dropdown-menu" aria-labelledby="navAdminPrograma">
+                        <a class="dropdown-item {{ request()->is('admin/dashboard*') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard y reportes</a>
                         <a class="dropdown-item" href="{{ url('/admin/pat') }}"><i class="bi bi-journal-text" aria-hidden="true"></i> PAT</a>
                         <a class="dropdown-item" href="{{ url('/admin/semanas') }}"><i class="bi bi-calendar-week" aria-hidden="true"></i> Semanas</a>
                         <a class="dropdown-item" href="{{ url('/admin/performance') }}"><i class="bi bi-graph-up" aria-hidden="true"></i> Desempeño</a>
@@ -56,18 +53,23 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" id="navAdminConfiguracion" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="bi bi-gear" aria-hidden="true"></i> CONFIGURACIÓN</a>
                     <div class="dropdown-menu" aria-labelledby="navAdminConfiguracion">
+                        <a class="dropdown-item" href="{{ route('admin.banners') }}"><i class="bi bi-images" aria-hidden="true"></i> Banners del inicio</a>
+                        <a class="dropdown-item" href="{{ route('admin.theme') }}"><i class="bi bi-palette" aria-hidden="true"></i> Colores del sistema</a>
                         <a class="dropdown-item" href="{{ url('/manual') }}"><i class="bi bi-book" aria-hidden="true"></i> Manual de usuario</a>
                     </div>
                 </li>
+                @include('partials.notification-icon')
                 <li>@include('partials.logout-button')</li>
             @elseif(in_array('alumno', $navigationRoles, true))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/expediente/perfil') }}"><i class="bi bi-person" aria-hidden="true"></i> MI PERFIL</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url($expedienteUrl) }}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> MI EXPEDIENTE</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url('/expediente/index') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> ACTUALIZAR EXPEDIENTE</a></li>
+                @include('partials.notification-icon')
                 <li>@include('partials.logout-button')</li>
             @elseif(array_intersect(['psicologo', 'psicologa'], $navigationRoles))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/expediente-pregunta/index') }}"><i class="bi bi-ui-checks" aria-hidden="true"></i> DISEÑAR EXPEDIENTE</a></li>
                 @if(in_array('psicologo', $navigationRoles, true))<li class="nav-item"><a class="nav-link" href="{{ url('/asistencia/index') }}"><i class="bi bi-calendar-check" aria-hidden="true"></i> SEGUIMIENTO</a></li>@endif
+                @include('partials.notification-icon')
                 <li>@include('partials.logout-button')</li>
             @elseif(in_array('tutor', $navigationRoles, true))
                 @php
@@ -107,8 +109,10 @@
                         <a class="dropdown-item" href="{{ url('/manual') }}"><i class="bi bi-book" aria-hidden="true"></i> MANUAL DE USUARIO</a>
                     </div>
                 </li>
+                @include('partials.notification-icon')
                 <li>@include('partials.logout-button')</li>
             @else
+                @include('partials.notification-icon')
                 <li>@include('partials.logout-button')</li>
             @endif
         </ul>

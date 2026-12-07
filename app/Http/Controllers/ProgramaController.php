@@ -4,28 +4,40 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumno;
 use App\Models\Canalizacion;
+use App\Models\CicloEscolar;
 use App\Models\Criterio;
 use App\Models\Diagnostico;
 use App\Models\Evaluacion;
+use App\Models\LiberacionCredito;
+use App\Models\Notification;
 use App\Models\Pat;
 use App\Models\Performance;
 use App\Models\Semana;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ProgramaController extends Controller
 {
     public function diagnostico()
     {
-        $alumnos = $this->alumnosVisibles();
+        $alumnos = $this->alumnosVisibles()
+            ->load(['grupo.carrera', 'grupo.semestre', 'grupo.grupoLetra'])
+            ->sortBy(fn (Alumno $alumno): string => mb_strtolower(trim($alumno->apellidop.' '.$alumno->apellidom.' '.$alumno->nombres)))
+            ->values();
+        $grupos = $alumnos->pluck('grupo')->filter()->unique('id')->sortBy('nombre')->values();
+        $motivos = [1 => 'Repetición', 2 => 'Atrasada', 3 => 'Especial', 4 => 'Global'];
+        $grupoDiagnosticoSeleccionado = old('id_grupo', $grupos->count() === 1 ? $grupos->first()->id : '');
 
         return view('programa.index', [
             'titulo' => 'Diagnóstico',
-            'columnas' => ['Alumno', 'Motivo', 'Asignaturas', 'Otro', 'Especifique'],
-            'filas' => Diagnostico::with('alumno')->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Diagnostico $item): array => [$item->alumno->nombre_completo, $item->motivo, $item->asignaturas, $item->otro, $item->especifique]),
+            'columnas' => ['Alumno', 'Motivo', 'Asignaturas', 'Información complementaria', 'Especifique'],
+            'filas' => Diagnostico::with('alumno')->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Diagnostico $item): array => [$item->alumno->nombre_completo, $motivos[$item->motivo] ?? '—', $item->asignaturas, $item->otro, $item->especifique]),
             'formulario' => 'diagnostico',
             'alumnos' => $alumnos,
+            'gruposDiagnostico' => $grupos,
+            'grupoDiagnosticoSeleccionado' => (string) $grupoDiagnosticoSeleccionado,
         ]);
     }
 
@@ -34,11 +46,13 @@ class ProgramaController extends Controller
         $data = $request->validate([
             'id_alumno' => ['required', 'integer', Rule::exists('alumno', 'id')],
             'motivo' => ['required', 'integer', Rule::in([1, 2, 3, 4])],
-            'asignaturas' => ['required', 'string'],
-            'otro' => ['required', 'string'],
-            'especifique' => ['required', 'string'],
+            'asignaturas' => ['required', 'string', 'max:5000'],
+            'otro' => ['nullable', 'string', 'max:5000'],
+            'especifique' => ['nullable', 'string', 'max:5000'],
         ]);
         $this->authorizeAlumno((int) $data['id_alumno']);
+        $data['otro'] = $data['otro'] ?? '';
+        $data['especifique'] = $data['especifique'] ?? '';
         Diagnostico::create($data);
 
         return back()->with('success', 'Diagnóstico guardado correctamente.');
@@ -65,12 +79,15 @@ class ProgramaController extends Controller
     {
         $item = Diagnostico::findOrFail($id);
         $this->authorizeAlumno((int) $item->id_alumno);
-        $item->update($request->validate([
+        $data = $request->validate([
             'motivo' => ['required', 'integer', Rule::in([1, 2, 3, 4])],
-            'asignaturas' => ['required', 'string'],
-            'otro' => ['required', 'string'],
-            'especifique' => ['required', 'string'],
-        ]));
+            'asignaturas' => ['required', 'string', 'max:5000'],
+            'otro' => ['nullable', 'string', 'max:5000'],
+            'especifique' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $data['otro'] = $data['otro'] ?? '';
+        $data['especifique'] = $data['especifique'] ?? '';
+        $item->update($data);
 
         return redirect('/diagnostico/index')->with('success', 'Diagnóstico actualizado correctamente.');
     }
@@ -78,14 +95,48 @@ class ProgramaController extends Controller
     public function evaluacion()
     {
         $alumnos = $this->alumnosVisibles();
+        $alumnos->load(['grupo.periodo.ciclo', 'grupo.carrera', 'grupo.semestre', 'grupo.grupoLetra']);
+        $ciclos = CicloEscolar::whereHas('periodos')->orderByDesc('fecha_inicial')->get();
+        $esAdministrador = Auth::user()->hasRole('admin');
+        $historialCreditos = LiberacionCredito::with(['alumno.grupo.periodo.ciclo', 'periodo', 'ciclo'])
+            ->whereIn('id_alumno', $alumnos->pluck('id'))
+            ->whereNotNull('id_ciclo')
+            ->orderByDesc('updated_at')
+            ->get();
+        $creditosPorAlumnoCiclo = $historialCreditos->groupBy('id_alumno')->map(fn ($registros) => $registros->mapWithKeys(fn (LiberacionCredito $registro): array => [$registro->id_ciclo => (int) $registro->creditos])->all())->all();
+        $creditosRegistrados = $esAdministrador
+            ? $historialCreditos
+            : $historialCreditos->filter(fn (LiberacionCredito $registro): bool => (int) $registro->alumno?->grupo?->periodo?->id_ciclo === $registro->id_ciclo)->values();
+        $alumnosElegiblesPorGrupo = $alumnos
+            ->filter(fn (Alumno $alumno): bool => $alumno->grupo && $alumno->grupo->periodo?->ciclo)
+            ->groupBy('id_grupo')
+            ->map(fn ($integrantes) => $integrantes->map(fn (Alumno $alumno): array => [
+                'id' => (int) $alumno->id,
+                'nombre' => $alumno->nombre_completo,
+                'matricula' => (string) $alumno->matricula,
+                'creditosPorCiclo' => $creditosPorAlumnoCiclo[$alumno->id] ?? [],
+                'creditosCompletados' => count(array_filter($creditosPorAlumnoCiclo[$alumno->id] ?? [], fn ($credito): bool => (int) $credito === 1)),
+            ])->values()->all())->all();
+        $gruposDisponibles = $alumnos
+            ->map(fn (Alumno $alumno) => $alumno->grupo)
+            ->filter(fn ($grupo): bool => $grupo && $grupo->periodo?->ciclo)
+            ->unique('id')
+            ->sortBy(fn ($grupo): string => mb_strtolower($grupo->nombre))
+            ->values();
 
         return view('programa.index', [
-            'titulo' => 'Evaluación',
+            'titulo' => 'Liberación de crédito',
             'columnas' => ['Alumno', 'Criterio', 'Calificación'],
             'filas' => Evaluacion::with(['alumno', 'criterio'])->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Evaluacion $item): array => [$item->alumno->nombre_completo, $item->criterio->nombre, $item->calificacion]),
             'formulario' => 'evaluacion',
             'alumnos' => $alumnos,
             'criterios' => Criterio::orderBy('id')->get(),
+            'creditosRegistrados' => $creditosRegistrados,
+            'totalCreditos' => LiberacionCredito::ANIOS_REQUERIDOS,
+            'ciclos' => $ciclos,
+            'esAdministrador' => $esAdministrador,
+            'gruposDisponibles' => $gruposDisponibles,
+            'alumnosElegiblesPorGrupo' => $alumnosElegiblesPorGrupo,
         ]);
     }
 
@@ -153,7 +204,35 @@ class ProgramaController extends Controller
             'cuerpo' => ['required', 'string'],
         ]);
         $this->authorizeAlumno((int) $data['id_alumno']);
-        Canalizacion::create($data);
+        $alumno = Alumno::findOrFail((int) $data['id_alumno']);
+
+        DB::transaction(function () use ($data, $alumno): void {
+            Canalizacion::create($data);
+
+            if ((int) $data['estatus'] !== 1) {
+                return;
+            }
+
+            $administradores = DB::table('user as U')
+                ->join('auth_assignment as AA', 'U.id', '=', 'AA.user_id')
+                ->where('AA.item_name', 'admin')
+                ->where('U.status', \App\Models\User::STATUS_ACTIVE)
+                ->distinct()
+                ->pluck('U.id');
+
+            $mensaje = 'El alumno '.$alumno->nombre_completo.' (matrícula '.$alumno->matricula.') fue canalizado. Asunto: '.$data['asunto'].'. '.$data['cuerpo'];
+
+            foreach ($administradores as $administradorId) {
+                Notification::create([
+                    'user_id' => $administradorId,
+                    'title' => 'Alumno canalizado',
+                    'message' => $mensaje,
+                    'type' => 'info',
+                    'url' => '/canalizacion/index',
+                    'created_at' => time(),
+                ]);
+            }
+        });
 
         return back()->with('success', 'Canalización guardada correctamente.');
     }
@@ -224,12 +303,21 @@ class ProgramaController extends Controller
             return Alumno::orderBy('apellidop')->orderBy('nombres')->get();
         }
 
-        return Alumno::where('id_user', Auth::id())->orWhereIn('id_grupo', $this->gruposDelTutor())->orderBy('apellidop')->get();
+        return Alumno::whereIn('id_grupo', $this->gruposDelTutor())
+            ->orderBy('nombres')
+            ->orderBy('apellidop')
+            ->orderBy('apellidom')
+            ->get();
     }
 
     private function gruposDelTutor()
     {
-        return Auth::user()->tutor?->grupoMasters()->pluck('id') ?? collect();
+        $tutor = Auth::user()->tutor;
+        $grupoSeleccionado = (int) session('id_grupo');
+
+        return $tutor && $grupoSeleccionado > 0
+            ? $tutor->grupoMasters()->where('grupo_master.id', $grupoSeleccionado)->pluck('grupo_master.id')
+            : collect();
     }
 
     private function authorizeAlumno(int $id): void

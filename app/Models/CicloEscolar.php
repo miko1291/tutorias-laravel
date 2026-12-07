@@ -9,8 +9,6 @@ class CicloEscolar extends Model
 {
     protected $table = 'ciclo_escolar';
 
-    public $timestamps = false;
-
     protected $fillable = ['nombre', 'fecha_inicial', 'fecha_final', 'id_estatus'];
 
     protected $casts = ['id_estatus' => 'integer', 'fecha_inicial' => 'date', 'fecha_final' => 'date'];

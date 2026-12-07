@@ -8,3 +8,222 @@
 @media(max-width:650px){.portal-hero{grid-template-columns:1fr;padding:26px}.portal-hero>.portal-primary{justify-self:start}.portal-cards,.portal-support,.auth-layout,.guide-layout{grid-template-columns:1fr}.portal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-bottom{flex-direction:column}.auth-page{margin:12px auto 30px}.auth-story{padding:0}.auth-story h1{font-size:32px;margin-top:5px}.auth-photo{display:none}.auth-brand{margin-bottom:24px}.auth-layout{gap:24px}.auth-panel{padding:22px}.guide-toc{position:static;max-height:none}.guide-chapter{padding:23px}.guide-tabs a{flex:1;text-align:center}.portal-section-heading{align-items:flex-start}}
 @media print{.guide-page .portal-hero{padding:0;border:0}.guide-page .portal-hero>button,.guide-tabs,.guide-toc,.guide-page .guide-actions,body:has(.guide-page)>header,body:has(.guide-page) .pit-site-footer,body:has(.guide-page) .breadcrumb{display:none!important}.guide-layout{display:block}.guide-chapter{border:0;padding:12px 0;break-inside:auto}.guide-print{display:block}.guide-page{font-size:11pt;max-width:none}.guide-chapter h2{font-size:16pt;break-after:avoid}.guide-chapter li{break-inside:avoid}body:has(.guide-page) main.container{width:100%;max-width:none;padding:0}.guide-tip{border:1px solid #ccc;background:none}}
 .auth-recovery{max-width:560px}.auth-recovery h1{font-size:27px;font-weight:750;line-height:1.3;color:var(--tecm-blue);margin:0 0 12px}.auth-recovery .auth-brand{margin-bottom:24px}
+
+/* Manuales: misma identidad visual que las pantallas renovadas del portal. */
+.guide-page{--guide-ink:#142b48;--guide-title:#102e50;--guide-muted:#526b80;--guide-line:#d8e4ef;max-width:1450px;margin:8px auto 48px;color:var(--guide-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.guide-page *,.guide-page *::before,.guide-page *::after{box-sizing:border-box}
+.guide-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 20px;padding:24px 28px;background:#fff;border:1px solid var(--guide-line);border-radius:16px;box-shadow:0 5px 20px #153b600b}
+.guide-heading-main{display:flex;align-items:center;gap:20px;min-width:0}
+.guide-heading-icon{display:grid;place-items:center;flex:0 0 68px;width:68px;height:68px;border-radius:18px;background:#e1edfa;color:var(--tecm-blue);font-size:29px}
+.guide-heading .portal-kicker{margin:0 0 4px;color:var(--tecm-blue)}
+.guide-heading h1{margin:0 0 5px;color:var(--guide-title);font-size:clamp(27px,3vw,36px);font-weight:750;line-height:1.2;letter-spacing:-.03em}
+.guide-heading p{margin:0;color:var(--guide-muted);font-size:15px}
+.guide-print-button{flex:0 0 auto;min-height:46px}
+.guide-tabs{display:flex;gap:5px;width:fit-content;max-width:100%;margin:0 0 20px;padding:5px;overflow-x:auto;border:1px solid var(--guide-line);border-radius:11px;background:#eaf0f5}
+.guide-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 16px;border:0;border-radius:7px;background:transparent;color:#526b80;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.guide-tabs a:hover{background:#ffffff99;color:#15558f}
+.guide-tabs a[aria-current]{background:#fff;color:var(--tecm-blue);box-shadow:0 2px 5px #173f6b0d}
+.guide-layout{grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:20px;align-items:start}
+.guide-toc{top:88px;max-height:calc(100dvh - 108px);padding:16px;border-color:var(--guide-line);border-radius:14px;box-shadow:0 4px 16px #16395c0a}
+.guide-toc-title{display:flex;align-items:center;gap:9px;padding:3px 4px 13px;border-bottom:1px solid #e7edf4;color:var(--guide-title)}
+.guide-toc-title i{color:var(--tecm-blue);font-size:17px}
+.guide-toc-title strong{font-size:14px}
+.guide-toc a{display:flex;align-items:flex-start;gap:10px;padding:10px 9px;border-bottom:1px solid #edf2f7;border-radius:8px;color:#435d78;font-size:13px;line-height:1.45;text-decoration:none;transition:background .15s,color .15s}
+.guide-toc a:last-child{border-bottom:0}
+.guide-toc a span{flex:0 0 27px;display:grid;place-items:center;min-height:24px;border-radius:7px;background:#e8f0f9;color:var(--tecm-blue);font-size:11px;font-weight:750}
+.guide-toc a:hover,.guide-toc a:focus-visible{background:#f1f7fd;color:var(--tecm-blue)}
+.guide-chapter{margin-bottom:16px;padding:26px 30px;border-color:var(--guide-line);border-radius:14px;box-shadow:0 4px 16px #16395c0a;scroll-margin-top:88px}
+.guide-chapter-heading{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.guide-chapter-number{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#e1edfa;color:#15558f;font-size:14px;font-weight:750}
+.guide-chapter .portal-kicker{margin:0 0 3px;color:var(--tecm-blue)}
+.guide-chapter h2{margin:0;color:var(--guide-title);font-size:21px;font-weight:750;line-height:1.3;letter-spacing:-.02em}
+.guide-chapter p{color:#435d78;font-size:15px;line-height:1.7}
+.guide-chapter ol{margin:16px 0 0;padding-left:22px}
+.guide-chapter li{margin:10px 0;padding-left:5px;color:#263b50;font-size:14px;line-height:1.7}
+.guide-tip{display:flex;align-items:flex-start;gap:12px;margin-top:20px;padding:14px 16px;border:1px solid #deebf7;border-left:3px solid var(--tecm-blue);border-radius:10px;background:#f1f7fd;color:var(--tecm-blue);font-size:13px}
+.guide-tip>i{margin-top:2px;color:var(--tecm-blue);font-size:17px}
+.guide-tip strong{display:block;margin-bottom:3px;color:#102e50}
+.guide-tip p{margin:0;color:#435d78;font-size:13px;line-height:1.6}
+.guide-actions{padding-top:4px}
+.guide-page a:focus-visible,.guide-page button:focus-visible{outline:3px solid var(--tecm-focus);outline-offset:3px}
+@media(max-width:900px){.guide-layout{grid-template-columns:minmax(200px,230px) minmax(0,1fr);gap:15px}.guide-heading{padding:22px}.guide-chapter{padding:23px}}
+@media(max-width:650px){.guide-page{margin-top:4px}.guide-heading{align-items:flex-start;flex-direction:column;gap:16px;padding:19px;border-radius:14px}.guide-heading-main{align-items:flex-start;gap:13px}.guide-heading-icon{flex-basis:52px;width:52px;height:52px;border-radius:14px;font-size:23px}.guide-heading h1{font-size:25px}.guide-heading p{font-size:13px}.guide-print-button{width:100%}.guide-tabs{width:100%;margin-bottom:15px}.guide-tabs a{flex:0 0 auto;padding:8px 13px}.guide-layout{grid-template-columns:minmax(0,1fr);gap:14px}.guide-toc{position:static;max-height:none;padding:13px}.guide-toc a{padding:8px}.guide-chapter{padding:19px;margin-bottom:13px}.guide-chapter h2{font-size:19px}.guide-chapter p,.guide-chapter li{font-size:14px}}
+@media print{.guide-page{max-width:none;margin:0;color:#142b48;font-size:11pt}.guide-heading{padding:0 0 12px;border:0;border-radius:0;box-shadow:none}.guide-heading-icon,.guide-print-button,.guide-tabs,.guide-toc,.guide-actions,body:has(.guide-page)>header,body:has(.guide-page) .pit-site-footer,body:has(.guide-page) .breadcrumb{display:none!important}.guide-heading h1{font-size:22pt}.guide-layout{display:block}.guide-chapter{margin:0;padding:12px 0;border:0;border-radius:0;box-shadow:none;break-inside:auto}.guide-chapter-heading{break-after:avoid}.guide-chapter h2{font-size:16pt}.guide-chapter li{break-inside:avoid}.guide-print{display:block}.guide-tip{border:1px solid #ccc;background:none}body:has(.guide-page) main.container{width:100%;max-width:none;padding:0}}
+
+/* Equilibra las tarjetas de ayuda con los accesos del inicio estudiantil. */
+@media(min-width:1200px){.pit-home-shell .portal-student-help{grid-template-columns:minmax(0,1fr);align-items:stretch}.pit-home-shell .portal-student-help .portal-panel{display:flex;flex-direction:column;min-width:0;height:100%;padding:18px}.pit-home-shell .portal-student-help .portal-panel h2{font-size:17px}.pit-home-shell .portal-student-help .portal-panel p{line-height:1.55}.pit-home-shell .portal-student-help .portal-panel .portal-secondary{margin-top:auto}}
+.pit-home-shell .portal-student-tutor-inline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;margin-top:11px;color:#526b80;font-size:12px;line-height:1.45}.pit-home-shell .portal-student-tutor-inline>i{color:var(--tecm-blue);font-size:15px}.pit-home-shell .portal-student-tutor-inline>span b{color:var(--tecm-blue);font-weight:700}.pit-home-shell .portal-student-tutor-inline .portal-tutor-inline-group{padding-left:12px;border-left:1px solid var(--tecm-blue-line);color:#63788a}.pit-home-shell .portal-student-tutor-inline a{display:inline-flex;align-items:center;gap:5px;color:var(--tecm-blue);text-decoration:none;overflow-wrap:anywhere}.pit-home-shell .portal-student-tutor-inline a:hover{text-decoration:underline}.pit-home-shell .portal-student-tutor-inline a:focus-visible{outline:2px solid var(--tecm-focus);outline-offset:2px;border-radius:3px}
+@media(max-width:650px){.pit-home-shell .portal-student-tutor-inline{gap:4px 8px;margin-top:8px;font-size:11px}.pit-home-shell .portal-student-tutor-inline .portal-tutor-inline-group{padding-left:8px}}
+@media(min-width:651px) and (max-width:900px){.pit-home-shell .portal-student-help{grid-template-columns:minmax(0,1fr)}}
+
+/* Inicio con navegación lateral del portal de tutorías */
+body.pit-home-shell{display:block!important;min-height:100vh;background:#eef3f9;color:#14243e}
+.pit-home-sidebar{position:fixed;z-index:10;inset:0 auto 0 0;display:flex;flex-direction:column;width:280px;height:100vh;height:100dvh;overflow-y:auto;padding:27px 18px 20px;background:linear-gradient(155deg,#102b49 0%,#0b2340 72%,#102e4d 100%);color:#fff}
+.pit-home-brand{display:flex;align-items:center;gap:13px;padding:4px 12px 22px;color:#fff!important;text-decoration:none!important}
+.pit-home-brand img{width:49px;height:49px;object-fit:contain;filter:brightness(0) invert(1)}
+.pit-home-brand strong{display:block;font-size:21px;line-height:1.15}.pit-home-brand small{display:block;font-size:11px;line-height:1.35;color:#d5e1ee}
+.pit-home-divider{height:1px;margin:0 12px 21px;background:#ffffff38}.pit-sidebar-title{margin:0 12px 19px;font-size:17px;font-weight:750;color:#fff}
+.pit-home-nav{display:grid;gap:5px}.pit-home-nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:10px 14px;border-radius:11px;color:#eef5fc;text-decoration:none;font-weight:550;transition:background .15s ease}.pit-home-nav a i{width:22px;font-size:19px;text-align:center}.pit-home-nav a:hover,.pit-home-nav a.is-active{background:#ffffff2c;color:#fff}.pit-home-nav a.is-active{font-weight:700}
+.pit-sidebar-account{display:flex;align-items:center;gap:11px;margin-top:auto;padding:16px 8px 0;border-top:1px solid #ffffff38}.pit-sidebar-account strong,.pit-sidebar-account small{display:block}.pit-sidebar-account strong{font-size:13px}.pit-sidebar-account small{font-size:11px;color:#d5e1ee}.pit-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#ffffff32;font-size:21px}
+.pit-home-workspace{min-width:0;margin-left:280px}.pit-home-topbar{position:sticky;z-index:5;top:0;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:10px clamp(20px,3vw,38px);background:var(--tecm-blue);border-bottom:1px solid #ffffff20;backdrop-filter:blur(12px)}.pit-home-topbar>strong{font-size:21px;color:#14243e}.pit-home-topbar nav{display:flex;align-items:center;gap:18px}.pit-topbar-action{display:inline-flex;align-items:center;gap:8px;color:#263c58;text-decoration:none!important;font-size:14px}.pit-topbar-action i{font-size:19px}.pit-topbar-user{display:flex;align-items:center;gap:7px;padding-left:17px;border-left:1px solid #d7e0eb;color:#253c58;font-size:13px}.pit-topbar-user i{font-size:25px}.pit-home-topbar .logout{padding:6px 10px!important;border:1px solid #d7e0eb;border-radius:7px;color:#263c58!important;font-size:12px}.pit-home-shell .pit-main>.container{width:100%;max-width:none!important;padding:25px clamp(18px,2.1vw,30px) 38px}.pit-home-shell .portal-page{max-width:1500px;margin:0 auto 25px}.pit-home-shell .portal-hero{min-height:185px;border-top:0;border-radius:16px;box-shadow:0 5px 20px #153b600b}.pit-home-shell .portal-content-grid{grid-template-columns:minmax(0,1fr) minmax(260px,320px)}.pit-home-shell .portal-card,.pit-home-shell .portal-state,.pit-home-shell .portal-metric,.pit-home-shell .portal-panel{box-shadow:0 4px 16px #16395c0a}.pit-home-shell .portal-panel{background:#fff}.pit-home-shell .student-carousel{margin-bottom:22px}
+@media(max-width:900px){.pit-home-workspace{margin-left:220px}.pit-home-sidebar{width:220px;padding-right:12px;padding-left:12px}.pit-home-shell .portal-content-grid{grid-template-columns:1fr}.pit-home-shell .portal-support{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.pit-home-workspace{margin-left:0}.pit-home-sidebar{position:relative;height:auto;padding:12px 14px}.pit-home-brand{padding:0 5px 9px}.pit-home-brand img{width:38px;height:38px}.pit-home-divider,.pit-sidebar-title,.pit-sidebar-account{display:none}.pit-home-nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0 0}.pit-home-nav a{flex:0 0 auto;min-height:40px;padding:8px 10px;font-size:12px}.pit-home-nav a i{font-size:16px;width:auto}.pit-home-topbar{position:relative;min-height:56px;padding:9px 14px}.pit-home-topbar>strong{font-size:17px}.pit-home-topbar nav{gap:10px}.pit-topbar-action span,.pit-topbar-user{display:none}.pit-home-topbar .logout{padding:5px 7px!important}.pit-home-shell .pit-main>.container{padding:16px 13px 26px}.pit-home-shell .portal-hero{min-height:0;padding:22px}.pit-home-shell .portal-support{grid-template-columns:1fr}.pit-home-shell .portal-cards{grid-template-columns:1fr}.pit-home-shell .portal-bottom{font-size:12px}}
+
+/* Pantalla de acceso: identidad institucional sin fotografía */
+.auth-access-page{position:relative;isolation:isolate;width:100vw;max-width:none;min-height:100vh;margin:0 0 0 calc(50% - 50vw);padding:24px clamp(28px,5vw,88px);background:#f7f9fc}
+.auth-access-page:before{content:"";position:absolute;z-index:-1;inset:0 50% 0 0;background:var(--tecm-blue)}
+
+
+.auth-access-page .auth-layout{max-width:1440px;margin:auto;grid-template-columns:minmax(0,1fr) minmax(460px,1fr);gap:clamp(36px,6vw,100px);min-height:calc(100vh - 110px)}
+.auth-access-page .auth-story{padding:36px 0;color:#fff}
+.auth-access-page .auth-story .portal-kicker{color:#d5b765}
+.auth-access-page .auth-story-logo{display:grid;place-items:center;width:min(300px,70vw);aspect-ratio:1;margin:36px 0 20px;background:#fff;border-radius:50%;box-shadow:0 18px 46px #061b2e66;overflow:hidden}
+.auth-access-page .auth-story-logo img{display:block;width:90%;height:90%;object-fit:contain}
+.auth-access-page .auth-story h1{color:#fff;margin:0 0 16px;font-size:clamp(32px,4vw,48px)}
+.auth-access-page .auth-story p{color:#e2eaf2;max-width:48ch;font-size:17px}
+.auth-access-page .auth-panel{border-color:#d7dee7;border-radius:24px;padding:clamp(28px,4vw,56px);box-shadow:0 18px 60px #102c4514}
+.auth-access-page .auth-panel h2{font-size:clamp(26px,3vw,36px)}
+.auth-access-page .auth-role{padding:20px 18px;border-radius:14px}
+.auth-access-page .auth-role strong{font-size:18px}
+.auth-access-page .auth-role small{font-size:14px}
+.auth-access-page .auth-help{font-size:14px}
+@media(max-width:900px){.auth-access-page{background:linear-gradient(180deg,var(--tecm-blue) 0 480px,#f7f9fc 480px 100%)}.auth-access-page:before{display:none}.auth-access-page .auth-layout{grid-template-columns:1fr;gap:20px;min-height:0}.auth-access-page .auth-story{padding:20px 0}.auth-access-page .auth-story-logo{width:210px;margin:24px 0 16px}.auth-access-page .auth-panel{max-width:700px;width:100%;margin:0 auto}}
+@media(max-width:650px){.auth-access-page{padding:18px 18px 28px;background:linear-gradient(180deg,var(--tecm-blue) 0 425px,#f7f9fc 425px 100%)}.auth-access-page .auth-layout{gap:18px}.auth-access-page .auth-story{padding:8px 0}.auth-access-page .auth-story-logo{width:160px;margin:18px 0 12px}.auth-access-page .auth-story h1{font-size:32px}.auth-access-page .auth-panel{padding:22px;border-radius:18px}.auth-access-page .auth-role{padding:16px 14px}}
+
+/* Ajustes finales de acceso y cabeceras por perfil */
+.auth-access-page{margin-top:-25px}
+.portal-hero-heading{display:flex;align-items:center;gap:18px;min-width:0}
+.portal-hero-icon{display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border:1px solid var(--tecm-blue-line);border-radius:18px;background:var(--tecm-blue-soft);color:var(--tecm-blue);font-size:29px}
+@media(max-width:650px){.portal-hero-heading{gap:12px}.portal-hero-icon{flex-basis:52px;width:52px;height:52px;border-radius:15px;font-size:24px}}
+
+/* Alineación final de la portada de acceso */
+.auth-access-page{margin-bottom:-25px}
+.auth-access-page .auth-story{display:flex;flex-direction:column;align-items:center;text-align:center}
+.auth-access-page .auth-story .portal-kicker{text-align:center}
+.auth-access-page .auth-story-logo{margin-left:auto;margin-right:auto}
+.auth-access-page .auth-story p{margin-left:auto;margin-right:auto;text-align:center}
+
+
+/* Elimina el borde superior residual de la portada de acceso */
+html:has(.auth-access-page),body.pit-auth-shell:has(.auth-access-page),body.pit-auth-shell:has(.auth-access-page) main,.auth-access-page{border-top:0!important;outline:0!important;box-shadow:none!important}
+
+
+
+
+
+/* Pantallas de inicio de sesión por perfil */
+.auth-access-page .auth-profile-icon{display:grid;place-items:center;width:min(230px,62vw);aspect-ratio:1;margin:36px auto 20px;border-radius:50%;background:#fff;color:var(--tecm-blue);box-shadow:0 18px 46px #061b2e66;font-size:92px}
+.auth-access-page .auth-profile-icon i{line-height:1}
+@media(max-width:900px){.auth-access-page .auth-profile-icon{width:210px;margin:24px auto 16px}}
+@media(max-width:650px){.auth-access-page .auth-profile-icon{width:160px;margin:18px auto 12px;font-size:68px}}
+
+/* Panel de alumno: estado y avisos en la primera fila */
+.pit-home-shell .portal-student-dashboard{display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,.95fr);gap:16px 18px;align-items:start}
+.pit-home-shell .portal-student-main-column,.pit-home-shell .portal-student-sidebar{display:grid;align-content:start;gap:16px;min-width:0}
+.pit-home-shell .portal-student-status{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:15px;min-height:150px;margin:0;padding:22px 24px;background:#fff;border:1px solid #d6e1eb;border-left:5px solid #4ca567;border-radius:14px}
+.pit-home-shell .portal-student-status.is-pending{border-left-color:#d39a3d}
+.pit-home-shell .portal-student-status>i{display:grid;place-items:center;width:54px;height:54px;border-radius:14px;background:var(--tecm-blue-soft);color:var(--tecm-blue);font-size:26px}
+.pit-home-shell .portal-student-status>div>strong{display:block;margin-bottom:6px;font-size:18px;color:#14243e}
+.pit-home-shell .portal-status-pill{display:inline-flex;align-items:center;gap:7px;margin-bottom:7px;padding:5px 13px;border-radius:999px;background:#d8f0e3;color:#246b48;font-size:14px;font-weight:750}
+.pit-home-shell .portal-student-status.is-pending .portal-status-pill{background:#fff0d6;color:#825d21}
+.pit-home-shell .portal-status-pill i{font-size:13px}
+.pit-home-shell .portal-student-status p{margin:0;color:#526b80;font-size:13px;line-height:1.5}
+.pit-home-shell .portal-status-link{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 13px;border:1px solid var(--tecm-blue-line);border-radius:8px;color:var(--tecm-blue);font-size:13px;font-weight:700;text-decoration:none}
+.pit-home-shell .portal-status-link:hover{background:#f0f5fa}
+.pit-home-shell .portal-student-notices{margin:0;padding:18px 20px;background:#fff}
+.pit-home-shell .portal-student-notices h2{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid #dce6ed;font-size:17px}
+.pit-home-shell .portal-student-notices h2 i{font-size:20px}
+.pit-home-shell .portal-notice{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #e4ebf1;color:#14243e;text-decoration:none}
+.pit-home-shell .portal-notice:hover strong{text-decoration:underline}
+.pit-home-shell .portal-notice-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:var(--tecm-blue-soft);color:var(--tecm-blue);font-size:18px}
+.pit-home-shell .portal-notice strong,.pit-home-shell .portal-notice small{display:block}
+.pit-home-shell .portal-notice strong{font-size:13px;line-height:1.35}
+.pit-home-shell .portal-notice small{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#5e7186;font-size:12px;line-height:1.35}
+.pit-home-shell .portal-notice-empty{margin:16px 0;color:#667b8d;font-size:13px}
+.pit-home-shell .portal-notices-all{display:flex;justify-content:flex-end;align-items:center;gap:7px;padding-top:11px;color:var(--tecm-blue);font-size:13px;text-decoration:none}
+.pit-home-shell .portal-student-activities{min-width:0;margin:0}
+.pit-home-shell .portal-student-activities .portal-section-heading{margin:0 0 12px 3px}
+.pit-home-shell .portal-student-activities .portal-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pit-home-shell .portal-student-activities .portal-card{min-height:92px;align-items:center;padding:15px 16px}
+.pit-home-shell .portal-student-activities .portal-card-icon{flex-basis:48px;width:48px;height:48px;font-size:20px}
+.pit-home-shell .portal-student-activities .portal-card strong{font-size:15px}
+.pit-home-shell .portal-student-help{display:grid;grid-template-columns:1fr;gap:12px}
+.pit-home-shell .portal-student-help .portal-panel{margin:0;padding:17px 20px}
+.pit-home-shell .portal-student-help .portal-panel p{margin:8px 0 13px}
+.pit-home-shell .portal-bottom{margin-top:22px;padding-top:17px}
+@media(max-width:900px){.pit-home-shell .portal-student-dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "notices" "activities" "groups" "help"}.pit-home-shell .portal-student-main-column,.pit-home-shell .portal-student-sidebar,.pit-home-shell .portal-student-help{display:contents}.pit-home-shell .portal-student-status{grid-area:status;min-height:0}.pit-home-shell .portal-student-notices{grid-area:notices}.pit-home-shell .portal-student-activities{grid-area:activities}.pit-home-shell .portal-tutor-groups{grid-area:groups}.pit-home-shell .portal-student-help .portal-panel:last-child{grid-area:help}}
+@media(max-width:650px){.pit-home-shell .portal-student-status{grid-template-columns:43px minmax(0,1fr);gap:11px;padding:16px}.pit-home-shell .portal-student-status>i{width:43px;height:43px;font-size:21px}.pit-home-shell .portal-status-link{grid-column:2;justify-self:start}.pit-home-shell .portal-student-notices{padding:16px}.pit-home-shell .portal-student-activities .portal-cards{grid-template-columns:1fr}.pit-home-shell .portal-student-help{grid-template-columns:1fr}}
+
+/* Menú de perfil en el avatar del encabezado */
+.pit-home-topbar .pit-profile-dropdown{position:relative}
+.pit-home-topbar .pit-profile-toggle{display:flex;align-items:center;gap:8px;padding:3px 5px;border:0;background:transparent;color:#203953;cursor:pointer}
+.pit-home-topbar .pit-profile-toggle:focus-visible{outline:3px solid #79a8d0;outline-offset:3px;border-radius:9px}
+.pit-home-topbar .pit-profile-toggle>.bi-person-circle{font-size:31px;color:#59748f}
+.pit-home-topbar .pit-profile-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.pit-home-topbar .pit-profile-chevron{font-size:12px;color:#405970}
+.pit-home-topbar .pit-profile-menu{min-width:220px;margin-top:10px;padding:8px;border:1px solid #dce5ed;border-radius:11px;box-shadow:0 12px 32px #102a451c}
+.pit-home-topbar .pit-profile-menu-heading{padding:9px 12px 12px}
+.pit-home-topbar .pit-profile-menu-heading strong,.pit-home-topbar .pit-profile-menu-heading small{display:block}
+.pit-home-topbar .pit-profile-menu-heading strong{color:#172c45;font-size:14px}
+.pit-home-topbar .pit-profile-menu-heading small{margin-top:2px;color:#697c8e;font-size:12px}
+.pit-home-topbar .pit-profile-menu .dropdown-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;color:#203953;font-size:13px}
+.pit-home-topbar .pit-profile-menu .dropdown-item:hover,.pit-home-topbar .pit-profile-menu .dropdown-item:focus{background:#edf4fa;color:#173e63}
+.pit-home-topbar .pit-profile-menu .dropdown-item i{width:17px;font-size:16px}
+.pit-home-topbar .pit-profile-menu form{margin:0}
+.pit-home-topbar .pit-profile-menu form button{width:100%;border:0;background:transparent;text-align:left}
+@media(max-width:650px){.pit-home-topbar .pit-profile-name{display:none}.pit-home-topbar .pit-profile-toggle>.bi-person-circle{font-size:29px}.pit-home-topbar .pit-profile-chevron{font-size:10px}}
+
+/* Navegación horizontal de inicio, inspirada en la referencia institucional */
+.pit-home-workspace{margin-left:0}
+.pit-home-topbar{position:sticky;top:0;z-index:20;min-height:76px;padding:8px clamp(18px,3.4vw,50px);gap:22px;background:var(--tecm-blue);border-bottom:1px solid #ffffff20;color:#fff}
+.pit-home-topbar>nav{flex:1 1 auto;min-width:0;justify-content:flex-end;gap:5px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#ffffff55 transparent}
+.pit-topbar-brand{display:flex;flex:0 0 auto;align-items:center;gap:11px;color:#fff!important;text-decoration:none!important;white-space:nowrap}
+.pit-topbar-brand img{width:48px;height:48px;object-fit:contain;filter:brightness(0) invert(1)}
+.pit-brand-institution strong,.pit-brand-institution small{display:block}
+.pit-brand-institution strong{font-size:18px;line-height:1.15}
+.pit-brand-institution small{font-size:9px;line-height:1.3;color:#e0eaf4}
+.pit-brand-divider{height:39px;width:1px;margin:0 5px 0 10px;background:#ffffff70}
+.pit-brand-title{font-size:18px;color:#fff;white-space:nowrap}
+.pit-home-topbar .pit-topbar-action{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;min-height:42px;padding:8px 12px;border-radius:9px;color:#f3f7fc;text-decoration:none!important;font-size:13px;font-weight:650;white-space:nowrap}
+.pit-home-topbar .pit-topbar-action i{font-size:17px}
+.pit-home-topbar .pit-topbar-action:hover,.pit-home-topbar .pit-topbar-action.is-current{background:#ffffff25;color:#fff}
+.pit-home-topbar .pit-profile-dropdown{flex:0 0 auto;padding-left:8px;border-left:1px solid #ffffff35}
+.pit-home-topbar .pit-profile-toggle{color:#fff}
+.pit-home-topbar .pit-profile-toggle>.bi-person-circle,.pit-home-topbar .pit-profile-chevron{color:#fff}
+.pit-home-shell .pit-main>.container{padding-top:26px}
+@media(max-width:1100px){.pit-home-topbar{gap:12px;padding-right:18px;padding-left:18px}.pit-brand-title{font-size:16px}.pit-home-topbar .pit-topbar-action{padding-right:9px;padding-left:9px}.pit-home-topbar nav{justify-content:flex-start}}
+@media(max-width:760px){.pit-home-topbar{align-items:flex-start;flex-wrap:wrap;gap:6px;padding:9px 13px}.pit-topbar-brand{height:43px}.pit-topbar-brand img{width:38px;height:38px}.pit-brand-institution strong{font-size:15px}.pit-brand-institution small{font-size:8px}.pit-brand-divider{height:30px;margin-left:3px}.pit-brand-title{font-size:15px}.pit-home-topbar nav{flex-basis:100%;gap:3px}.pit-home-topbar .pit-topbar-action{min-height:36px;padding:6px 9px;font-size:12px}.pit-home-topbar .pit-topbar-action i{font-size:15px}.pit-home-topbar .pit-profile-dropdown{margin-left:auto;padding-left:7px}}
+@media(max-width:1100px){.pit-home-topbar>nav{overflow:visible;flex-wrap:wrap}}
+.pit-home-topbar .pit-topbar-section-dropdown{position:relative;flex:0 0 auto}
+.pit-home-topbar .pit-topbar-section-dropdown>.pit-topbar-action:after{margin-left:2px;vertical-align:middle}
+.pit-home-topbar .pit-topbar-section-dropdown .dropdown-menu{min-width:230px;margin-top:5px;padding:7px;border:1px solid #dce5ed;border-radius:10px;box-shadow:0 12px 32px #102a451c}
+.pit-home-topbar .pit-topbar-section-dropdown .dropdown-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:7px;color:#203953;font-size:13px}
+.pit-home-topbar .pit-topbar-section-dropdown .dropdown-item:hover,.pit-home-topbar .pit-topbar-section-dropdown .dropdown-item:focus{background:#edf4fa;color:#173e63}
+.pit-home-topbar .pit-topbar-section-dropdown .dropdown-item i{width:17px;font-size:15px}
+
+/* Evita que los menús del encabezado del tutor queden recortados */
+.pit-home-topbar>nav{overflow:visible;flex-wrap:wrap}
+.pit-home-topbar .pit-topbar-section-dropdown .dropdown-menu{z-index:30;top:100%}
+.pit-home-shell .portal-hero{min-height:150px;padding:25px 30px}
+.pit-home-shell .portal-metrics{gap:14px;margin-bottom:20px}
+.pit-home-shell .portal-metric{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:12px;min-height:100px;padding:14px 18px}
+.pit-home-shell .portal-metric>i{grid-column:1;grid-row:1 / span 2;font-size:21px}
+.pit-home-shell .portal-metric>strong{grid-column:2;grid-row:1;margin:0;font-size:24px}
+.pit-home-shell .portal-metric>span{grid-column:2;grid-row:2;align-self:start;font-size:13px}
+@media(max-width:760px){.pit-home-shell .portal-hero{min-height:0;padding:22px}}
+
+/* Inicio del tutor: misma composición visual del panel del alumno */
+.pit-home-shell .portal-tutor-dashboard .portal-tutor-group-status{min-height:150px;border-left-color:var(--tecm-blue);background:#fff}
+.pit-home-shell .portal-tutor-dashboard .portal-tutor-group-status.is-pending{border-left-color:#d39a3d}
+.pit-home-shell .portal-tutor-group-status .portal-kicker{margin-bottom:5px;font-size:10px}
+.pit-home-shell .portal-tutor-group-status>div>strong{margin:0 0 5px;font-size:18px;line-height:1.35}
+.pit-home-shell .portal-tutor-group-status>div>p{margin:0;color:#526b80;font-size:13px;line-height:1.5}
+.pit-home-shell .portal-tutor-group-status>.portal-status-link{align-self:center;justify-self:end;min-height:46px;padding:11px 16px;line-height:1.2}
+.pit-home-shell .portal-tutor-group-status>.portal-status-link i{font-size:16px;line-height:1;flex:0 0 auto}
+.portal-tutor-statline{display:flex;align-items:center;flex-wrap:wrap;gap:7px 18px;margin-top:13px;padding-top:11px;border-top:1px solid #e5ebf1;color:#687d91;font-size:12px}
+.portal-tutor-statline span,.portal-tutor-statline a{display:inline-flex;align-items:center;gap:4px}
+.portal-tutor-statline strong{color:var(--tecm-blue);font-size:13px}
+.portal-tutor-statline a{color:var(--tecm-blue);text-decoration:none;font-weight:600}
+.portal-tutor-statline a:hover{text-decoration:underline}
+.pit-home-shell .portal-tutor-dashboard .portal-tutor-groups{background:#fff}
+@media(max-width:650px){.pit-home-shell .portal-tutor-dashboard .portal-tutor-group-status{grid-template-columns:43px minmax(0,1fr);gap:11px;padding:16px}.pit-home-shell .portal-tutor-dashboard .portal-tutor-group-status>i{width:43px;height:43px;font-size:21px}.pit-home-shell .portal-tutor-dashboard .portal-tutor-group-status>.portal-primary,.pit-home-shell .portal-tutor-dashboard .portal-tutor-group-status>.portal-status-link{grid-column:2;justify-self:start}.portal-tutor-statline{gap:6px 12px}}

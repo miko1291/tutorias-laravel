@@ -26,14 +26,11 @@
 
 @section('title', 'Mi perfil')
 
-@section('breadcrumbs')
-    <li class="breadcrumb-item active" aria-current="page">Mi perfil</li>
-@endsection
-
 @section('content')
 <div class="student-area-page">
     @include('expediente._student-header', [
         'activePage' => 'perfil',
+        'pageIcon' => 'person-vcard',
         'pageTitle' => 'Mi perfil',
         'pageDescription' => 'Datos personales y académicos registrados.',
     ])
@@ -89,5 +86,5 @@
 @endsection
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}?v=20261005">
+<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}?v={{ filemtime(public_path('css/student-pages.css')) }}">
 @endpush

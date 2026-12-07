@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Alumno;
 use App\Models\AlumnoExpediente;
 use App\Models\GrupoMaster;
+use App\Models\Notification;
 use App\Models\Tutor;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
@@ -24,7 +26,7 @@ class SiteController extends Controller
             return redirect('/admin/index');
         }
 
-        $alumno = Alumno::with('grupo')->where('id_user', Auth::id())->first();
+        $alumno = Alumno::with('grupo.tutor')->where('id_user', Auth::id())->first();
         $tutor = Tutor::where('id_user', Auth::id())->first();
         $expediente = $alumno
             ? AlumnoExpediente::where('id_alumno', $alumno->id)->orderByDesc('id')->first()
@@ -32,7 +34,12 @@ class SiteController extends Controller
 
         $grupos = $tutor ? GrupoMaster::with(['carrera', 'semestre', 'grupoLetra'])->withCount('alumnos')->where('id_tutor', $tutor->id)->get() : collect();
         $grupoActual = $grupos->firstWhere('id', (int) session('id_grupo'));
+        if (! $grupoActual && session()->has('id_grupo')) {
+            session()->forget('id_grupo');
+        }
         $pendientesTutor = $tutor ? Alumno::pendientesExpediente()->whereIn('id_grupo', $grupos->pluck('id'))->count() : 0;
+        $avisosRecientes = Notification::where('user_id', Auth::id())->orderByDesc('created_at')->limit(3)->get();
+        $bannerImages = DB::table('portal_banners')->pluck('image_path', 'position')->all();
 
         return view('site.index', [
             'alumno' => $alumno,
@@ -41,6 +48,8 @@ class SiteController extends Controller
             'grupos' => $grupos,
             'grupoActual' => $grupoActual,
             'pendientesTutor' => $pendientesTutor,
+            'avisosRecientes' => $avisosRecientes,
+            'bannerImages' => $bannerImages,
         ]);
     }
 
@@ -127,20 +136,7 @@ class SiteController extends Controller
         $request->session()->regenerate();
 
         if ($user->hasRole('tutor')) {
-            $tutor = Tutor::where('id_user', $user->id)->first();
-            if (! $tutor) {
-                $request->session()->forget('id_grupo');
-            } else {
-                $gruposCount = GrupoMaster::where('id_tutor', $tutor->id)->count();
-                if ($gruposCount === 0) {
-                    $request->session()->forget('id_grupo');
-                } else {
-                    $idGrupo = $gruposCount > 1
-                        ? null
-                        : (int) GrupoMaster::where('id_tutor', $tutor->id)->value('id');
-                    $request->session()->put('id_grupo', $idGrupo);
-                }
-            }
+            $request->session()->forget('id_grupo');
         }
 
         return redirect()->intended('/');
@@ -157,13 +153,25 @@ class SiteController extends Controller
 
     public function assignIdGrupo(Request $request, $id_grupo)
     {
-        if ($id_grupo) {
-            $request->session()->put('id_grupo', (int) $id_grupo);
-
-            return redirect('/site/index');
+        abort_unless(Auth::check(), 401);
+        if (! $id_grupo) {
+            return redirect('/select-grupo/index')->with('error', 'Selecciona un grupo válido.');
         }
 
-        return redirect('/site/index')->with('error', 'El ID de grupo es inválido.');
+        $grupoQuery = GrupoMaster::whereKey((int) $id_grupo);
+        if (Auth::user()->hasRole('tutor')) {
+            $tutor = Tutor::where('id_user', Auth::id())->first();
+            $grupoQuery->where('id_tutor', $tutor?->id ?? 0);
+        } elseif (! Auth::user()->hasRole('admin')) {
+            abort(403, 'No tienes permiso para seleccionar grupos.');
+        }
+
+        $grupo = $grupoQuery->first();
+        abort_unless($grupo, 403, 'El grupo no está asignado a tu cuenta.');
+
+        $request->session()->put('id_grupo', (int) $grupo->id);
+
+        return redirect('/site/index')->with('success', 'Grupo seleccionado: '.$grupo->nombre.'.');
     }
 
     public function clearIdGrupo(Request $request)

@@ -46,8 +46,6 @@
     };
     function update() {
         updateMunicipalities();
-        let required = 0;
-        let completed = 0;
         fields.forEach(field => {
             const show = visible(field);
             field.hidden = !show;
@@ -55,14 +53,26 @@
             const checkbox = field.querySelector('input[type="checkbox"]');
             const answered = answers(field.dataset.key).length > 0;
             if (checkbox) checkbox.setCustomValidity(show && field.dataset.required === '1' && !answered ? 'Selecciona al menos una opción.' : '');
-            const valid = [...field.querySelectorAll('input,select,textarea')].every(control => !control.willValidate || control.validity.valid);
-            if (show && field.dataset.required === '1') { required++; if (answered && valid) completed++; }
         });
         form.querySelectorAll('.ef-section').forEach(section => { section.hidden = ![...section.querySelectorAll('.ef-question')].some(field => !field.hidden); });
-        const percent = required ? Math.round(completed / required * 100) : 100;
+        const visibleSections = [...form.querySelectorAll('.ef-section')].filter(section => !section.hidden);
+        const completedSections = visibleSections.filter(section => {
+            const requiredFields = [...section.querySelectorAll('.ef-question')]
+                .filter(field => !field.hidden && field.dataset.required === '1');
+            return requiredFields.length > 0 && requiredFields.every(field => {
+                const controls = [...field.querySelectorAll('input,select,textarea')];
+                const answered = controls.some(control => ['radio', 'checkbox'].includes(control.type)
+                    ? control.checked
+                    : control.value.trim() !== '');
+                return answered && controls.every(control => !control.willValidate || control.validity.valid);
+            });
+        }).length;
+        const percent = visibleSections.length ? Math.round(completedSections / visibleSections.length * 100) : 100;
         const progressLabel = form.closest('.ef-document')?.querySelector('#formProgressLabel');
+        const progressPercent = form.closest('.ef-document')?.querySelector('#formProgressPercent');
         const progressBar = form.closest('.ef-document')?.querySelector('#formProgressBar');
-        if (progressLabel) progressLabel.textContent = `${completed} de ${required} preguntas obligatorias · ${percent}%`;
+        if (progressLabel) progressLabel.textContent = `${completedSections} de ${visibleSections.length} secciones completadas`;
+        if (progressPercent) progressPercent.textContent = `${percent}%`;
         if (progressBar) { progressBar.style.width = `${percent}%`; progressBar.parentElement.setAttribute('aria-valuenow', String(percent)); }
         form.dispatchEvent(new CustomEvent('expediente:updated'));
     }

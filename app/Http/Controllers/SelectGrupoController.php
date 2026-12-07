@@ -21,7 +21,13 @@ class SelectGrupoController extends Controller
             ->where('id_tutor', $tutor->id)
             ->get();
 
-        return view('select-grupo.index', ['grupos' => $grupos]);
+        $selectedGroupId = (int) request()->session()->get('id_grupo');
+        if ($selectedGroupId > 0 && ! $grupos->contains('id', $selectedGroupId)) {
+            request()->session()->forget('id_grupo');
+            $selectedGroupId = 0;
+        }
+
+        return view('select-grupo.index', ['grupos' => $grupos, 'selectedGroupId' => $selectedGroupId]);
     }
 
     public function setGrupo(Request $request)

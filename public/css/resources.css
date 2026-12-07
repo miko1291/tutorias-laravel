@@ -18,9 +18,9 @@
 .pit-app-shell .ui-resource-page .card { background: #fff; border: 1px solid #dfe7ef; box-shadow: 0 3px 12px #20344a06; }
 .pit-app-shell .ui-resource-page .card-body { padding: 24px; }
 .ui-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #e5ebf1; }
-.ui-panel-heading h2 { margin: 0; font-size: 1.1rem; font-weight: 700; color: #00325f; }
+.ui-panel-heading h2 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--tecm-blue); }
 .ui-panel-heading p { margin: 5px 0 0; color: #718092; font-size: .875rem; }
-.ui-count { display: inline-block; border-radius: 4px; background: #edf3f9; color: #45617b; padding: 4px 9px; font-size: .8125rem; white-space: nowrap; }
+.ui-count { display: inline-block; border-radius: 4px; background: var(--tecm-blue-soft); color: #45617b; padding: 4px 9px; font-size: .8125rem; white-space: nowrap; }
 .pit-app-shell .ui-resource-page .ui-table-card > .table-responsive { border: 0; border-radius: 0 !important; box-shadow: none; }
 .pit-app-shell .ui-resource-page .ui-table { margin: 0; }
 .pit-app-shell .ui-resource-page .ui-table thead th { background: #f8fafc; padding: 14px 20px; color: #657b8f; font-size: .75rem; border-top: 0; border-bottom: 1px solid #e5ebf1; }
@@ -67,7 +67,7 @@
 }
 @media (max-width: 420px) { .ui-detail-grid { grid-template-columns: 1fr; } }
 .ui-group-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 28px 0 18px; }
-.ui-group-toolbar h2 { font-size: 1.25rem; font-weight: 700; color: #00325f; margin: 0 0 6px; }
+.ui-group-toolbar h2 { font-size: 1.25rem; font-weight: 700; color: var(--tecm-blue); margin: 0 0 6px; }
 .ui-group-toolbar p { margin: 0; color: #718092; font-size: .875rem; }
 .ui-group-toolbar .ui-form-actions { padding: 0; }
 .ui-group-filter-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }

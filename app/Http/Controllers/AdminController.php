@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alumno;
+use App\Models\Asistencia;
 use App\Models\Carreras;
 use App\Models\CicloEscolar;
 use App\Models\Criterio;
 use App\Models\Estatus;
 use App\Models\GrupoLetra;
 use App\Models\GrupoMaster;
+use App\Models\Notification;
 use App\Models\Pat;
 use App\Models\Performance;
 use App\Models\PeriodoEscolar;
@@ -16,14 +18,79 @@ use App\Models\Semana;
 use App\Models\Semestre;
 use App\Models\Tutor;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    public function banners(): View
+    {
+        $saved = DB::table('portal_banners')->pluck('image_path', 'position');
+        $banners = collect([
+            1 => ['title' => 'Comunidad ITSVA', 'default' => 'tuto1.png'],
+            2 => ['title' => 'Acompañamiento tutorial', 'default' => 'tuto2.png'],
+            3 => ['title' => 'Vida estudiantil', 'default' => 'tuto3.png'],
+        ])->map(fn (array $banner, int $position): array => $banner + [
+            'position' => $position,
+            'image_path' => $saved->get($position),
+        ]);
+
+        return view('admin.banners', ['banners' => $banners]);
+    }
+
+    public function saveBanner(Request $request, int $position): RedirectResponse
+    {
+        abort_unless(in_array($position, [1, 2, 3], true), 404);
+
+        $data = $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'image.required' => 'Selecciona una imagen para el banner.',
+            'image.image' => 'El archivo debe ser una imagen válida.',
+            'image.mimes' => 'Usa una imagen JPG, PNG o WebP.',
+            'image.max' => 'La imagen debe pesar 5 MB o menos.',
+        ]);
+
+        $path = $data['image']->store('banners', 'public');
+        $previous = DB::table('portal_banners')->where('position', $position)->value('image_path');
+        DB::table('portal_banners')->updateOrInsert(
+            ['position' => $position],
+            ['image_path' => $path, 'updated_at' => now(), 'created_at' => now()]
+        );
+        if ($previous && $previous !== $path) {
+            Storage::disk('public')->delete($previous);
+        }
+
+        return back()->with('success', 'La imagen del banner se actualizó correctamente.');
+    }
+
+    public function theme(): View
+    {
+        return view('admin.theme', [
+            'selectedTheme' => DB::table('portal_theme_settings')->value('theme') ?? 'azul',
+        ]);
+    }
+
+    public function saveTheme(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'theme' => ['required', 'in:azul,guinda'],
+        ]);
+        DB::table('portal_theme_settings')->updateOrInsert(
+            ['id' => 1],
+            ['theme' => $data['theme'], 'updated_at' => now(), 'created_at' => now()]
+        );
+        Cache::forget('portal_theme_name');
+
+        return back()->with('success', 'La paleta de colores se actualizó para todo el sistema.');
+    }
+
     public function index(): View
     {
         return view('admin.index', [
@@ -33,6 +100,176 @@ class AdminController extends Controller
             'groupsCount' => GrupoMaster::count(),
             'pendingExpedientes' => Alumno::pendientesExpediente()->count(),
         ]);
+    }
+
+    public function dashboard(Request $request): View
+    {
+        return view('admin.dashboard', $this->dashboardData($request->integer('periodo') ?: null));
+    }
+
+    public function dashboardPdf(Request $request)
+    {
+        $data = $this->dashboardData($request->integer('periodo') ?: null);
+        $data['generatedAt'] = now();
+
+        return Pdf::loadView('admin.dashboard-pdf', $data)
+            ->setPaper('a4', 'landscape')
+            ->download('reporte-tutorias-'.($data['periodoDashboard']?->id ?? 'general').'-'.now()->format('Ymd').'.pdf');
+    }
+
+    public function notifyPendingExpedientes(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'periodo' => ['required', 'integer', 'exists:periodo_escolar,id'],
+        ]);
+        $groupIds = GrupoMaster::where('id_periodo', $data['periodo'])->pluck('id');
+        $students = $groupIds->isEmpty()
+            ? collect()
+            : Alumno::pendientesExpediente()
+                ->whereIn('id_grupo', $groupIds)
+                ->whereNotNull('id_user')
+                ->get(['id', 'id_user']);
+
+        if ($students->isEmpty()) {
+            return redirect()->route('admin.dashboard', ['periodo' => $data['periodo']])
+                ->with('info', 'No hay alumnos con cuenta y expediente pendiente en este periodo.');
+        }
+
+        $timestamp = now()->timestamp;
+        DB::transaction(function () use ($students, $timestamp): void {
+            foreach ($students as $student) {
+                Notification::create([
+                    'user_id' => $student->id_user,
+                    'title' => 'Actualiza tu expediente',
+                    'message' => 'Revisa tus datos personales y académicos y actualiza tu expediente para mantener tu información al día.',
+                    'type' => 'info',
+                    'url' => '/expediente/index',
+                    'created_at' => $timestamp,
+                ]);
+            }
+        });
+
+        return redirect()->route('admin.dashboard', ['periodo' => $data['periodo']])
+            ->with('success', 'Se notificó a '.$students->count().' '.($students->count() === 1 ? 'alumno pendiente' : 'alumnos pendientes').' para actualizar su expediente.');
+    }
+
+    private function dashboardData(?int $periodoId): array
+    {
+        $today = now()->toDateString();
+        $periodo = $periodoId
+            ? PeriodoEscolar::with('ciclo')->findOrFail($periodoId)
+            : PeriodoEscolar::with('ciclo')
+                ->whereDate('date_start', '<=', $today)
+                ->whereDate('date_end', '>=', $today)
+                ->orderByDesc('date_start')
+                ->first();
+
+        if (! $periodo) {
+            $periodo = PeriodoEscolar::with('ciclo')
+                ->whereHas('grupoMasters')
+                ->orderByDesc('date_start')
+                ->first();
+        }
+
+        $groupsQuery = GrupoMaster::with(['carrera', 'semestre', 'grupoLetra', 'tutor'])
+            ->withCount('alumnos')
+            ->orderBy('id');
+        if ($periodo) {
+            $groupsQuery->where('id_periodo', $periodo->id);
+        }
+        $dashboardGroups = $groupsQuery->get();
+        $groupIds = $dashboardGroups->modelKeys();
+        $studentTotal = (int) $dashboardGroups->sum('alumnos_count');
+        $pendingNotificationCount = $groupIds
+            ? Alumno::pendientesExpediente()->whereIn('id_grupo', $groupIds)->whereNotNull('id_user')->count()
+            : 0;
+
+        $latestExpedienteIds = DB::table('alumno_expediente')
+            ->selectRaw('MAX(id) as id')
+            ->groupBy('id_alumno');
+        $expedientesByGroup = collect();
+        if ($groupIds) {
+            $expedientesByGroup = DB::table('alumno_expediente as ae')
+                ->joinSub($latestExpedienteIds, 'latest', fn ($join) => $join->on('ae.id', '=', 'latest.id'))
+                ->join('alumno as a', 'a.id', '=', 'ae.id_alumno')
+                ->whereIn('a.id_grupo', $groupIds)
+                ->select('a.id_grupo')
+                ->selectRaw("SUM(CASE WHEN ae.estatus IN ('enviado', 'aprobado') THEN 1 ELSE 0 END) as enviados")
+                ->groupBy('a.id_grupo')
+                ->get()
+                ->keyBy('id_grupo');
+        }
+        $submittedExpedientes = (int) $expedientesByGroup->sum('enviados');
+        $expedientePercent = $studentTotal ? (int) round($submittedExpedientes * 100 / $studentTotal) : 0;
+
+        $attendanceQuery = Asistencia::query()->whereIn('id_grupo', $groupIds);
+        if ($periodo) {
+            $attendanceQuery->whereBetween('fecha', [$periodo->date_start->toDateString(), $periodo->date_end->toDateString()]);
+        }
+        $attendanceTotals = (clone $attendanceQuery)
+            ->selectRaw('COALESCE(SUM(estado), 0) as presentes')
+            ->selectRaw('COUNT(*) - COALESCE(SUM(estado), 0) as faltas')
+            ->selectRaw('COUNT(*) as registros')
+            ->first();
+        $attendancePercent = $attendanceTotals->registros
+            ? (int) round($attendanceTotals->presentes * 100 / $attendanceTotals->registros)
+            : 0;
+        $attendanceByDay = (clone $attendanceQuery)
+            ->select('fecha')
+            ->selectRaw('COALESCE(SUM(estado), 0) as presentes')
+            ->selectRaw('COUNT(*) - COALESCE(SUM(estado), 0) as faltas')
+            ->groupBy('fecha')
+            ->orderByDesc('fecha')
+            ->limit(10)
+            ->get()
+            ->reverse()
+            ->values();
+
+        $performanceRows = $groupIds
+            ? Performance::whereIn('id_grupo', $groupIds)->get()
+            : collect();
+        $performanceTotals = [
+            'excelente' => (int) $performanceRows->sum('eDesempeño'),
+            'bueno' => (int) $performanceRows->sum('bDesempeño'),
+            'riesgo' => (int) $performanceRows->sum('arDesempeño'),
+        ];
+        $performanceTotal = array_sum($performanceTotals);
+        $performanceByGroup = $performanceRows->groupBy('id_grupo');
+        $maxDailyMarks = max(1, (int) $attendanceByDay->max(fn ($day) => (int) $day->presentes + (int) $day->faltas));
+
+        $groupSummary = $dashboardGroups->map(function (GrupoMaster $group) use ($expedientesByGroup, $performanceByGroup): array {
+            $scores = $performanceByGroup->get($group->id, collect());
+            $submitted = (int) ($expedientesByGroup->get($group->id)->enviados ?? 0);
+            $total = (int) $group->alumnos_count;
+
+            return [
+                'group' => $group,
+                'students' => $total,
+                'submitted' => $submitted,
+                'submitted_percent' => $total ? (int) round($submitted * 100 / $total) : 0,
+                'excellent' => (int) $scores->sum('eDesempeño'),
+                'good' => (int) $scores->sum('bDesempeño'),
+                'risk' => (int) $scores->sum('arDesempeño'),
+            ];
+        });
+
+        return [
+            'periodoDashboard' => $periodo,
+            'periodosDashboard' => PeriodoEscolar::with('ciclo')->orderByDesc('date_start')->get(),
+            'selectedPeriodId' => $periodo?->id,
+            'dashboardGroups' => $dashboardGroups,
+            'groupSummary' => $groupSummary,
+            'studentTotal' => $studentTotal,
+            'pendingNotificationCount' => $pendingNotificationCount,
+            'submittedExpedientes' => $submittedExpedientes,
+            'expedientePercent' => $expedientePercent,
+            'attendanceTotals' => $attendanceTotals,
+            'attendancePercent' => $attendancePercent,
+            'attendanceByDay' => $attendanceByDay,
+            'maxDailyMarks' => $maxDailyMarks,
+            'performanceTotals' => $performanceTotals,
+            'performanceTotal' => $performanceTotal,
+        ];
     }
 
     public function users(Request $request): View
@@ -128,6 +365,8 @@ class AdminController extends Controller
             'catalog' => $catalog,
             'title' => $title,
             'fields' => $fields,
+            'statuses' => in_array($catalog, ['ciclos', 'periodos'], true) ? Estatus::orderBy('nombre')->get() : collect(),
+            'cycles' => $catalog === 'periodos' ? CicloEscolar::orderByDesc('fecha_inicial')->get() : collect(),
             'items' => $model::orderBy('id')->paginate(30),
         ]);
     }
@@ -325,8 +564,8 @@ class AdminController extends Controller
             'grupo-letra' => [GrupoLetra::class, 'Letras de grupo', ['letra_key' => ['required', 'string', 'max:2']]],
             'semestres' => [Semestre::class, 'Semestres', ['nombre' => ['required', 'string', 'max:50'], 'num_semestre' => ['required', 'integer', 'min:1']]],
             'criterios' => [Criterio::class, 'Criterios', ['nombre' => ['required', 'string']]],
-            'ciclos' => [CicloEscolar::class, 'Ciclos escolares', ['nombre' => ['required', 'string', 'max:100'], 'fecha_inicial' => ['required', 'date'], 'fecha_final' => ['required', 'date'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id']]],
-            'periodos' => [PeriodoEscolar::class, 'Periodos escolares', ['nombre' => ['required', 'string', 'max:50'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id'], 'letra_periodo' => ['required', 'string', 'max:2'], 'date_start' => ['required', 'date'], 'date_end' => ['required', 'date'], 'id_ciclo' => ['required', 'integer', 'exists:ciclo_escolar,id']]],
+            'ciclos' => [CicloEscolar::class, 'Ciclos escolares', ['nombre' => ['required', 'string', 'max:100'], 'fecha_inicial' => ['required', 'date'], 'fecha_final' => ['required', 'date', 'after_or_equal:fecha_inicial'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id']]],
+            'periodos' => [PeriodoEscolar::class, 'Periodos escolares', ['nombre' => ['required', 'string', 'max:50'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id'], 'letra_periodo' => ['required', 'string', 'max:2'], 'date_start' => ['required', 'date'], 'date_end' => ['required', 'date', 'after_or_equal:date_start'], 'id_ciclo' => ['required', 'integer', 'exists:ciclo_escolar,id']]],
             default => abort(404),
         };
     }

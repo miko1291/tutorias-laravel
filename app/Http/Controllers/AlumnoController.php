@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumno;
 use App\Models\AlumnoExpediente;
+use App\Models\GrupoMaster;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
@@ -12,9 +13,21 @@ class AlumnoController extends Controller
 {
     public function index(Request $request)
     {
+        $grupos = GrupoMaster::with(['carrera', 'semestre', 'grupoLetra'])
+            ->withCount('alumnos')
+            ->get()
+            ->sortBy(fn (GrupoMaster $grupo): string => mb_strtolower($grupo->nombre))
+            ->values();
+        $grupoSeleccionado = $grupos->firstWhere('id', $request->integer('id_grupo'));
         $query = Alumno::query();
 
-        foreach (['id', 'genero', 'id_grupo'] as $campo) {
+        if ($grupoSeleccionado) {
+            $query->where('id_grupo', $grupoSeleccionado->id);
+        } else {
+            $query->whereRaw('1 = 0');
+        }
+
+        foreach (['id', 'genero'] as $campo) {
             if ($request->filled($campo)) {
                 $query->where($campo, (int) $request->query($campo));
             }
@@ -30,18 +43,25 @@ class AlumnoController extends Controller
             }
         }
 
-        if ($request->filled('id_grupo')) {
-            $query->orderBy('apellidop')->orderBy('apellidom')->orderBy('nombres');
-        }
+        $query->orderBy('apellidop')->orderBy('apellidom')->orderBy('nombres')->orderBy('id');
 
         $alumnos = $query->paginate(100)->withQueryString();
 
-        return view('alumno.index', ['alumnos' => $alumnos]);
+        return view('alumno.index', [
+            'alumnos' => $alumnos,
+            'grupos' => $grupos,
+            'grupoSeleccionado' => $grupoSeleccionado,
+        ]);
     }
 
     public function view(int $id)
     {
-        return view('alumno.view', ['model' => Alumno::findOrFail($id)]);
+        $model = Alumno::findOrFail($id);
+        if (auth()->user()?->hasRole('tutor')) {
+            abort_unless((int) $model->id_grupo === (int) session('id_grupo'), 403, 'El alumno no pertenece al grupo seleccionado.');
+        }
+
+        return view('alumno.view', ['model' => $model]);
     }
 
     public function ficha(int $id)

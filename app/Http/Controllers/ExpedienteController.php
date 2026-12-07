@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Alumno;
 use App\Models\AlumnoExpediente;
 use App\Models\ExpedientePregunta;
+use App\Models\LiberacionCredito;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,13 +58,47 @@ class ExpedienteController extends Controller
         ]);
     }
 
+    public function liberacion()
+    {
+        $alumno = $this->findAlumnoActual();
+        $periodo = $alumno->grupo?->periodo;
+        $cicloActual = $periodo?->ciclo;
+        $historial = $alumno->liberacionesCredito()->with(['ciclo', 'periodo'])->whereNotNull('id_ciclo')->orderBy('id_ciclo')->get();
+        $registroActual = $cicloActual ? $historial->firstWhere('id_ciclo', $cicloActual->id) : null;
+        $aniosCompletados = $historial->where('creditos', 1)->unique('id_ciclo')->count();
+        $totalCreditos = LiberacionCredito::ANIOS_REQUERIDOS;
+        $constanciaDisponible = $aniosCompletados >= $totalCreditos;
+
+        return view('expediente.liberacion', compact('alumno', 'periodo', 'cicloActual', 'registroActual', 'aniosCompletados', 'totalCreditos', 'constanciaDisponible', 'historial'));
+    }
+
+    public function descargarConstanciaLiberacion()
+    {
+        $alumno = $this->findAlumnoActual();
+        $registros = $alumno->liberacionesCredito()->with('ciclo')->where('creditos', 1)->whereNotNull('id_ciclo')->orderBy('id_ciclo')->get();
+        abort_unless($registros->unique('id_ciclo')->count() >= LiberacionCredito::ANIOS_REQUERIDOS, 403, 'La constancia estará disponible al completar cinco ciclos anuales con crédito liberado.');
+        $registros = $registros->unique('id_ciclo')->take(LiberacionCredito::ANIOS_REQUERIDOS)->values();
+
+        $logoPath = public_path('images/logoitsva.png');
+        $logo = is_file($logoPath) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath)) : null;
+        $filename = 'constancia-liberacion-'.$alumno->matricula.'.pdf';
+
+        return Pdf::loadView('expediente.constancia-liberacion', [
+            'alumno' => $alumno,
+            'registros' => $registros,
+            'totalCreditos' => LiberacionCredito::ANIOS_REQUERIDOS,
+            'logo' => $logo,
+            'fechaEmision' => Carbon::now('America/Mexico_City'),
+        ])->setPaper('letter', 'portrait')->download($filename);
+    }
+
     public function guardar(Request $request)
     {
         $alumno = $this->findAlumnoActual();
         $this->guardarExpediente($request, $alumno);
 
         return redirect('/expediente/ficha')
-            ->with('success', 'La actualización del expediente fue guardada correctamente.');
+            ->with('success', '¡Gracias por enviar tu expediente! La información se guardó correctamente y ya está disponible para su revisión.');
     }
 
     private function guardarExpediente(Request $request, Alumno $alumno): void
@@ -167,7 +203,7 @@ class ExpedienteController extends Controller
 
     protected function findAlumnoActual(): Alumno
     {
-        $alumno = Alumno::where('id_user', Auth::id())->first();
+        $alumno = Alumno::with('grupo.periodo.ciclo')->where('id_user', Auth::id())->first();
 
         if (! $alumno) {
             abort(404, 'No existe un alumno asociado con esta cuenta.');

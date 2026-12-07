@@ -12,7 +12,7 @@
     <div class="portal-content-grid"><section><div class="portal-section-heading"><h2>Administración del programa</h2><small>Herramientas de administración</small></div><div class="portal-cards">
         <x-ui.portal-card title="Usuarios y roles" description="Cuentas, permisos y estado de acceso." href="/admin/users" icon="person-gear" />
         <x-ui.portal-card title="Alumnos" description="Consulta y organiza la información de los estudiantes." href="/alumno/index" icon="mortarboard" />
-        <x-ui.portal-card title="Tutores" description="Relaciona a cada tutora o tutor con su cuenta." href="/admin/tutors" icon="person-workspace" />
+        <x-ui.portal-card title="Tutores" description="Relaciona a cada tutor con su cuenta." href="/admin/tutors" icon="person-workspace" />
         <x-ui.portal-card title="Grupos" description="Organiza los grupos y asigna tutores y estudiantes." href="/admin/groups" icon="collection" />
         <x-ui.portal-card title="Diseñar expediente" description="Edita el formulario que responderán los estudiantes." href="/expediente-pregunta/index" icon="ui-checks" />
         <x-ui.portal-card title="Expedientes pendientes" description="Consulta quiénes aún no han enviado su información." href="/grupo-master/pendientes" icon="file-earmark-text" />

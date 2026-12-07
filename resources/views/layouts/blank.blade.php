@@ -5,7 +5,7 @@
     @include('partials.head', ['aos' => true])
 </head>
 
-<body class="d-flex flex-column h-100 pit-app-shell pit-auth-shell">
+<body class="d-flex flex-column h-100 pit-app-shell pit-auth-shell" style="--tecm-blue:{{ $portalTheme['primary'] }};--tecm-blue-hover:{{ $portalTheme['hover'] }};--tecm-blue-soft:{{ $portalTheme['soft'] }};--tecm-blue-line:{{ $portalTheme['line'] }};--tecm-focus:{{ $portalTheme['focus'] }};--tecm-focus-ring:{{ $portalTheme['focusRing'] }};--pit-blue:{{ $portalTheme['primary'] }};--pit-blue-2:{{ $portalTheme['primary'] }};--portal-accent:{{ $portalTheme['primary'] }};--student-blue:{{ $portalTheme['primary'] }};--student-accent:{{ $portalTheme['primary'] }};--student-line:{{ $portalTheme['line'] }}">
 @sectionMissing('access-landing')
 <header class="sticky-top">
     @include('partials.navbar', ['ingresarUrl' => url('/site/acceso'), 'expedienteUrl' => '/expediente/index'])
@@ -64,8 +64,6 @@
         @yield('content')
     </div>
 </main>
-
-@include('partials.footer')
 
 @include('partials.scripts')
 @stack('scripts')

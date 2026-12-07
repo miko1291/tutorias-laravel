@@ -10,7 +10,7 @@ return [
                 'title' => 'Entrar y salir del sistema',
                 'intro' => 'Utiliza la cuenta que te proporcionó la coordinación. El perfil elegido en la pantalla de acceso orienta la bienvenida; las opciones disponibles dependen de los permisos de tu cuenta.',
                 'steps' => [
-                    'En la pantalla de acceso, elige Alumno, Tutora o tutor, Administrador o Psicología, según corresponda.',
+                    'En la pantalla de acceso, elige Alumno, Tutor, Administrador o Psicología, según corresponda.',
                     'Escribe tu usuario y contraseña. Usa el botón del ojo si necesitas comprobar la contraseña que estás escribiendo.',
                     'Activa Mantener mi sesión únicamente si utilizas un dispositivo propio. Pulsa Ingresar al sistema.',
                     'Si aparece un mensaje de acceso incorrecto, revisa la escritura y las mayúsculas. Si olvidaste tu contraseña, pulsa Olvidé mi contraseña y escribe el correo registrado en tu cuenta. Revisa tu bandeja y spam, abre Crear nueva contraseña y confirma la nueva contraseña. El enlace caduca en 60 minutos y solo puede usarse una vez. Si no tienes acceso a tu correo, solicita ayuda a la coordinación.',
@@ -86,7 +86,7 @@ return [
         ],
     ],
     'tutor' => [
-        'title' => 'Manual de la tutora o tutor',
+        'title' => 'Manual del tutor',
         'subtitle' => 'Organiza tus grupos y acompaña a cada estudiante.',
         'chapters' => [
             [
@@ -94,7 +94,7 @@ return [
                 'title' => 'Entrar y salir del sistema',
                 'intro' => 'Utiliza la cuenta que te proporcionó la coordinación. El perfil elegido en la pantalla de acceso orienta la bienvenida; las opciones disponibles dependen de los permisos de tu cuenta.',
                 'steps' => [
-                    'En la pantalla de acceso, elige Alumno, Tutora o tutor, Administrador o Psicología, según corresponda.',
+                    'En la pantalla de acceso, elige Alumno, Tutor, Administrador o Psicología, según corresponda.',
                     'Escribe tu usuario y contraseña. Usa el botón del ojo si necesitas comprobar la contraseña que estás escribiendo.',
                     'Activa Mantener mi sesión únicamente si utilizas un dispositivo propio. Pulsa Ingresar al sistema.',
                     'Si aparece un mensaje de acceso incorrecto, revisa la escritura y las mayúsculas. Si olvidaste tu contraseña, pulsa Olvidé mi contraseña y escribe el correo registrado en tu cuenta. Revisa tu bandeja y spam, abre Crear nueva contraseña y confirma la nueva contraseña. El enlace caduca en 60 minutos y solo puede usarse una vez. Si no tienes acceso a tu correo, solicita ayuda a la coordinación.',
@@ -149,7 +149,7 @@ return [
                     'Escribe un nombre o una matrícula y pulsa Filtrar si necesitas localizar a una persona.',
                     'Revisa la situación: Sin expediente significa que aún no hay un registro; Sin enviar indica que existe un expediente, pero todavía está pendiente.',
                     'Si no hay resultados, revisa los filtros. Un alumno con expediente enviado o aprobado no aparece en esta lista.',
-                    'Para enviar un recordatorio como tutora o tutor, elige un grupo concreto y pulsa Notificar al grupo cuando el botón esté disponible. Lee la confirmación: se crearán avisos y se intentarán enviar correos a los alumnos pendientes de ese grupo.',
+                    'Para enviar un recordatorio como tutor, elige un grupo concreto y pulsa Notificar al grupo cuando el botón esté disponible. Lee la confirmación: se crearán avisos y se intentarán enviar correos a los alumnos pendientes de ese grupo.',
                 ],
                 'tip' => 'Notificar al grupo se aplica al grupo completo de pendientes, aunque hayas buscado un nombre. Antes de confirmar, verifica el grupo; la búsqueda no limita los destinatarios.',
             ],
@@ -229,7 +229,7 @@ return [
                 'title' => 'Entrar y salir del sistema',
                 'intro' => 'Utiliza la cuenta que te proporcionó la coordinación. El perfil elegido en la pantalla de acceso orienta la bienvenida; las opciones disponibles dependen de los permisos de tu cuenta.',
                 'steps' => [
-                    'En la pantalla de acceso, elige Alumno, Tutora o tutor, Administrador o Psicología, según corresponda.',
+                    'En la pantalla de acceso, elige Alumno, Tutor, Administrador o Psicología, según corresponda.',
                     'Escribe tu usuario y contraseña. Usa el botón del ojo si necesitas comprobar la contraseña que estás escribiendo.',
                     'Activa Mantener mi sesión únicamente si utilizas un dispositivo propio. Pulsa Ingresar al sistema.',
                     'Si aparece un mensaje de acceso incorrecto, revisa la escritura y las mayúsculas. Si olvidaste tu contraseña, pulsa Olvidé mi contraseña y escribe el correo registrado en tu cuenta. Revisa tu bandeja y spam, abre Crear nueva contraseña y confirma la nueva contraseña. El enlace caduca en 60 minutos y solo puede usarse una vez. Si no tienes acceso a tu correo, solicita ayuda a la coordinación.',
@@ -298,7 +298,7 @@ return [
                     'Escribe un nombre o una matrícula y pulsa Filtrar si necesitas localizar a una persona.',
                     'Revisa la situación: Sin expediente significa que aún no hay un registro; Sin enviar indica que existe un expediente, pero todavía está pendiente.',
                     'Si no hay resultados, revisa los filtros. Un alumno con expediente enviado o aprobado no aparece en esta lista.',
-                    'Para enviar un recordatorio como tutora o tutor, elige un grupo concreto y pulsa Notificar al grupo cuando el botón esté disponible. Lee la confirmación: se crearán avisos y se intentarán enviar correos a los alumnos pendientes de ese grupo.',
+                    'Para enviar un recordatorio como tutor, elige un grupo concreto y pulsa Notificar al grupo cuando el botón esté disponible. Lee la confirmación: se crearán avisos y se intentarán enviar correos a los alumnos pendientes de ese grupo.',
                 ],
                 'tip' => 'Notificar al grupo se aplica al grupo completo de pendientes, aunque hayas buscado un nombre. Antes de confirmar, verifica el grupo; la búsqueda no limita los destinatarios.',
             ],
@@ -384,7 +384,7 @@ return [
                 'title' => 'Entrar y salir del sistema',
                 'intro' => 'Utiliza la cuenta que te proporcionó la coordinación. El perfil elegido en la pantalla de acceso orienta la bienvenida; las opciones disponibles dependen de los permisos de tu cuenta.',
                 'steps' => [
-                    'En la pantalla de acceso, elige Alumno, Tutora o tutor, Administrador o Psicología, según corresponda.',
+                    'En la pantalla de acceso, elige Alumno, Tutor, Administrador o Psicología, según corresponda.',
                     'Escribe tu usuario y contraseña. Usa el botón del ojo si necesitas comprobar la contraseña que estás escribiendo.',
                     'Activa Mantener mi sesión únicamente si utilizas un dispositivo propio. Pulsa Ingresar al sistema.',
                     'Si aparece un mensaje de acceso incorrecto, revisa la escritura y las mayúsculas. Si olvidaste tu contraseña, pulsa Olvidé mi contraseña y escribe el correo registrado en tu cuenta. Revisa tu bandeja y spam, abre Crear nueva contraseña y confirma la nueva contraseña. El enlace caduca en 60 minutos y solo puede usarse una vez. Si no tienes acceso a tu correo, solicita ayuda a la coordinación.',
@@ -491,3 +491,5 @@ return [
         ],
     ],
 ];
+
+

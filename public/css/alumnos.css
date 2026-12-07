@@ -4,13 +4,17 @@
 .alumnos-panel { background: #fff; border: 1px solid #dfe7ef; border-radius: 6px; box-shadow: 0 3px 12px #20344a06; overflow: hidden; }
 .alumnos-panel__heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 24px; }
 .alumnos-panel__title { display: flex; align-items: center; gap: 12px; }
-.alumnos-panel__icon { display: grid; place-items: center; width: 42px; height: 42px; background: #edf3f9; color: #00325f; border-radius: 6px; }
-.alumnos-panel__title h2 { margin: 0 0 3px; font-size: 1.125rem; font-weight: 700; color: #00325f; }
+.alumnos-panel__icon { display: grid; place-items: center; width: 42px; height: 42px; background: var(--tecm-blue-soft); color: var(--tecm-blue); border-radius: 6px; }
+.alumnos-panel__title h2 { margin: 0 0 3px; font-size: 1.125rem; font-weight: 700; color: var(--tecm-blue); }
 .alumnos-panel__title p, .alumnos-page-info { margin: 0; color: #6b7c8f; font-size: .875rem; }
 .alumnos-filters { padding: 20px 24px; background: #f8fafc; border-top: 1px solid #e5ebf1; border-bottom: 1px solid #e5ebf1; }
 .alumnos-filters__heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; font-size: .875rem; font-weight: 700; }
 .alumnos-filters__heading i { color: #64809a; font-size: .75rem; }
 .alumnos-filters__heading span { margin-left: auto; color: #728396; font-weight: 400; font-size: .8125rem; }
+.alumnos-group-filter { display: grid; grid-template-columns: minmax(220px, 1fr); gap: 6px; max-width: 680px; margin-bottom: 18px; }
+.alumnos-group-filter label { margin: 0; font-size: .8125rem; font-weight: 700; }
+.alumno-index .alumnos-group-filter .form-control { min-height: 43px; background: #fff; font-size: .9rem; }
+.alumnos-group-filter small { color: #718397; font-size: .78rem; }
 .alumnos-filters__fields { display: grid; grid-template-columns: .6fr repeat(4, 1fr); gap: 14px; }
 .alumnos-filter { min-width: 0; }
 .alumnos-filter label { display: block; margin-bottom: 6px; font-size: .8125rem; font-weight: 600; }
@@ -26,15 +30,15 @@
 .alumnos-table tbody tr:hover { background: #f6f9fc; }
 .alumno-index .alumnos-number { width: 66px; color: #8391a0; text-align: center; font-size: .8125rem; }
 .alumnos-person { display: flex; align-items: center; gap: 12px; }
-.alumnos-avatar { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; background: #edf3f9; color: #41627f; border: 1px solid #e0e9f2; border-radius: 50%; font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+.alumnos-avatar { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; background: var(--tecm-blue-soft); color: #41627f; border: 1px solid #e0e9f2; border-radius: 50%; font-size: .75rem; font-weight: 700; text-transform: uppercase; }
 .alumnos-name { color: #203e5c; font-size: .9375rem; font-weight: 600; }
-.alumnos-name:hover { color: #00325f; }
+.alumnos-name:hover { color: var(--tecm-blue); }
 .alumnos-id { display: block; margin-top: 3px; color: #8190a0; font-size: .75rem; }
 .alumnos-matricula { display: inline-block; padding: 4px 9px; background: #f3f6fa; border: 1px solid #e6ecf2; border-radius: 4px; color: #45617b; font-size: .8125rem; letter-spacing: .02em; white-space: nowrap; }
 .alumnos-row-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .alumnos-row-actions form { margin: 0; }
 .alumno-index .alumnos-action { width: 34px; min-height: 34px; height: 34px; padding: 0; background: #fff; border: 1px solid #dce5ee; color: #52708c; font-size: .8125rem; }
-.alumno-index .alumnos-action:hover { background: #edf3f9; border-color: #afc5db; color: #00325f; }
+.alumno-index .alumnos-action:hover { background: var(--tecm-blue-soft); border-color: #afc5db; color: var(--tecm-blue); }
 .alumno-index .alumnos-action--delete { color: #bc5961; border-color: #efdee0; }
 .alumno-index .alumnos-action--delete:hover { background: #fff1f2; border-color: #dda2a8; color: #b42636; }
 .alumnos-panel__footer { padding: 18px 24px; border-top: 1px solid #e5ebf1; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -42,6 +46,10 @@
 .alumnos-panel__footer strong { color: #3e5972; font-weight: 600; }
 .alumnos-panel__footer .pagination { margin-bottom: 0; }
 .alumno-index .alumnos-empty { padding: 56px 24px; text-align: center; }
+.alumnos-select-group { display: flex; min-height: 250px; flex-direction: column; align-items: center; justify-content: center; padding: 36px 20px; border-top: 1px solid #e5ebf1; color: #718397; text-align: center; }
+.alumnos-select-group>span { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 14px; border-radius: 15px; background: #edf4fb; color: #205984; font-size: 22px; }
+.alumnos-select-group strong { color: #173b5d; font-size: 1rem; }
+.alumnos-select-group p { max-width: 420px; margin: 7px 0 0; font-size: .875rem; }
 .alumnos-empty > i { display: block; margin-bottom: 16px; font-size: 1.5rem; color: #8ba2b9; }
 .alumnos-empty strong { display: block; color: #3e5972; font-size: 1rem; }
 .alumnos-empty p { margin: 8px 0 0; color: #758598; font-size: .875rem; }

@@ -44,6 +44,11 @@ class Alumno extends Model
         return $this->hasMany(Evaluacion::class, 'id_alumno');
     }
 
+    public function liberacionesCredito(): HasMany
+    {
+        return $this->hasMany(LiberacionCredito::class, 'id_alumno');
+    }
+
     public function expedientes(): HasMany
     {
         return $this->hasMany(AlumnoExpediente::class, 'id_alumno');

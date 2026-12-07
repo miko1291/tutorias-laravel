@@ -13,9 +13,15 @@
         @if($editGroup)<a class="btn btn-outline-secondary" href="{{ url('/admin/groups') }}">Cerrar edición</a>@endif
     </div>
 
-    <div class="admin-resource__layout">
+    <div class="admin-resource__layout {{ $editGroup ? 'is-editing' : 'is-creating' }}">
         <section class="card admin-resource__form">
-            <div class="card-header"><strong>{{ $editGroup ? 'Editar grupo' : 'Crear grupo' }}</strong></div>
+            <div class="card-header">
+                <div>
+                    <strong>{{ $editGroup ? 'Editar grupo' : 'Crear grupo' }}</strong>
+                    <small>{{ $editGroup ? 'Actualiza la asignación académica y el tutor responsable.' : 'Define el periodo, la carrera y el grupo tutorial.' }}</small>
+                </div>
+                @unless($editGroup)<span class="admin-resource__step">Nuevo grupo</span>@endunless
+            </div>
             <div class="card-body">
                 <form method="POST" action="{{ url($editGroup ? '/admin/groups/'.$editGroup->id.'/save' : '/admin/groups/save') }}">
                     @csrf
@@ -43,7 +49,9 @@
                             </div>
                         @endforeach
                     </div>
-                    <button class="btn btn-primary"><i class="fas fa-save"></i> {{ $editGroup ? 'Guardar cambios' : 'Crear grupo' }}</button>
+                    <div class="admin-resource__form-actions">
+                        <button class="btn btn-primary"><i class="fas fa-save"></i> {{ $editGroup ? 'Guardar cambios' : 'Crear grupo' }}</button>
+                    </div>
                 </form>
             </div>
         </section>
@@ -91,7 +99,11 @@
         @endif
     </div>
 
-    <section class="card">
+    <section class="card admin-resource__groups">
+        <div class="card-header admin-resource__groups-heading">
+            <div><strong>Grupos registrados</strong><small>Consulta tutores, periodos y alumnos asignados.</small></div>
+            <span class="badge badge-light">{{ $groups->total() }} {{ $groups->total() === 1 ? 'grupo' : 'grupos' }}</span>
+        </div>
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead><tr><th>Grupo</th><th>Periodo</th><th>Tutor</th><th>Alumnos</th><th class="text-right">Acciones</th></tr></thead>
@@ -120,6 +132,6 @@
 
 @push('styles')
 <style>
-.admin-resource{max-width:1250px;margin:12px auto 45px}.admin-resource__heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}.admin-resource__heading span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6c7b8c}.admin-resource__heading h1{margin:5px 0;color:var(--tecm-blue);font-size:2rem}.admin-resource__heading p{margin:0;color:#718092}.admin-resource__layout{display:grid;grid-template-columns:minmax(360px,.9fr) minmax(480px,1.1fr);gap:18px;margin-bottom:20px}.admin-resource .card{border-color:#e1e8f0}.admin-resource .card-header{background:#f7fafd;color:var(--tecm-blue);border-bottom-color:#e1e8f0}.admin-resource label{font-weight:700;color:#355672}.admin-resource .table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#6c7b8c}.admin-resource .table td{vertical-align:middle}@media(max-width:900px){.admin-resource__layout{grid-template-columns:1fr}}@media(max-width:600px){.admin-resource__heading{display:block}.admin-resource__heading .btn{margin-top:12px}.admin-resource__form .form-inline{display:block}.admin-resource__form .form-inline select{width:100%;margin-right:0!important}}
+.admin-resource{width:100%;max-width:1600px;margin:12px auto 45px}.admin-resource__heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.admin-resource__heading span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6c7b8c}.admin-resource__heading h1{margin:5px 0;color:var(--tecm-blue);font-size:2rem}.admin-resource__heading p{margin:0;color:#718092}.admin-resource__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:22px}.admin-resource__layout.is-creating{display:block}.admin-resource__form{min-width:0}.admin-resource__form .card-header,.admin-resource__groups-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px}.admin-resource .card-header{background:#f7fafd;color:var(--tecm-blue);border-bottom-color:#e1e8f0}.admin-resource .card-header small,.admin-resource__groups-heading small{display:block;margin-top:4px;color:#718092;font-size:.86rem;font-weight:400}.admin-resource__step{padding:6px 10px;border-radius:999px;background:#eaf2f9;color:#355672;font-size:.78rem;font-weight:700;white-space:nowrap}.admin-resource__form .card-body{padding:24px}.admin-resource__form .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 20px}.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(5,minmax(0,1fr))}.admin-resource__form .form-row>[class*="col-"]{width:auto;max-width:none;padding:0}.admin-resource label{font-weight:700;color:#355672}.admin-resource .form-control{min-height:48px;border-color:#d4e0eb;border-radius:7px}.admin-resource__form-actions{display:flex;justify-content:flex-end;border-top:1px solid #e7edf3;padding-top:18px}.admin-resource__form-actions .btn{min-width:165px;min-height:46px}.admin-resource__groups{overflow:hidden}.admin-resource__groups-heading .badge{padding:8px 11px;color:#355672;font-weight:600}.admin-resource .table{margin:0}.admin-resource .table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#6c7b8c;background:#f7fafd;border-top:0;border-bottom:1px solid #e1e8f0;padding:14px 18px}.admin-resource .table td{vertical-align:middle;padding:14px 18px;border-color:#e8eef4}.admin-resource .table tbody tr:hover{background:#f8fbfe}.admin-resource .card-body>.pagination{margin-bottom:0}@media(max-width:1100px){.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.admin-resource__layout{grid-template-columns:1fr}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.admin-resource__heading{display:block}.admin-resource__heading .btn{margin-top:12px}.admin-resource__form .card-body{padding:18px}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:1fr;gap:12px}.admin-resource__form .form-inline{display:block}.admin-resource__form .form-inline select{width:100%;margin-right:0!important}.admin-resource__form-actions{justify-content:stretch}.admin-resource__form-actions .btn{width:100%}}
 </style>
 @endpush

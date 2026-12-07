@@ -6,6 +6,7 @@
 @section('content')
 <div class="ui-resource-page">
     <x-ui.page-header eyebrow="Seguimiento tutorial" title="Asistencia" :description="'Historial de pases de lista · '.$grupo->nombre">
+        <a class="btn btn-outline-primary" href="{{ route('asistencia.reporte', ['id_grupo' => $grupo->id]) }}"><i class="fas fa-chart-bar" aria-hidden="true"></i> Reporte</a>
         <a class="btn btn-primary" href="{{ route('asistencia.tomar-lista', $grupo->id) }}"><i class="fas fa-calendar-check" aria-hidden="true"></i> Tomar lista</a>
     </x-ui.page-header>
     <form class="card ui-form-card mb-4" method="GET">

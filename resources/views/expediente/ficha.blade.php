@@ -2,16 +2,14 @@
 
 @section('title', 'Mi ficha de expediente')
 
-@section('breadcrumbs')
-    <li class="breadcrumb-item active" aria-current="page">Mi ficha de expediente</li>
-@endsection
-
 @section('content')
 <div class="student-area-page">
     @include('expediente._student-header', [
         'activePage' => 'ficha',
+        'pageIcon' => 'folder2-open',
         'pageTitle' => 'Mi expediente',
         'pageDescription' => 'Consulta tus respuestas y la información de tu seguimiento tutorial.',
+        'showHelp' => true,
     ])
     @if ($expediente)
         <div class="student-record-summary">
@@ -38,5 +36,5 @@
 @endsection
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}?v=20261005">
+<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}?v={{ filemtime(public_path('css/student-pages.css')) }}">
 @endpush

@@ -14,7 +14,7 @@ body.pit-app-shell button,body.pit-app-shell input,body.pit-app-shell select,bod
 .pit-app-shell .breadcrumb{background:transparent;padding:.5rem 0;margin-bottom:1rem;color:#6c7b8c}
 .pit-app-shell .card,.pit-app-shell .jumbotron,.pit-app-shell .table-responsive{border:1px solid var(--pit-line);border-radius:16px;box-shadow:0 8px 24px rgba(28,61,93,.06)}
 .pit-app-shell .form-control,.pit-app-shell select,.pit-app-shell textarea{border-color:#d6e0ea;border-radius:9px;min-height:42px}
-.pit-app-shell .form-control:focus,.pit-app-shell select:focus,.pit-app-shell textarea:focus{border-color:var(--tecm-blue);box-shadow:0 0 0 .18rem rgba(47,118,183,.14)}
+.pit-app-shell .form-control:focus,.pit-app-shell select:focus,.pit-app-shell textarea:focus{border-color:var(--tecm-blue);box-shadow:0 0 0 .18rem var(--tecm-focus-ring,#00325f30)}
 .pit-app-shell .btn{border-radius:9px;font-weight:700}.pit-app-shell .footer{background:#fff;border-top:1px solid var(--pit-line);font-size:.82rem}
 .pit-auth-shell{min-height:100dvh!important;overflow-x:hidden}
 .pit-app-shell .container{width:100%;max-width:1200px}

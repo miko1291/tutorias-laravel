@@ -10,8 +10,6 @@ class PeriodoEscolar extends Model
 {
     protected $table = 'periodo_escolar';
 
-    public $timestamps = false;
-
     protected $fillable = [
         'nombre',
         'id_ciclo',

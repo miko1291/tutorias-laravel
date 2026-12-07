@@ -30,9 +30,49 @@ class AsistenciaController extends Controller
         return view('asistencia.index', compact('grupos', 'grupo', 'registros'));
     }
 
+    public function reporte(Request $request)
+    {
+        $grupos = $this->gruposVisibles();
+        $grupoId = (int) $request->query('id_grupo', $grupos->first()?->id);
+        $grupo = $grupos->firstWhere('id', $grupoId);
+
+        abort_unless($grupo, 404);
+        $grupo->load('periodo');
+
+        $query = Asistencia::where('id_grupo', $grupo->id);
+        $fechaInicio = $grupo->periodo?->date_start;
+        $fechaFin = $grupo->periodo?->date_end;
+
+        if ($fechaInicio && $fechaFin) {
+            $query->whereBetween('fecha', [$fechaInicio->toDateString(), $fechaFin->toDateString()]);
+        }
+
+        $registros = $query->select('fecha')
+            ->selectRaw('SUM(estado) as total_asistencias')
+            ->selectRaw('COUNT(*) - SUM(estado) as total_faltas')
+            ->groupBy('fecha')
+            ->orderBy('fecha')
+            ->get();
+
+        $totalAsistencias = (int) $registros->sum('total_asistencias');
+        $totalFaltas = (int) $registros->sum('total_faltas');
+        $totalRegistros = $totalAsistencias + $totalFaltas;
+        $porcentajeAsistencia = $totalRegistros > 0 ? (int) round(($totalAsistencias / $totalRegistros) * 100) : 0;
+        $alumnosEnGrupo = $grupo->alumnos()->count();
+
+        return view('asistencia.reporte', compact(
+            'grupos', 'grupo', 'registros', 'fechaInicio', 'fechaFin',
+            'totalAsistencias', 'totalFaltas', 'totalRegistros', 'porcentajeAsistencia', 'alumnosEnGrupo'
+        ));
+    }
+
     public function tomarLista(Request $request, int $idGrupo)
     {
         $grupo = $this->grupoVisible($idGrupo);
+        $grupo->load(['alumnos' => fn ($query) => $query
+            ->orderBy('nombres')
+            ->orderBy('apellidop')
+            ->orderBy('apellidom')]);
         $fecha = $request->input('fecha', now()->toDateString());
         $asistencias = Asistencia::where('id_grupo', $grupo->id)
             ->whereDate('fecha', $fecha)
@@ -88,7 +128,15 @@ class AsistenciaController extends Controller
     public function exportarReporte(int $idGrupo): StreamedResponse
     {
         $grupo = $this->grupoVisible($idGrupo);
-        $registros = Asistencia::where('id_grupo', $grupo->id)
+        $grupo->load('periodo');
+        $query = Asistencia::where('id_grupo', $grupo->id);
+        if ($grupo->periodo?->date_start && $grupo->periodo?->date_end) {
+            $query->whereBetween('fecha', [
+                $grupo->periodo->date_start->toDateString(),
+                $grupo->periodo->date_end->toDateString(),
+            ]);
+        }
+        $registros = $query
             ->select('fecha')
             ->selectRaw('SUM(estado) as total_asistencias')
             ->selectRaw('COUNT(*) - SUM(estado) as total_faltas')
@@ -111,10 +159,11 @@ class AsistenciaController extends Controller
 
     private function gruposVisibles()
     {
-        $query = GrupoMaster::with(['carrera', 'semestre', 'grupoLetra'])->orderBy('id');
+        $query = GrupoMaster::with(['carrera', 'semestre', 'grupoLetra', 'periodo'])->orderBy('id');
 
         if (! Auth::user()->hasAnyRole(['admin', 'psicologo'])) {
             $query->where('id_tutor', Auth::user()->tutor?->id ?? 0);
+            $query->whereKey((int) session('id_grupo'));
         }
 
         return $query->get();

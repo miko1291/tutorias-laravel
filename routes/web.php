@@ -8,6 +8,7 @@ use App\Http\Controllers\ExpedienteCatalogoController;
 use App\Http\Controllers\ExpedienteController;
 use App\Http\Controllers\ExpedientePreguntaController;
 use App\Http\Controllers\GrupoMasterController;
+use App\Http\Controllers\LiberacionCreditoController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\ProgramaController;
@@ -38,9 +39,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/expediente/guardar', [ExpedienteController::class, 'guardar']);
     Route::get('/expediente/ficha', [ExpedienteController::class, 'ficha']);
     Route::get('/expediente/perfil', [ExpedienteController::class, 'perfil']);
+    Route::get('/expediente/liberacion', [ExpedienteController::class, 'liberacion']);
+    Route::get('/expediente/liberacion/constancia', [ExpedienteController::class, 'descargarConstanciaLiberacion']);
 
     Route::middleware('role:admin')->group(function () {
         Route::get('/admin/index', [AdminController::class, 'index'])->name('admin.index');
+        Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+        Route::get('/admin/dashboard/pdf', [AdminController::class, 'dashboardPdf'])->name('admin.dashboard.pdf');
+        Route::post('/admin/dashboard/notificar-pendientes', [AdminController::class, 'notifyPendingExpedientes'])->name('admin.dashboard.notify-pending');
+        Route::get('/admin/banners', [AdminController::class, 'banners'])->name('admin.banners');
+        Route::post('/admin/banners/{position}', [AdminController::class, 'saveBanner'])->whereNumber('position')->name('admin.banners.save');
+        Route::get('/admin/tema', [AdminController::class, 'theme'])->name('admin.theme');
+        Route::post('/admin/tema', [AdminController::class, 'saveTheme'])->name('admin.theme.save');
         Route::get('/admin/users', [AdminController::class, 'users']);
         Route::post('/admin/users/save', [AdminController::class, 'saveUser']);
         Route::post('/admin/users/{id}/save', [AdminController::class, 'saveUser']);
@@ -87,17 +97,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/tutor/index', [TutorController::class, 'perfil'])
         ->middleware('role:tutor,admin');
 
-    Route::get('/grupo-master/index', [GrupoMasterController::class, 'index']);
+    Route::get('/grupo-master/index', [GrupoMasterController::class, 'index'])->middleware('tutor.group');
     Route::get('/grupo-master/pendientes/{idGrupo?}', [GrupoMasterController::class, 'pendientes'])->middleware('role:admin,tutor');
     Route::post('/grupo-master/enviar-prueba', [GrupoMasterController::class, 'enviarPrueba']);
     Route::post('/grupo-master/enviar-pendientes', [GrupoMasterController::class, 'enviarPendientes']);
 
     Route::get('/notification/index', [NotificationController::class, 'index']);
     Route::get('/notification/read/{id}', [NotificationController::class, 'read']);
+    Route::post('/notification/send', [NotificationController::class, 'store'])->middleware('role:admin,tutor');
 
-    Route::middleware('role:admin,tutor,psicologo')->group(function () {
+    Route::middleware(['role:admin,tutor,psicologo', 'tutor.group'])->group(function () {
         Route::match(['get', 'post'], '/asistencia/tomar-lista/{idGrupo}', [AsistenciaController::class, 'tomarLista'])->name('asistencia.tomar-lista');
         Route::get('/asistencia/index', [AsistenciaController::class, 'index'])->name('asistencia.index');
+        Route::get('/asistencia/reporte', [AsistenciaController::class, 'reporte'])->name('asistencia.reporte');
         Route::get('/asistencia/view/{idGrupo}/{fecha}', [AsistenciaController::class, 'view'])->name('asistencia.view');
         Route::post('/asistencia/delete/{idGrupo}/{fecha}', [AsistenciaController::class, 'delete'])->name('asistencia.delete');
         Route::get('/asistencia/exportar-reporte/{idGrupo}', [AsistenciaController::class, 'exportarReporte'])->name('asistencia.exportar');
@@ -108,6 +120,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/diagnostico/editar/{id}', [ProgramaController::class, 'editarDiagnostico']);
         Route::post('/diagnostico/actualizar/{id}', [ProgramaController::class, 'actualizarDiagnostico']);
         Route::get('/evaluacion/index', [ProgramaController::class, 'evaluacion']);
+        Route::post('/evaluacion/guardar-creditos', [LiberacionCreditoController::class, 'guardar']);
         Route::post('/evaluacion/guardar', [ProgramaController::class, 'guardarEvaluacion']);
         Route::post('/evaluacion/eliminar/{id}', [ProgramaController::class, 'eliminarEvaluacion']);
         Route::get('/evaluacion/editar/{id}', [ProgramaController::class, 'editarEvaluacion']);
@@ -126,9 +139,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/semana-real/delete/{id}', [SemanaRealController::class, 'delete'])->name('semana-real.delete');
     });
 
-    Route::get('/alumno/ficha/{id}', [AlumnoController::class, 'ficha']);
+    Route::get('/alumno/ficha/{id}', [AlumnoController::class, 'ficha'])->middleware('tutor.group');
 
-    Route::middleware('role:tutor,admin')->group(function () {
+    Route::middleware(['role:tutor,admin', 'tutor.group'])->group(function () {
         Route::get('/alumno/view/{id}', [AlumnoController::class, 'view']);
     });
 

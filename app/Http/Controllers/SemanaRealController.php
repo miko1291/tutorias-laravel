@@ -110,6 +110,7 @@ class SemanaRealController extends Controller
         $query = GrupoMaster::with(['carrera', 'semestre', 'grupoLetra'])->orderBy('id');
         if (! Auth::user()->hasAnyRole(['admin', 'psicologo'])) {
             $query->where('id_tutor', Auth::user()->tutor?->id ?? 0);
+            $query->whereKey((int) session('id_grupo'));
         }
 
         return $query->get();

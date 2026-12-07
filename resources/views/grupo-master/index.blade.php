@@ -4,10 +4,6 @@
     $hayFiltros = collect($filtros)->contains(fn ($valor) => $valor !== '');
 @endphp
 @section('title', $titulo)
-@section('breadcrumbs')
-    <li class="breadcrumb-item"><a href="{{ url(auth()->user()->hasRole('admin') ? '/admin/groups' : '/select-grupo/index') }}">Grupos</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Grupo {{ $model->grupoLetra->letra_key }}</li>
-@endsection
 @section('content')
 <div class="ui-resource-page grupo-master-view">
     <x-ui.page-header eyebrow="Gestión tutorial" :title="'Grupo '.$model->grupoLetra->letra_key" :description="$model->carrera->nombre.' · '.$model->semestre->nombre">
@@ -27,51 +23,322 @@
     @if (session('err'))
         <div class="alert alert-danger" role="alert">{{ session('err') }}</div>
     @endif
+    @if (session('success'))
+        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+    @endif
     <div class="ui-group-toolbar">
-        <div><h2>Alumnos del grupo</h2><p>Consulta sus datos y accede al expediente individual.</p></div>
-        <div class="ui-form-actions">
-            <a class="btn btn-outline-primary" href="{{ url('/diagnostico/index') }}">Diagnósticos</a>
+        <div class="ui-form-actions ml-auto">
+            <a class="btn btn-outline-primary js-open-diagnosis-modal" data-clear-student="true" href="{{ url('/diagnostico/index') }}"><i class="fas fa-notes-medical" aria-hidden="true"></i> Registrar diagnóstico</a>
             <a class="btn btn-outline-primary" href="{{ url('/canalizacion/index') }}">Canalizaciones</a>
+            <form method="get" action="{{ url('/grupo-master/index') }}" id="studentFilterForm" class="m-0" aria-label="Filtros del directorio"></form>
+            @if($hayFiltros)<a href="{{ url('/grupo-master/index') }}" class="btn btn-outline-secondary">Limpiar filtros</a>@endif
             @if(auth()->user()->hasRole('admin'))
                 <a class="btn btn-primary" href="{{ url('/alumno/create/'.$model->id) }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Añadir alumno</a>
             @endif
         </div>
     </div>
-    <form method="get" action="{{ url('/grupo-master/index') }}" class="card ui-form-card mb-4" role="search" aria-label="Filtrar alumnos del grupo">
-        <div class="card-body">
-            <div class="form-row">
-                @foreach(['matricula' => 'Matrícula', 'nombres' => 'Nombres', 'apellidop' => 'Apellido paterno', 'apellidom' => 'Apellido materno'] as $campo => $label)
-                    <div class="form-group col-md-3"><label for="grupo-{{ $campo }}">{{ $label }}</label><input id="grupo-{{ $campo }}" type="text" class="form-control" name="{{ $campo }}" value="{{ $filtros[$campo] }}" placeholder="Buscar…"></div>
-                @endforeach
-            </div>
-            <div class="ui-group-filter-bottom">
-                <div class="form-group mb-0"><label for="grupo-genero">Género</label><select id="grupo-genero" class="form-control" name="genero"><option value="">Todos</option><option value="0" @selected($filtros['genero'] === '0')>Masculino</option><option value="1" @selected($filtros['genero'] === '1')>Femenino</option></select></div>
-                <div class="ui-form-actions">
-                    @if($hayFiltros)<a href="{{ url('/grupo-master/index') }}" class="btn btn-outline-secondary">Limpiar filtros</a>@endif
-                    <button class="btn btn-primary" type="submit"><i class="fas fa-search" aria-hidden="true"></i> Buscar</button>
-                </div>
-            </div>
-        </div>
-    </form>
-    <x-ui.list-panel title="Directorio del grupo" :paginator="$alumnos">
-        <table class="table ui-table" id="frontend-grid-alumnos">
-            <thead><tr><th scope="col">#</th><th scope="col">Alumno</th><th scope="col">Matrícula</th><th scope="col">Género</th><th scope="col" class="text-right">Acciones</th></tr></thead>
+    <x-ui.list-panel title="Alumnos del grupo" :paginator="$alumnos">
+        <div class="table-responsive grupo-master-table-wrap">
+        <table class="table ui-table grupo-master-student-table" id="frontend-grid-alumnos">
+            <thead>
+                <tr><th scope="col">#</th><th scope="col">Matrícula</th><th scope="col">Apellido paterno</th><th scope="col">Apellido materno</th><th scope="col">Nombres</th><th scope="col">Género</th><th scope="col">Canalización</th><th scope="col" class="text-right">Acciones</th></tr>
+                <tr class="grupo-master-filter-row">
+                    <th></th>
+                    @foreach(['matricula' => 'Buscar matrícula', 'apellidop' => 'Buscar', 'apellidom' => 'Buscar', 'nombres' => 'Buscar'] as $campo => $placeholder)
+                        <th><input form="studentFilterForm" aria-label="{{ $placeholder }} {{ $campo }}" type="search" class="form-control" name="{{ $campo }}" value="{{ $filtros[$campo] }}" placeholder="{{ $placeholder }}"></th>
+                    @endforeach
+                    <th><select form="studentFilterForm" aria-label="Filtrar por género" class="form-control" name="genero"><option value="">Todos</option><option value="0" @selected($filtros['genero'] === '0')>Masculino</option><option value="1" @selected($filtros['genero'] === '1')>Femenino</option></select></th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
                 @forelse($alumnos as $alumno)
                     <tr>
                         <td>{{ $alumnos->firstItem() + $loop->index }}</td>
-                        <td><strong>{{ $alumno->nombre_completo }}</strong><small class="d-block text-muted">ID {{ $alumno->id }}</small></td>
-                        <td><span class="ui-count">{{ $alumno->matricula }}</span></td><td>{{ $alumno->genero != 0 ? 'Femenino' : 'Masculino' }}</td>
-                        <td><div class="ui-inline-actions">
-                            <a href="{{ url('/alumno/view/'.$alumno->id) }}" class="btn btn-outline-primary"><i class="fas fa-eye" aria-hidden="true"></i> Ver alumno</a>
-                            <a href="{{ url('/alumno/ficha/'.$alumno->id) }}" class="btn btn-outline-primary"><i class="fas fa-file-alt" aria-hidden="true"></i> Expediente</a>
+                        <td><strong>{{ $alumno->matricula }}</strong></td>
+                        <td>{{ $alumno->apellidop }}</td><td>{{ $alumno->apellidom }}</td><td>{{ $alumno->nombres }}</td>
+                        <td>{{ $alumno->genero != 0 ? 'Femenino' : 'Masculino' }}</td>
+                        @php($canalizacionActual = $canalizacionesPorAlumno->get($alumno->id))
+                        <td><span class="grupo-master-channeling-status {{ $canalizacionActual && (int) $canalizacionActual->estatus === 1 ? 'is-channelled' : 'is-not-channelled' }}"><i class="bi {{ $canalizacionActual && (int) $canalizacionActual->estatus === 1 ? 'bi-check-circle-fill' : 'bi-dash-circle' }}" aria-hidden="true"></i>{{ $canalizacionActual && (int) $canalizacionActual->estatus === 1 ? 'Canalizado' : 'No canalizado' }}</span></td>
+                        <td><div class="ui-inline-actions grupo-master-row-actions" aria-label="Acciones para {{ $alumno->nombre_completo }}">
+                            <button type="button" class="btn js-open-channeling grupo-master-action-channel" data-student-id="{{ $alumno->id }}" data-student-name="{{ $alumno->nombre_completo }}" data-student-enrollment="{{ $alumno->matricula }}" aria-label="Canalizar a {{ $alumno->nombre_completo }}" title="Canalizar alumno"><i class="fas fa-share-square" aria-hidden="true"></i></button>
+                            <button type="button" class="btn grupo-master-action-icon grupo-master-action-diagnosis js-open-diagnosis-modal" data-student-id="{{ $alumno->id }}" data-student-name="{{ $alumno->nombre_completo }}" data-student-enrollment="{{ $alumno->matricula }}" aria-label="Registrar diagnóstico de {{ $alumno->nombre_completo }}" title="Registrar diagnóstico"><i class="fas fa-notes-medical" aria-hidden="true"></i></button>
+                            <button type="button" class="btn grupo-master-action-icon js-open-student-profile" data-student-id="{{ $alumno->id }}" data-student-name="{{ $alumno->nombre_completo }}" data-student-enrollment="{{ $alumno->matricula }}" data-student-email="{{ $alumno->correo }}" data-student-phone="{{ $alumno->telefono }}" data-student-birthdate="{{ $alumno->fecha_nac }}" data-student-city="{{ $alumno->ciudad }}" data-student-gender="{{ $alumno->genero != 0 ? 'Femenino' : 'Masculino' }}" data-student-record-url="{{ url('/alumno/ficha/'.$alumno->id) }}" aria-label="Ver perfil de {{ $alumno->nombre_completo }}" title="Ver perfil"><i class="fas fa-user" aria-hidden="true"></i></button>
+                            <a href="{{ url('/alumno/ficha/'.$alumno->id) }}" class="btn grupo-master-action-icon" aria-label="Ver expediente de {{ $alumno->nombre_completo }}" title="Ver expediente"><i class="fas fa-file-alt" aria-hidden="true"></i></a>
                         </div></td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="ui-empty-state"><strong>{{ $hayFiltros ? 'No se encontraron alumnos' : 'Aún no hay alumnos asignados a este grupo.' }}</strong>{{ $hayFiltros ? 'Prueba con otros datos o limpia los filtros para volver al listado.' : 'Los alumnos asignados aparecerán en este directorio.' }}</td></tr>
+                    <tr><td colspan="8" class="ui-empty-state"><strong>{{ $hayFiltros ? 'No se encontraron alumnos' : 'Aún no hay alumnos asignados a este grupo.' }}</strong>{{ $hayFiltros ? 'Prueba con otros datos o limpia los filtros para volver al listado.' : 'Los alumnos asignados aparecerán en este directorio.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>
+        </div>
     </x-ui.list-panel>
 </div>
+
+<dialog class="channeling-dialog" id="channelingDialog" aria-labelledby="channelingDialogTitle">
+    <form method="post" action="{{ url('/canalizacion/guardar') }}" class="channeling-form" id="channelingForm">
+        @csrf
+        <input type="hidden" name="id_alumno" id="channelingStudentId" value="{{ old('id_alumno') }}">
+        <input type="hidden" name="_modal" value="canalizacion">
+        <header class="channeling-dialog-header">
+            <div class="channeling-dialog-icon"><i class="fas fa-share-alt" aria-hidden="true"></i></div>
+            <div><span class="channeling-eyebrow">Acompañamiento tutorial</span><h2 id="channelingDialogTitle">Canalizar alumno</h2><p>Registra el motivo y los detalles para dar seguimiento.</p></div>
+            <button type="button" class="channeling-close" data-close-channeling aria-label="Cerrar ventana"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </header>
+        <div class="channeling-dialog-body">
+            @if($errors->any())
+                <div class="alert alert-danger" role="alert">Revisa los datos del formulario. {{ $errors->first() }}</div>
+            @endif
+            <div class="channeling-student-summary"><i class="fas fa-user-graduate" aria-hidden="true"></i><div><span>Alumno seleccionado</span><strong id="channelingStudentName">Selecciona un alumno</strong><small id="channelingStudentEnrollment"></small></div></div>
+            <div class="form-group">
+                <label for="channelingStatus">Estado de canalización</label>
+                <select class="form-control" name="estatus" id="channelingStatus" required>
+                    <option value="1" @selected(old('estatus', '1') == '1')>Canalizado</option>
+                    <option value="0" @selected(old('estatus') === '0')>No canalizado</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="channelingSubject">Asunto</label>
+                <input class="form-control" type="text" name="asunto" id="channelingSubject" maxlength="255" value="{{ old('asunto') }}" placeholder="Ej. Apoyo académico" required>
+            </div>
+            <div class="form-group mb-0">
+                <label for="channelingBody">Descripción y seguimiento</label>
+                <textarea class="form-control" name="cuerpo" id="channelingBody" rows="5" placeholder="Describe la situación y el seguimiento que necesita el alumno." required>{{ old('cuerpo') }}</textarea>
+            </div>
+        </div>
+        <footer class="channeling-dialog-footer"><button type="button" class="btn btn-outline-secondary" data-close-channeling>Cancelar</button><button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane" aria-hidden="true"></i> Guardar canalización</button></footer>
+    </form>
+</dialog>
+
+<dialog class="channeling-dialog diagnosis-dialog" id="diagnosisDialog" aria-labelledby="diagnosisDialogTitle">
+    <form method="post" action="{{ url('/diagnostico/guardar') }}" class="channeling-form" id="diagnosisForm">
+        @csrf
+        <input type="hidden" name="_modal" value="diagnostico">
+        <header class="channeling-dialog-header">
+            <div class="channeling-dialog-icon"><i class="fas fa-notes-medical" aria-hidden="true"></i></div>
+            <div><span class="channeling-eyebrow">Seguimiento tutorial</span><h2 id="diagnosisDialogTitle">Registrar diagnóstico</h2><p>Documenta el motivo académico y los apoyos que pueden ayudar al estudiante.</p></div>
+            <button type="button" class="channeling-close" data-close-diagnosis aria-label="Cerrar ventana"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </header>
+        <div class="channeling-dialog-body diagnosis-dialog-body">
+            @if($errors->any())<div class="alert alert-danger" role="alert">Revisa los datos del diagnóstico. {{ $errors->first() }}</div>@endif
+            <div class="channeling-student-summary"><i class="fas fa-user-graduate" aria-hidden="true"></i><div><span>Alumno seleccionado</span><strong id="diagnosisStudentName">Selecciona un alumno</strong><small id="diagnosisStudentEnrollment">{{ $model->nombre }}</small></div></div>
+            <div class="form-group"><label for="diagnosisStudentSelect">Alumno</label><select class="form-control" name="id_alumno" id="diagnosisStudentSelect" required><option value="">Selecciona un alumno</option>@foreach($alumnos as $alumno)<option value="{{ $alumno->id }}" data-name="{{ $alumno->nombre_completo }}" data-enrollment="{{ $alumno->matricula }}" @selected((string) old('id_alumno') === (string) $alumno->id)>{{ $alumno->apellidop }} {{ $alumno->apellidom }} {{ $alumno->nombres }} · {{ $alumno->matricula }}</option>@endforeach</select>@error('id_alumno')<small class="text-danger">{{ $message }}</small>@enderror</div>
+            <div class="form-group"><label for="diagnosisReason">Motivo</label><select class="form-control" name="motivo" id="diagnosisReason" required>@foreach([1=>'Repetición',2=>'Atrasada',3=>'Especial',4=>'Global'] as $key=>$value)<option value="{{ $key }}" @selected((string) old('motivo', 1) === (string) $key)>{{ $value }}</option>@endforeach</select>@error('motivo')<small class="text-danger">{{ $message }}</small>@enderror</div>
+            <div class="form-group"><label for="diagnosisSubjects">Asignaturas relacionadas</label><textarea class="form-control" name="asignaturas" id="diagnosisSubjects" rows="3" maxlength="5000" placeholder="Ej. Matemáticas, Física" required>{{ old('asignaturas') }}</textarea><small class="form-text text-muted">Escribe las materias relacionadas con el motivo.</small>@error('asignaturas')<small class="text-danger">{{ $message }}</small>@enderror</div>
+            <div class="diagnosis-extra-heading"><strong>Información adicional</strong><span>Opcional</span></div>
+            <div class="form-group"><label for="diagnosisOther">Contexto adicional</label><textarea class="form-control" name="otro" id="diagnosisOther" rows="3" maxlength="5000" placeholder="Información importante para comprender la situación">{{ old('otro') }}</textarea></div>
+            <div class="form-group mb-0"><label for="diagnosisSpecify">Seguimiento sugerido</label><textarea class="form-control" name="especifique" id="diagnosisSpecify" rows="3" maxlength="5000" placeholder="Acuerdos, apoyos o próximos pasos">{{ old('especifique') }}</textarea></div>
+        </div>
+        <footer class="channeling-dialog-footer"><button type="button" class="btn btn-outline-secondary" data-close-diagnosis>Cancelar</button><button type="submit" class="btn btn-primary"><i class="fas fa-save" aria-hidden="true"></i> Guardar diagnóstico</button></footer>
+    </form>
+</dialog>
+
+<dialog class="student-profile-dialog" id="studentProfileDialog" aria-labelledby="studentProfileTitle">
+    <div class="student-profile-modal">
+        <header class="student-profile-modal-header">
+            <div class="grupo-student-modal-avatar" id="studentProfileAvatar" aria-hidden="true">A</div>
+            <div class="student-profile-heading"><span class="channeling-eyebrow">Perfil del estudiante</span><h2 id="studentProfileTitle">Datos del alumno</h2><p id="studentProfileSubheading"></p></div>
+            <button type="button" class="channeling-close" data-close-student-profile aria-label="Cerrar perfil"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </header>
+        <div class="student-profile-modal-body">
+            <section class="student-profile-detail-card" aria-labelledby="studentProfileAcademicTitle">
+                <h3 id="studentProfileAcademicTitle"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Información académica</h3>
+                <dl class="student-profile-details">
+                    <div><dt>Matrícula</dt><dd id="studentProfileEnrollment">—</dd></div>
+                    <div><dt>Género</dt><dd id="studentProfileGender">—</dd></div>
+                    <div><dt>Carrera</dt><dd>{{ $model->carrera->nombre }}</dd></div>
+                    <div><dt>Semestre</dt><dd>{{ $model->semestre->nombre }}</dd></div>
+                    <div><dt>Grupo</dt><dd>{{ $model->grupoLetra->letra_key }}</dd></div>
+                    <div><dt>Periodo escolar</dt><dd>{{ $model->periodo->nombre }}</dd></div>
+                </dl>
+            </section>
+            <section class="student-profile-detail-card" aria-labelledby="studentProfileContactTitle">
+                <h3 id="studentProfileContactTitle"><i class="fas fa-address-card" aria-hidden="true"></i> Datos personales y contacto</h3>
+                <dl class="student-profile-details">
+                    <div><dt>Correo electrónico</dt><dd id="studentProfileEmail">Sin registrar</dd></div>
+                    <div><dt>Teléfono</dt><dd id="studentProfilePhone">Sin registrar</dd></div>
+                    <div><dt>Fecha de nacimiento</dt><dd id="studentProfileBirthdate">Sin registrar</dd></div>
+                    <div><dt>Ciudad o localidad</dt><dd id="studentProfileCity">Sin registrar</dd></div>
+                </dl>
+            </section>
+        </div>
+        <footer class="student-profile-modal-footer"><button type="button" class="btn btn-outline-secondary" data-close-student-profile>Cerrar</button><a href="#" class="btn btn-primary" id="studentProfileExpediente"><i class="fas fa-file-alt" aria-hidden="true"></i> Ver expediente</a></footer>
+    </div>
+</dialog>
 @endsection
+@push('scripts')
+<script>
+(() => {
+    const form = document.getElementById('studentFilterForm');
+    if (!form) return;
+    const controls = [...document.querySelectorAll('[form="studentFilterForm"]')];
+    let timer;
+    const submitFilters = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => form.requestSubmit(), 350);
+    };
+    controls.filter(control => control.type === 'search' || control.type === 'text').forEach(control => {
+        control.addEventListener('input', submitFilters);
+    });
+    controls.filter(control => control.tagName === 'SELECT').forEach(control => {
+        control.addEventListener('change', () => form.requestSubmit());
+    });
+
+    const dialog = document.getElementById('channelingDialog');
+    const studentId = document.getElementById('channelingStudentId');
+    const studentName = document.getElementById('channelingStudentName');
+    const studentEnrollment = document.getElementById('channelingStudentEnrollment');
+    const openDialog = button => {
+        studentId.value = button.dataset.studentId;
+        studentName.textContent = button.dataset.studentName;
+        studentEnrollment.textContent = `Matrícula ${button.dataset.studentEnrollment}`;
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+    };
+    document.querySelectorAll('.js-open-channeling').forEach(button => button.addEventListener('click', () => openDialog(button)));
+    dialog?.querySelectorAll('[data-close-channeling]').forEach(button => button.addEventListener('click', () => dialog.close()));
+    dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+
+    const diagnosisDialog = document.getElementById('diagnosisDialog');
+    const diagnosisStudentSelect = document.getElementById('diagnosisStudentSelect');
+    const diagnosisGroupName = @json($model->nombre);
+    const updateDiagnosisStudent = () => {
+        const selected = diagnosisStudentSelect?.selectedOptions[0];
+        document.getElementById('diagnosisStudentName').textContent = selected?.dataset.name || 'Selecciona un alumno';
+        document.getElementById('diagnosisStudentEnrollment').textContent = selected?.dataset.enrollment ? `Matrícula ${selected.dataset.enrollment} · ${diagnosisGroupName}` : diagnosisGroupName;
+    };
+    const openDiagnosis = button => {
+        if (button?.dataset.studentId) diagnosisStudentSelect.value = button.dataset.studentId;
+        else if (button?.dataset.clearStudent === 'true') diagnosisStudentSelect.value = '';
+        updateDiagnosisStudent();
+        if (typeof diagnosisDialog.showModal === 'function') diagnosisDialog.showModal();
+        else diagnosisDialog.setAttribute('open', '');
+    };
+    document.querySelectorAll('.js-open-diagnosis-modal').forEach(button => button.addEventListener('click', event => {
+        if (button.tagName === 'A') event.preventDefault();
+        openDiagnosis(button);
+    }));
+    diagnosisStudentSelect?.addEventListener('change', updateDiagnosisStudent);
+    diagnosisDialog?.querySelectorAll('[data-close-diagnosis]').forEach(button => button.addEventListener('click', () => diagnosisDialog.close()));
+    diagnosisDialog?.addEventListener('click', event => { if (event.target === diagnosisDialog) diagnosisDialog.close(); });
+
+    const profileDialog = document.getElementById('studentProfileDialog');
+    const profileField = id => document.getElementById(id);
+    const setProfileValue = (id, value) => { profileField(id).textContent = value?.trim() || 'Sin registrar'; };
+    const openProfile = button => {
+        const name = button.dataset.studentName || 'Alumno';
+        profileField('studentProfileTitle').textContent = name;
+        profileField('studentProfileAvatar').textContent = Array.from(name.trim())[0]?.toLocaleUpperCase('es-MX') || 'A';
+        profileField('studentProfileSubheading').textContent = `Matrícula ${button.dataset.studentEnrollment} · ${button.dataset.studentGender}`;
+        setProfileValue('studentProfileEnrollment', button.dataset.studentEnrollment);
+        setProfileValue('studentProfileGender', button.dataset.studentGender);
+        setProfileValue('studentProfileEmail', button.dataset.studentEmail);
+        setProfileValue('studentProfilePhone', button.dataset.studentPhone);
+        setProfileValue('studentProfileBirthdate', button.dataset.studentBirthdate);
+        setProfileValue('studentProfileCity', button.dataset.studentCity);
+        profileField('studentProfileExpediente').href = button.dataset.studentRecordUrl;
+        if (typeof profileDialog.showModal === 'function') profileDialog.showModal();
+        else profileDialog.setAttribute('open', '');
+    };
+    document.querySelectorAll('.js-open-student-profile').forEach(button => button.addEventListener('click', () => openProfile(button)));
+    profileDialog?.querySelectorAll('[data-close-student-profile]').forEach(button => button.addEventListener('click', () => profileDialog.close()));
+    profileDialog?.addEventListener('click', event => { if (event.target === profileDialog) profileDialog.close(); });
+
+    const previousStudentId = @json(old('id_alumno'));
+    const previousModal = @json(old('_modal'));
+    if (previousStudentId && dialog && previousModal === 'canalizacion' && @json($errors->any())) {
+        const previousButton = [...document.querySelectorAll('.js-open-channeling')].find(button => button.dataset.studentId === String(previousStudentId));
+        if (previousButton) openDialog(previousButton);
+    }
+    if (previousStudentId && diagnosisDialog && previousModal === 'diagnostico' && @json($errors->any())) {
+        const previousButton = [...document.querySelectorAll('.js-open-diagnosis-modal[data-student-id]')].find(button => button.dataset.studentId === String(previousStudentId));
+        openDiagnosis(previousButton || { dataset: { studentId: String(previousStudentId) } });
+    }
+})();
+</script>
+@endpush
+@push('styles')
+<style>
+.grupo-master-view .grupo-master-table-wrap{overflow-x:auto}
+.grupo-master-view .grupo-master-student-table{min-width:920px}
+.grupo-master-view .grupo-master-filter-row th{padding:8px 6px;background:#f5f8fb;vertical-align:top}
+.grupo-master-view .grupo-master-filter-row .form-control{min-width:90px;height:34px;padding:5px 8px;font-size:.78rem;font-weight:400;text-transform:none}
+.grupo-master-view .grupo-master-channeling-status{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.grupo-master-view .grupo-master-channeling-status.is-channelled{background:#e4f4eb;color:#167347}
+.grupo-master-view .grupo-master-channeling-status.is-not-channelled{background:#f0f3f6;color:#67798a}
+.grupo-master-view .grupo-master-student-table th:last-child,.grupo-master-view .grupo-master-student-table td:last-child{width:196px;text-align:right;white-space:nowrap}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table{border:1px solid #cbd8e5;border-collapse:separate;border-spacing:0;border-radius:9px;overflow:hidden}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table thead th{background:#edf3f9;border-right:1px solid #d6e0ea;border-bottom:1px solid #cbd8e5;color:#526b82}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table thead th:last-child{border-right:0}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table tbody td{border-right:1px solid #e0e7ef;border-bottom:1px solid #dce4ec;vertical-align:middle}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table tbody td:last-child{border-right:0}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table tbody tr:nth-child(even) td{background:#f8fafc}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table tbody tr:hover td{background:#edf5fc}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table tbody tr:last-child td{border-bottom:0}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table .grupo-master-filter-row th{background:#f5f8fb;border-right:1px solid #dce5ee;border-bottom:1px solid #cbd8e5}
+.grupo-master-view .grupo-master-table-wrap .grupo-master-student-table .grupo-master-filter-row th:last-child{border-right:0}
+.grupo-master-view .grupo-master-row-actions{justify-content:flex-end;gap:7px}
+.pit-app-shell .ui-resource-page.grupo-master-view .grupo-master-student-table .grupo-master-row-actions .btn{display:inline-grid;place-items:center;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border-radius:10px;font-size:.95rem;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.grupo-master-view .grupo-master-row-actions .btn:hover{transform:translateY(-1px)}
+.grupo-master-view .grupo-master-action-channel{border:1px solid #0d426d;background:#0d426d;color:#fff}
+.grupo-master-view .grupo-master-action-channel:hover,.grupo-master-view .grupo-master-action-channel:focus{border-color:#082f50;background:#082f50;color:#fff}
+.grupo-master-view .grupo-master-action-icon{border:1px solid #d4e1ed;background:#f3f7fb;color:#315a7d}
+.grupo-master-view .grupo-master-action-icon:hover,.grupo-master-view .grupo-master-action-icon:focus{border-color:#9db9d3;background:#e5eff8;color:#0d426d}
+.grupo-master-view .grupo-master-action-diagnosis{border-color:#bdd4e8;background:#edf5fc;color:#15558f}
+.grupo-master-view .grupo-master-action-diagnosis:hover,.grupo-master-view .grupo-master-action-diagnosis:focus{border-color:#83add0;background:#dcecf9;color:#0d426d}
+.channeling-dialog{width:min(680px,calc(100vw - 32px));height:min(820px,calc(100vh - 48px));height:min(820px,calc(100dvh - 48px));max-width:none;max-height:min(820px,calc(100vh - 48px));max-height:min(820px,calc(100dvh - 48px));overflow:hidden;padding:0;border:1px solid #d8e3ef;border-radius:18px;color:#12385d;background:#fff;box-shadow:0 24px 80px rgba(8,38,67,.28)}
+.channeling-dialog::backdrop{background:rgba(8,29,51,.68)}
+.channeling-form{display:flex;flex-direction:column;min-height:0;max-height:inherit;margin:0}
+.channeling-dialog-header{display:flex;align-items:center;gap:16px;padding:24px 26px 20px;border-bottom:1px solid #e3ebf4}
+.channeling-dialog-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:15px;background:#eaf3fc;color:#17609d;font-size:1.25rem}
+.channeling-dialog-header h2{margin:3px 0 4px;color:#0c3458;font-size:1.35rem;font-weight:700}
+.channeling-dialog-header p{margin:0;color:#627b95;font-size:.92rem}
+.channeling-eyebrow{color:#32688f;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.channeling-close{margin-left:auto;align-self:flex-start;width:36px;height:36px;border:0;border-radius:10px;background:#f1f5f9;color:#4e6680}
+.channeling-dialog-body{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:22px 26px;scrollbar-width:thin;scrollbar-color:#a8bbcf #f1f5f9}
+.channeling-dialog-body::-webkit-scrollbar{width:8px}
+.channeling-dialog-body::-webkit-scrollbar-thumb{border:2px solid #f1f5f9;border-radius:8px;background:#a8bbcf}
+.channeling-student-summary{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:15px 17px;border:1px solid #d8e7f5;border-radius:13px;background:#f4f8fc;color:#1a5c91}
+.channeling-student-summary>i{font-size:1.25rem}
+.channeling-student-summary span,.channeling-student-summary small{display:block;color:#688099;font-size:.78rem}
+.channeling-student-summary strong{display:block;margin:2px 0;color:#12385d;font-size:1rem}
+.channeling-dialog .form-group{margin-bottom:16px}
+.channeling-dialog label{margin-bottom:6px;color:#173c60;font-size:.88rem;font-weight:600}
+.channeling-dialog .form-control{min-height:43px;border-color:#cbd9e8;border-radius:9px;color:#173c60}
+.channeling-dialog textarea.form-control{min-height:120px;resize:vertical}
+.diagnosis-dialog{width:min(720px,calc(100vw - 32px))}
+.diagnosis-dialog .channeling-dialog-icon{background:#e8f2fb;color:#15558f}
+.diagnosis-dialog .channeling-dialog-body{padding-top:20px;padding-bottom:20px}
+.diagnosis-dialog .form-group{margin-bottom:15px}
+.diagnosis-dialog label{margin-bottom:6px;color:#173c60;font-size:.88rem;font-weight:650}
+.diagnosis-dialog .form-control{min-height:43px;border-color:#cbd9e8;border-radius:9px;color:#173c60}
+.diagnosis-dialog textarea.form-control{min-height:86px;resize:vertical}
+.diagnosis-dialog .form-text{font-size:.76rem}
+.diagnosis-extra-heading{display:flex;align-items:center;gap:9px;margin:4px 0 14px;padding-top:16px;border-top:1px solid #e3ebf4;color:#173c60;font-size:.9rem}
+.diagnosis-extra-heading span{padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#70849a;font-size:.7rem;font-weight:650}
+.channeling-dialog-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 26px 22px;border-top:1px solid #e3ebf4}
+@media(max-width:575.98px){.channeling-dialog{width:calc(100vw - 20px);height:calc(100vh - 20px);height:calc(100dvh - 20px);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);border-radius:14px}.channeling-dialog-header,.channeling-dialog-body{padding-right:18px;padding-left:18px}.channeling-dialog-footer{padding-right:18px;padding-left:18px}.channeling-dialog-header{align-items:flex-start;gap:12px}.channeling-dialog-header h2{font-size:1.15rem}}
+.student-profile-dialog{width:min(760px,calc(100vw - 32px));max-height:min(800px,calc(100vh - 48px));max-height:min(800px,calc(100dvh - 48px));overflow:hidden;padding:0;border:1px solid #d8e3ef;border-radius:18px;color:#12385d;background:#fff;box-shadow:0 24px 80px rgba(8,38,67,.28)}
+.student-profile-dialog::backdrop{background:rgba(8,29,51,.68)}
+.student-profile-modal{display:flex;max-height:inherit;flex-direction:column}
+.student-profile-modal-header{display:flex;align-items:center;gap:16px;padding:24px 26px 20px;border-bottom:1px solid #e3ebf4}
+.grupo-student-modal-avatar{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:16px;background:#eaf3fc;color:#14558a;font-size:1.35rem;font-weight:700}
+.student-profile-heading{min-width:0}
+.student-profile-heading h2{overflow-wrap:anywhere;margin:3px 0 4px;color:#0c3458;font-size:1.35rem;font-weight:700}
+.student-profile-heading p{margin:0;color:#627b95;font-size:.9rem}
+.student-profile-modal-body{display:grid;min-height:0;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;overflow-y:auto;padding:22px 26px;scrollbar-width:thin;scrollbar-color:#a8bbcf #f1f5f9}
+.student-profile-detail-card{min-width:0;padding:18px;border:1px solid #dce7f1;border-radius:13px;background:#f9fbfd}
+.student-profile-detail-card h3{display:flex;align-items:center;gap:9px;margin:0 0 14px;color:#12385d;font-size:.98rem;font-weight:700}
+.student-profile-detail-card h3 i{color:#17609d}
+.student-profile-details{margin:0}
+.student-profile-details>div{display:grid;grid-template-columns:minmax(90px,.75fr) minmax(0,1.25fr);gap:12px;padding:10px 0;border-top:1px solid #e6edf4}
+.student-profile-details>div:first-child{border-top:0}
+.student-profile-details dt{margin:0;color:#70849a;font-size:.8rem;font-weight:500}
+.student-profile-details dd{overflow-wrap:anywhere;margin:0;color:#183d61;font-size:.84rem;font-weight:600;text-align:right}
+.student-profile-modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 26px 22px;border-top:1px solid #e3ebf4}
+@media(max-width:680px){.student-profile-modal-body{grid-template-columns:1fr}}
+@media(max-width:575.98px){.student-profile-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);border-radius:14px}.student-profile-modal-header,.student-profile-modal-body{padding-right:18px;padding-left:18px}.student-profile-modal-footer{padding-right:18px;padding-left:18px}.student-profile-modal-header{align-items:flex-start;gap:12px}.student-profile-heading h2{font-size:1.15rem}}
+</style>
+@endpush

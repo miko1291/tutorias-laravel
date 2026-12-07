@@ -20,6 +20,9 @@
         links.forEach(link=>{
             const section = sections[Number(link.dataset.stepLink)];
             link.hidden = section.hidden;
+            const visibleIndex = available.indexOf(section);
+            const number = link.querySelector('span');
+            if(number && visibleIndex >= 0) number.textContent = String(visibleIndex + 1);
             if(section===current) link.setAttribute('aria-current','step'); else link.removeAttribute('aria-current');
             const fields=[...section.querySelectorAll('.ef-question')].filter(field=>!field.hidden && field.dataset.required==='1');
             const complete=fields.length>0 && fields.every(field=>{

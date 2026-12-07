@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\ExpedientePendienteMail;
 use App\Mail\NotificationMail;
 use App\Models\Alumno;
+use App\Models\Canalizacion;
 use App\Models\GrupoMaster;
 use App\Models\Notification;
 use App\Models\Tutor;
@@ -35,9 +36,10 @@ class GrupoMasterController extends Controller
 
         $query = Alumno::query()
             ->where('id_grupo', $model->id)
+            ->orderBy('nombres')
             ->orderBy('apellidop')
             ->orderBy('apellidom')
-            ->orderBy('nombres');
+            ->orderBy('id');
 
         foreach (['matricula', 'apellidop', 'apellidom', 'nombres'] as $campo) {
             if ($filtros[$campo] !== '') {
@@ -50,10 +52,16 @@ class GrupoMasterController extends Controller
         }
 
         $alumnos = $query->paginate(100)->withQueryString();
+        $canalizacionesPorAlumno = Canalizacion::whereIn('id_alumno', $alumnos->getCollection()->pluck('id'))
+            ->orderByDesc('id')
+            ->get()
+            ->unique('id_alumno')
+            ->keyBy('id_alumno');
 
         return view('grupo-master.index', [
             'model' => $model,
             'alumnos' => $alumnos,
+            'canalizacionesPorAlumno' => $canalizacionesPorAlumno,
             'filtros' => $filtros,
         ]);
     }

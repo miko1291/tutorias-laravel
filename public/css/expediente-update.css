@@ -3,3 +3,66 @@
 @media(max-width:850px){.update-layout.ef-document{grid-template-columns:220px minmax(0,1fr);gap:20px}.expediente-update .ef-options{grid-template-columns:1fr}.update-heading{align-items:flex-start;flex-direction:column;gap:15px}}
 @media(max-width:650px){.update-layout.ef-document{display:block}.update-sidebar{position:static;max-height:none;margin-bottom:20px}.update-student{padding:16px 18px}.update-progress{padding:15px 18px}.update-section-nav{display:flex;overflow:auto;padding:0 12px 12px}.update-section-nav a{white-space:nowrap;flex-shrink:0}.update-guide-link{display:none}.update-notice{padding:14px;font-size:12px}.expediente-update .ef-question{padding:20px}.update-actions{flex-wrap:wrap}.update-actions small{flex-basis:100%;max-width:none;order:2}.update-actions button{font-size:12px;min-height:44px}.update-heading .portal-secondary{font-size:12px}.expediente-update .ef-section-heading h2{font-size:21px}}
 @media print{.update-sidebar,.update-heading,.update-tabs,.update-actions,.update-notice,.update-review{display:none!important}.update-layout.ef-document{display:block}.expediente-update .is-step-hidden{display:block!important}}
+
+/* Vista del alumno: actualización de expediente */
+.pit-home-shell .pit-main>.pit-content:has(.expediente-update){width:100%;max-width:none!important;padding-right:clamp(18px,3vw,46px);padding-left:clamp(18px,3vw,46px)}
+.expediente-update{max-width:1480px;margin:0 auto 50px;color:#142b48}
+.update-heading{margin-bottom:19px}
+.update-heading-main{display:flex;align-items:center;gap:18px;min-width:0}
+.update-heading-icon{display:grid;place-items:center;flex:0 0 88px;width:88px;height:78px;border-radius:17px;background:#e1edfa;color:#1760a3;font-size:34px}
+.update-heading h1{font-size:clamp(27px,3vw,36px);margin:4px 0 6px;color:#102e50}
+.update-heading .portal-kicker{margin-bottom:3px;color:#174d7e}
+.update-heading p{font-size:14px;color:#435d78}
+.update-help-card{display:flex;align-items:flex-start;gap:14px;max-width:420px;padding:16px 19px;border:1px solid #d7e4f2;border-radius:14px;background:#e6f0fb;color:#17416e;text-decoration:none!important}
+.update-help-card>i:first-child{font-size:22px}.update-help-card>i:last-child{margin-left:auto;font-size:19px}
+.update-help-card strong,.update-help-card small{display:block}.update-help-card strong{font-size:14px}.update-help-card small{margin-top:4px;color:#3b5877;font-size:12px}
+.update-help-card:hover{background:#dceafa;color:#123e6e}
+.update-tabs{gap:8px;margin:0 0 18px;border-bottom:1px solid #d5e0ec}
+.update-tabs a{display:flex;align-items:center;gap:9px;padding:12px 20px 13px;color:#294968;font-size:14px}
+.update-tabs a[aria-current]{background:#fff;border:1px solid #d8e3ef;border-bottom:3px solid #236db0;border-radius:12px 12px 0 0;color:#15518a}
+.update-layout.ef-document{grid-template-columns:minmax(285px,350px) minmax(0,1fr);gap:18px}
+.update-sidebar{top:94px;max-height:calc(100dvh - 112px);border-color:#d7e3ef;border-radius:14px;box-shadow:0 6px 22px #183e640a}
+.update-student{display:flex;align-items:center;gap:13px;padding:20px 19px}
+.update-student-avatar{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:14px;background:#e4effb;color:#1765a8;font-size:21px;font-weight:750}
+.update-student .portal-kicker{margin:0 0 4px;font-size:10px}.update-student strong{font-size:15px;color:#172f4e}.update-student small{font-size:12px}
+.update-progress{padding:19px 20px;border-bottom:1px solid #e5edf5}
+.update-progress-title{display:flex;justify-content:space-between;align-items:center;gap:12px}.update-progress-title strong{font-size:14px;color:#172f4e}.update-progress-title b{font-size:14px;color:#102d4d}
+.update-progress>span{font-size:12px;color:#415b78;margin-top:7px}
+.update-progress .ef-progress-track{height:9px;margin-top:12px;background:#dce6f1;border-radius:99px}.update-progress .ef-progress-track span{background:#14558e;border-radius:99px}
+.update-section-nav{gap:1px;padding:9px 12px 14px}
+.update-section-nav a{position:relative;min-height:42px;gap:10px;padding:8px 9px;border-bottom:1px solid #edf1f5;border-radius:7px;color:#1b3554;font-size:13px}
+.update-section-nav a>span{flex-basis:27px;height:27px;background:#e5edf7;color:#183653;font-size:12px;font-weight:700}
+.update-section-nav a strong{font-weight:550}
+.update-section-nav a[aria-current]{background:#15558f;color:#fff}
+.update-section-nav a[aria-current]>span{background:#fff;color:#15558f}
+.update-section-nav a[aria-current] strong{font-weight:700}
+.update-section-nav a i{color:#fff;font-size:18px}
+.update-section-nav a:not([aria-current]) i{color:#27a265}
+.update-main{padding:20px 22px 7px;border:1px solid #d8e4ef;border-radius:14px;background:#fff;box-shadow:0 6px 22px #183e6408}
+.update-notice{margin-bottom:16px;border:1px solid #deebf7;background:#f1f7fd;color:#435e7b;font-size:13px}
+.update-step-status{display:inline-flex;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:#e8f0f9;color:#163c63;font-size:12px;font-weight:650}
+.expediente-update .ef-section{margin:0 0 8px}
+.expediente-update .ef-section-heading{padding:8px 0 17px}
+.expediente-update .ef-section-heading .portal-kicker{display:none}
+.expediente-update .ef-section-heading h2{font-size:27px;color:#122e4f}
+.expediente-update .ef-section-heading small{font-size:14px;color:#4e6681}
+.expediente-update .ef-question{margin:12px 0;padding:21px 20px;border:1px solid #dce6f0;border-radius:12px;background:#fff;box-shadow:0 3px 12px #193d6008}
+.expediente-update .ef-question-title{font-size:14px;color:#172f4e!important}
+.expediente-update .ef-control{min-height:42px;border-color:#b8c9dc;border-radius:8px}
+.expediente-update .ef-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.expediente-update .ef-option{padding:6px;border:0;background:transparent;font-size:14px}
+.expediente-update .ef-option:has(input:checked){border:0;background:transparent;color:#142f4f!important}
+.update-actions{padding:19px 0 12px}
+.update-actions .portal-primary,.update-actions .portal-secondary{min-height:46px;border-radius:9px}
+@media(max-width:1000px){.update-layout.ef-document{grid-template-columns:280px minmax(0,1fr);gap:14px}.update-heading{align-items:flex-start}.update-help-card{max-width:340px}}
+@media(max-width:760px){.update-heading{flex-direction:column}.update-heading-icon{flex-basis:62px;width:62px;height:60px;font-size:27px}.update-help-card{width:100%;max-width:none}.update-layout.ef-document{grid-template-columns:minmax(0,1fr)}.update-sidebar{position:static;max-height:none}.update-section-nav{display:flex;overflow-x:auto}.update-section-nav a{flex:0 0 auto;max-width:230px}.update-main{padding:16px 14px 6px}.expediente-update .ef-section-heading h2{font-size:23px}.expediente-update .ef-options{grid-template-columns:1fr}}
+@media(max-width:520px){.pit-home-shell .pit-main>.pit-content:has(.expediente-update){padding-right:12px;padding-left:12px}.update-tabs{width:100%;overflow-x:auto}.update-tabs a{padding-right:12px;padding-left:12px;font-size:12px}.update-heading-main{align-items:flex-start;gap:12px}.update-heading-main>div{min-width:0}.update-help-card{padding:13px}.update-student{padding:16px}.update-progress{padding:15px}.update-actions{gap:8px}.update-actions .portal-primary,.update-actions .portal-secondary{padding:9px 12px}}
+/* Evita la franja de migas y el estiramiento vacío del formulario */
+.pit-home-shell .pit-main>.pit-content:has(.expediente-update){padding-top:12px}
+.expediente-update .update-layout.ef-document{align-items:start}
+.expediente-update .update-main{align-self:start}
+/* Recorta el margen inferior en el final del asistente de expediente */
+.pit-home-shell .pit-main>.pit-content:has(.expediente-update){padding-bottom:12px}
+.expediente-update .update-main{padding-bottom:0}
+.expediente-update .update-actions{padding-bottom:5px}
+.expediente-update{margin-bottom:16px}

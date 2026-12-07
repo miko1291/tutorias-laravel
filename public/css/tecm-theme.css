@@ -17,8 +17,18 @@
 .pit-app-shell .custom-control-input:checked~.custom-control-label::before{background:var(--tecm-blue);border-color:var(--tecm-blue)}
 .pit-app-shell input[type=checkbox],.pit-app-shell input[type=radio]{accent-color:var(--tecm-blue)}
 .pit-app-shell .btn-primary:not(:disabled):not(.disabled):active,.pit-app-shell .btn-success:not(:disabled):not(.disabled):active,.pit-app-shell .btn-info:not(:disabled):not(.disabled):active{background:var(--tecm-blue-hover);border-color:var(--tecm-blue-hover)}
-.pit-app-shell .btn-primary:focus,.pit-app-shell .btn-success:focus,.pit-app-shell .btn-info:focus,.pit-app-shell .btn-outline-primary:focus,.pit-app-shell .btn-outline-success:focus,.pit-app-shell .btn-outline-info:focus{box-shadow:0 0 0 .2rem #00325f30!important}
+.pit-app-shell .btn-primary:focus,.pit-app-shell .btn-success:focus,.pit-app-shell .btn-info:focus,.pit-app-shell .btn-outline-primary:focus,.pit-app-shell .btn-outline-success:focus,.pit-app-shell .btn-outline-info:focus{box-shadow:0 0 0 .2rem var(--tecm-focus-ring,#00325f30)!important}
 .pit-app-shell .breadcrumb a,.pit-app-shell .page-link{color:var(--tecm-blue)}
 .pit-app-shell .page-item.active .page-link{background:var(--tecm-blue);border-color:var(--tecm-blue);color:#fff}
 .pit-navbar .nav-link>i,.pit-navbar .dropdown-item>i{display:inline-block;width:1.25em;text-align:center;margin-right:.25em}
 .update-tabs a{display:inline-flex;align-items:center;gap:8px}
+
+/* La campana queda junto al control de cuenta en todas las barras. */
+.pit-navbar .pit-navbar-notification-item{display:flex;align-items:center;margin-left:.35rem;padding-left:.45rem;border-left:1px solid rgba(255,255,255,.4)}
+.pit-navbar .pit-navbar-notification-link{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:38px;padding:.4rem!important;border-radius:8px}
+.pit-navbar .pit-navbar-notification-link>i{width:auto!important;margin:0!important;font-size:18px}
+.pit-navbar .pit-navbar-notification-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border:2px solid var(--tecm-blue);border-radius:50%;background:#f2b544}
+.pit-home-topbar .pit-notification-action{position:relative;justify-content:center;width:40px;min-width:40px;margin-left:5px;padding:8px 10px!important;border-left:1px solid #ffffff55;border-radius:0}
+.pit-home-topbar .pit-notification-action .pit-notification-dot{top:4px;right:6px;left:auto}
+.pit-home-topbar .pit-profile-dropdown{padding-left:4px;border-left:0}
+@media(max-width:760px){.pit-home-topbar .pit-notification-action{margin-left:auto}.pit-home-topbar .pit-profile-dropdown{margin-left:0;padding-left:4px}.pit-navbar .pit-navbar-notification-item{margin:.45rem 0 0;padding:.4rem 0 0;border-top:1px solid #ffffff3d;border-left:0}}
