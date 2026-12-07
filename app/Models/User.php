@@ -15,6 +15,8 @@ class User extends Authenticatable
 
     protected $table = 'user';
 
+    protected $dateFormat = 'U';
+
     public $timestamps = true;
 
     protected $fillable = [

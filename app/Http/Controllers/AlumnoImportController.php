@@ -30,7 +30,7 @@ class AlumnoImportController extends Controller
         ]);
         $count = $importer->import($request->file('archivo')->getRealPath(), (int) ($validated['id_grupo'] ?? 0));
 
-        return to_route('alumno.importar')->with('import_success', "Se importaron {$count} alumnos correctamente.");
+        return to_route('alumno.importar')->with('import_success', "Se importaron {$count} alumnos correctamente. Su acceso inicial es el nombre completo y la matrícula.");
     }
 
     public function template(): StreamedResponse

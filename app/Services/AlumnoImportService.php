@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Alumno;
+use App\Services\AlumnoAccountService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -128,7 +129,8 @@ class AlumnoImportService
                     throw ValidationException::withMessages(array_slice($errors, 0, 100, true));
                 }
                 foreach ($rows as $data) {
-                    Alumno::create($data);
+                    $alumno = Alumno::create($data);
+                    app(AlumnoAccountService::class)->sync($alumno);
                 }
 
                 return count($rows);

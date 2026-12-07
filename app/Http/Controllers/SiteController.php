@@ -126,7 +126,25 @@ class SiteController extends Controller
         ]);
 
         $user = User::findActiveByUsername($credentials['username']);
-        if (! $user || ! Hash::check($credentials['password'], $user->getAuthPassword())) {
+        $passwordMatches = $user && Hash::check($credentials['password'], $user->getAuthPassword());
+
+        if (! $passwordMatches && $request->input('perfil') === 'alumno') {
+            $driver = DB::connection()->getDriverName();
+            $fullNameExpression = in_array($driver, ['mysql', 'mariadb'], true)
+                ? "TRIM(CONCAT_WS(' ', alumno.nombres, alumno.apellidop, alumno.apellidom))"
+                : "TRIM(alumno.nombres || ' ' || alumno.apellidop || ' ' || alumno.apellidom)";
+
+            $user = User::query()
+                ->select('user.*')
+                ->join('alumno', 'alumno.id_user', '=', 'user.id')
+                ->where('user.status', User::STATUS_ACTIVE)
+                ->whereRaw("LOWER({$fullNameExpression}) = ?", [mb_strtolower(trim($credentials['username']))])
+                ->get()
+                ->first(fn (User $candidate): bool => Hash::check($credentials['password'], $candidate->getAuthPassword()));
+            $passwordMatches = (bool) $user;
+        }
+
+        if (! $passwordMatches) {
             return back()
                 ->withErrors(['password' => 'El usuario o la contraseña son incorrectos.'])
                 ->withInput($request->only('username'));

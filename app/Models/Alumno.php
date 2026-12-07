@@ -39,6 +39,11 @@ class Alumno extends Model
         return $this->belongsTo(GrupoMaster::class, 'id_grupo');
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'id_user');
+    }
+
     public function evaluaciones(): HasMany
     {
         return $this->hasMany(Evaluacion::class, 'id_alumno');

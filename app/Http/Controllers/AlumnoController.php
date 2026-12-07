@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Alumno;
 use App\Models\AlumnoExpediente;
 use App\Models\GrupoMaster;
+use App\Services\AlumnoAccountService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
 
@@ -91,9 +93,13 @@ class AlumnoController extends Controller
         if ($request->isMethod('post')) {
             $model->fill($request->validate(self::reglas()));
             $model->id_grupo = $id_grupo;
-            $model->save();
+            DB::transaction(function () use ($model): void {
+                $model->save();
+                app(AlumnoAccountService::class)->sync($model);
+            });
 
-            return redirect('/grupo-master/index?id='.$model->id.'&id_grupo='.$id_grupo);
+            return redirect('/grupo-master/index?id='.$model->id.'&id_grupo='.$id_grupo)
+                ->with('success', 'Alumno creado. Usuario: nombre completo; contraseña inicial: matrícula.');
         }
 
         return view('alumno.create', ['model' => $model, 'id_grupo' => $id_grupo]);
@@ -105,9 +111,13 @@ class AlumnoController extends Controller
 
         if ($request->isMethod('post')) {
             $model->fill($request->validate(self::reglas()));
-            $model->save();
+            DB::transaction(function () use ($model): void {
+                $model->save();
+                app(AlumnoAccountService::class)->sync($model);
+            });
 
-            return redirect('/grupo-master/index?id='.$model->id);
+            return redirect('/grupo-master/index?id='.$model->id)
+                ->with('success', 'Alumno actualizado. Su usuario y contraseña se sincronizaron con el nombre completo y la matrícula.');
         }
 
         return view('alumno.update', ['model' => $model]);
