@@ -26,7 +26,8 @@ class SemanaRealController extends Controller
     public function create(Request $request, int $idSemana, int $idGrupo)
     {
         $grupo = $this->grupoVisible($idGrupo);
-        $semana = Semana::findOrFail($idSemana);
+        $semana = Semana::with('pat')->findOrFail($idSemana);
+        $this->assertSemanaForGroup($semana, $grupo);
         $alumnos = $grupo->alumnos()->orderBy('apellidop')->orderBy('apellidom')->orderBy('nombres')->get();
 
         if ($request->isMethod('post')) {
@@ -46,7 +47,8 @@ class SemanaRealController extends Controller
     public function update(Request $request, int $id)
     {
         $registro = SemanaReal::findOrFail($id);
-        $this->grupoVisible($registro->id_grupomaster);
+        $grupo = $this->grupoVisible($registro->id_grupomaster);
+        $this->assertSemanaForGroup($registro->semana, $grupo);
 
         if ($request->isMethod('post')) {
             $data = $this->validated($request);
@@ -77,6 +79,16 @@ class SemanaRealController extends Controller
         $registro->delete();
 
         return back()->with('success', 'Registro eliminado correctamente.');
+    }
+
+    public function evidence(int $id, int $index)
+    {
+        $registro = SemanaReal::findOrFail($id);
+        $this->grupoVisible($registro->id_grupomaster);
+        $paths = array_values(array_filter(explode(';', (string) $registro->evidencias)));
+        abort_unless(isset($paths[$index]) && Storage::exists($paths[$index]), 404);
+
+        return Storage::download($paths[$index]);
     }
 
     private function validated(Request $request): array
@@ -124,6 +136,16 @@ class SemanaRealController extends Controller
         $data['alumnos'] = $alumno->nombre_completo;
 
         return $data;
+    }
+
+    private function assertSemanaForGroup(Semana $semana, GrupoMaster $grupo): void
+    {
+        $semana->loadMissing('pat');
+        abort_unless(
+            $semana->pat && (int) $semana->pat->id_semestre === (int) $grupo->id_semestre,
+            404,
+            'Esta semana del PAT no corresponde al semestre del grupo seleccionado.',
+        );
     }
 
     private function storeEvidence(Request $request): ?string

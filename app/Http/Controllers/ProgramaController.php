@@ -8,6 +8,7 @@ use App\Models\CicloEscolar;
 use App\Models\Criterio;
 use App\Models\Diagnostico;
 use App\Models\Evaluacion;
+use App\Models\GrupoMaster;
 use App\Models\LiberacionCredito;
 use App\Models\Notification;
 use App\Models\Pat;
@@ -282,12 +283,22 @@ class ProgramaController extends Controller
 
     public function pat()
     {
-        return view('programa.index', [
-            'titulo' => 'Programa de Acción Tutorial',
-            'columnas' => ['Nombre', 'Semestre', 'Descripción', 'Estado'],
-            'filas' => Pat::with('semestre')->orderBy('id')->get()->map(fn (Pat $item): array => [$item->nombre, $item->semestre->nombre, RichTextSanitizer::clean($item->descripcion), $item->estatus ? 'Activo' : 'Inactivo']),
-            'formulario' => null,
-        ]);
+        $grupoQuery = GrupoMaster::with(['carrera', 'semestre', 'grupoLetra', 'periodo'])
+            ->whereKey((int) session('id_grupo'));
+        if (Auth::user()->hasRole('tutor')) {
+            $grupoQuery->where('id_tutor', Auth::user()->tutor?->id ?? 0);
+        }
+        $grupo = (int) session('id_grupo') > 0 ? $grupoQuery->first() : null;
+        $pats = Pat::with([
+            'semestre',
+            'semanas' => fn ($query) => $query->orderBy('num_semana')->orderBy('id'),
+        ])
+            ->when($grupo, fn ($query) => $query->where('id_semestre', $grupo->id_semestre))
+            ->orderByDesc('estatus')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('programa.pat', compact('grupo', 'pats'));
     }
 
     public function semanas()

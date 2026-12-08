@@ -148,6 +148,7 @@ Route::middleware(['auth', 'session.idle'])->group(function () {
         Route::get('/semana-real/index', [SemanaRealController::class, 'index'])->name('semana-real.index');
         Route::match(['get', 'post'], '/semana-real/create/{idSemana}/{idGrupo}', [SemanaRealController::class, 'create'])->name('semana-real.create');
         Route::match(['get', 'post'], '/semana-real/update/{id}', [SemanaRealController::class, 'update'])->name('semana-real.edit');
+        Route::get('/semana-real/evidencia/{id}/{index}', [SemanaRealController::class, 'evidence'])->name('semana-real.evidence');
         Route::post('/semana-real/delete/{id}', [SemanaRealController::class, 'delete'])->name('semana-real.delete');
     });
 
