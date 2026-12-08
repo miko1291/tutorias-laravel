@@ -119,7 +119,6 @@ Route::middleware(['auth', 'session.idle'])->group(function () {
         Route::get('/asistencia/view/{idGrupo}/{fecha}', [AsistenciaController::class, 'view'])->name('asistencia.view');
         Route::post('/asistencia/delete/{idGrupo}/{fecha}', [AsistenciaController::class, 'delete'])->name('asistencia.delete');
         Route::get('/asistencia/exportar-reporte/{idGrupo}', [AsistenciaController::class, 'exportarReporte'])->name('asistencia.exportar');
-        Route::get('/asistencia/evidencia/{id}', [AsistenciaController::class, 'evidencia'])->name('asistencia.evidencia');
 
         Route::get('/diagnostico/index', [ProgramaController::class, 'diagnostico']);
         Route::post('/diagnostico/guardar', [ProgramaController::class, 'guardarDiagnostico']);

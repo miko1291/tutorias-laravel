@@ -5,7 +5,7 @@
     <x-ui.page-header eyebrow="Seguimiento tutorial" title="Tomar lista" :description="$grupo->nombre">
         <a class="btn btn-outline-primary" href="{{ route('asistencia.index', ['id_grupo' => $grupo->id]) }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al historial</a>
     </x-ui.page-header>
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST">
         @csrf
         <div class="card ui-form-card mb-4"><div class="card-body">
             <h2 class="ui-form-card__title"><i class="fas fa-calendar-check" aria-hidden="true"></i> Fecha de asistencia</h2>
@@ -26,7 +26,7 @@
         </div></div>
         <x-ui.list-panel title="Lista del grupo">
             <table class="table ui-table attendance-table">
-                <thead><tr><th scope="col">Alumno</th><th scope="col">Género</th><th scope="col">Asistencia</th><th scope="col">Observación de falta</th><th scope="col">Evidencia</th></tr></thead>
+                <thead><tr><th scope="col">Alumno</th><th scope="col">Género</th><th scope="col">Asistencia</th></tr></thead>
                 <tbody>
                     @forelse ($grupo->alumnos as $alumno)
                         <tr data-gender="{{ (int) $alumno->genero }}"><td><strong>{{ $alumno->nombre_completo }}</strong><small class="d-block text-muted">{{ $alumno->matricula }}</small></td>
@@ -40,11 +40,9 @@
                                     <label class="ui-attendance-option is-absent" for="ausente-{{ $alumno->id }}"><input id="ausente-{{ $alumno->id }}" type="radio" name="estado[{{ $alumno->id }}]" value="0" @checked((string) $estadoActual === '0')> Ausente</label>
                                 </div>
                             </td>
-                            <td><input class="form-control" type="text" name="observacion[{{ $alumno->id }}]" maxlength="2000" value="{{ old('observacion.'.$alumno->id) }}" placeholder="Motivo o seguimiento" aria-label="Observación de falta para {{ $alumno->nombre_completo }}"></td>
-                            <td><input class="form-control-file" type="file" name="evidencia[{{ $alumno->id }}]" accept=".jpg,.jpeg,.png,.pdf" aria-label="Adjuntar evidencia de {{ $alumno->nombre_completo }}"><small class="text-muted">PDF/JPG/PNG, máx. 5 MB</small></td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="ui-empty-state"><strong>Este grupo aún no tiene alumnos</strong>Asigna alumnos al grupo para registrar la asistencia.</td></tr>
+                        <tr><td colspan="3" class="ui-empty-state"><strong>Este grupo aún no tiene alumnos</strong>Asigna alumnos al grupo para registrar la asistencia.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -109,7 +107,6 @@
 .attendance-toolbar-actions .btn.is-selected{border-color:#c7d8e8;background:#eef4f9;color:#45617b}
 .attendance-toolbar-actions .btn>i{margin-right:5px}
 .attendance-table{min-width:600px}
-.attendance-table tbody td:last-child{width:42%;}
 .ui-attendance-options{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .ui-attendance-option{display:inline-flex;align-items:center;gap:7px;margin:0;padding:7px 11px;border:1px solid #dce5ee;border-radius:999px;background:#f8fafc;color:#47617a;font-size:.84rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .ui-attendance-option input{width:16px;height:16px;margin:0;accent-color:#1c68a2}
