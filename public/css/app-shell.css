@@ -164,7 +164,7 @@
 .pit-home-workspace{min-width:0;margin-left:0}
 .pit-home-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:76px;padding:8px clamp(18px,3.4vw,50px);background:var(--tecm-blue);border-bottom:1px solid #ffffff20;color:#fff}
 .pit-topbar-brand{display:flex;flex:0 0 auto;align-items:center;gap:11px;color:#fff!important;text-decoration:none!important;white-space:nowrap}
-.pit-topbar-brand img{width:48px;height:48px;object-fit:contain;filter:brightness(0) invert(1)}
+.pit-topbar-brand img{display:block;flex:0 0 44px;width:44px;height:44px;max-width:44px;max-height:44px;padding:2px;box-sizing:border-box;object-fit:contain;background:#fff;border-radius:8px;filter:none}
 .pit-brand-institution strong,.pit-brand-institution small{display:block}.pit-brand-institution strong{font-size:18px;line-height:1.15}.pit-brand-institution small{font-size:9px;line-height:1.3;color:#e0eaf4}
 .pit-brand-divider{height:39px;width:1px;margin:0 5px 0 10px;background:#ffffff70}.pit-brand-title{font-size:18px;color:#fff;white-space:nowrap}
 .pit-home-topbar>nav{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-end;gap:5px;min-width:0;overflow:visible;flex-wrap:wrap}
@@ -184,3 +184,8 @@
 .pit-home-topbar .pit-topbar-section-dropdown>.pit-topbar-action:after{margin-left:2px;vertical-align:middle}
 @media(max-width:1100px){.pit-home-topbar{gap:12px;padding-right:18px;padding-left:18px}.pit-brand-title{font-size:16px}.pit-home-topbar .pit-topbar-action{padding-right:9px;padding-left:9px}.pit-home-topbar>nav{justify-content:flex-start}}
 @media(max-width:760px){.pit-home-topbar{align-items:flex-start;flex-wrap:wrap;gap:6px;padding:9px 13px}.pit-topbar-brand{height:43px}.pit-topbar-brand img{width:38px;height:38px}.pit-brand-institution strong{font-size:15px}.pit-brand-institution small{font-size:8px}.pit-brand-divider{height:30px;margin-left:3px}.pit-brand-title{font-size:15px}.pit-home-topbar>nav{flex-basis:100%;gap:3px}.pit-home-topbar .pit-topbar-action{min-height:36px;padding:6px 9px;font-size:12px}.pit-home-topbar .pit-topbar-action i{font-size:15px}.pit-home-topbar .pit-profile-dropdown{margin-left:auto;padding-left:7px}.pit-home-topbar .pit-profile-name{display:none}.pit-home-topbar .pit-profile-toggle>.bi-person-circle{font-size:29px}}
+
+/* Mantiene el logo institucional contenido y alineado en la barra del administrador. */
+.pit-navbar .navbar-brand{display:flex;align-items:center;gap:.65rem;min-width:0;line-height:1.2}
+.pit-navbar .navbar-logo{display:block;flex:0 0 44px;width:44px;height:44px;max-width:44px;max-height:44px;padding:2px;box-sizing:border-box;object-fit:contain;background:#fff;border-radius:8px}
+@media(max-width:767px){.pit-navbar .navbar-logo{flex-basis:38px;width:38px;height:38px;max-width:38px;max-height:38px}.pit-topbar-brand img{flex-basis:38px;width:38px;height:38px;max-width:38px;max-height:38px}}
