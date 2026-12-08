@@ -13,6 +13,7 @@ use App\Models\Notification;
 use App\Models\Pat;
 use App\Models\Performance;
 use App\Models\Semana;
+use App\Support\RichTextSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -285,7 +286,7 @@ class ProgramaController extends Controller
         return view('programa.index', [
             'titulo' => 'Semanas del programa',
             'columnas' => ['Semana', 'Nombre', 'PAT', 'Temática'],
-            'filas' => Semana::with('pat')->orderBy('num_semana')->get()->map(fn (Semana $item): array => [$item->num_semana, $item->nombre, $item->pat->nombre, $item->tematica]),
+            'filas' => Semana::with('pat')->orderBy('num_semana')->get()->map(fn (Semana $item): array => [$item->num_semana, $item->nombre, $item->pat->nombre, RichTextSanitizer::clean($item->tematica)]),
             'formulario' => null,
         ]);
     }

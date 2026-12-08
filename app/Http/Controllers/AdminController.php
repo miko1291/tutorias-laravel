@@ -502,33 +502,44 @@ class AdminController extends Controller
         return back()->with('success', 'PAT eliminado correctamente.');
     }
 
-    public function semanasAdmin(): View
+    public function semanasAdmin(Request $request): View
     {
+        $semanaEditar = $request->filled('editar')
+            ? Semana::findOrFail($request->integer('editar'))
+            : null;
+
         return view('admin.program', [
             'title' => 'Semanas del PAT',
             'kind' => 'semana',
             'items' => Semana::with('pat')->orderBy('id')->paginate(30),
             'pats' => Pat::orderBy('id')->get(),
+            'semanaEditar' => $semanaEditar,
         ]);
     }
 
     public function saveSemana(Request $request, ?int $id = null): RedirectResponse
     {
         $semana = $id ? Semana::findOrFail($id) : new Semana;
-        $semana->fill($request->validate([
+        $validated = $request->validate([
             'num_semana' => ['required', 'integer', 'min:1'],
             'nombre' => ['required', 'string', 'max:100'],
             'tipo_tutoria' => ['required', 'integer'],
-            'tematica' => ['required', 'string'],
-            'objetivos' => ['required', 'string'],
-            'justificacion' => ['required', 'string'],
-            'estrategias_tutor' => ['required', 'string'],
-            'acciones' => ['required', 'string'],
-            'estrategias_tutorado' => ['nullable', 'string'],
+            'tematica' => ['required', 'string', 'max:20000'],
+            'objetivos' => ['required', 'string', 'max:20000'],
+            'justificacion' => ['required', 'string', 'max:20000'],
+            'estrategias_tutor' => ['required', 'string', 'max:20000'],
+            'acciones' => ['required', 'string', 'max:20000'],
+            'estrategias_tutorado' => ['nullable', 'string', 'max:20000'],
             'id_pat' => ['required', 'integer', 'exists:pat,id'],
-        ]))->save();
+        ]);
 
-        return back()->with('success', 'Semana guardada correctamente.');
+        foreach (['tematica', 'objetivos', 'justificacion', 'estrategias_tutor', 'acciones', 'estrategias_tutorado'] as $field) {
+            $validated[$field] = \App\Support\RichTextSanitizer::clean($validated[$field] ?? '');
+        }
+
+        $semana->fill($validated)->save();
+
+        return redirect('/admin/semanas')->with('success', $id ? 'Semana del PAT actualizada correctamente.' : 'Semana del PAT creada correctamente.');
     }
 
     public function deleteSemana(int $id): RedirectResponse

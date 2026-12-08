@@ -312,7 +312,7 @@
 
     <x-ui.list-panel :title="$formulario === 'evaluacion' ? 'Evaluaciones registradas' : ($formulario === 'diagnostico' ? 'Diagnósticos registrados' : 'Registros de seguimiento')"><table class="table ui-table mb-0 {{ $formulario === 'diagnostico' ? 'diagnosis-table' : '' }}">
         <thead><tr>@foreach($columnas as $columna)<th>{{ $columna }}</th>@endforeach</tr></thead>
-        <tbody>@forelse($filas as $fila)<tr>@foreach($fila as $valor)<td>@if($formulario === 'diagnostico' && $loop->index === 1)<span class="diagnosis-reason-pill">{{ $valor }}</span>@else{{ $valor !== '' ? $valor : '—' }}@endif</td>@endforeach</tr>@empty<tr><td colspan="{{ count($columnas) }}" class="ui-empty-state"><strong>No hay registros.</strong>Los registros de seguimiento aparecerán aquí.</td></tr>@endforelse</tbody>
+        <tbody>@forelse($filas as $fila)<tr>@foreach($fila as $valor)<td>@if($formulario === 'diagnostico' && $loop->index === 1)<span class="diagnosis-reason-pill">{{ $valor }}</span>@elseif($titulo === 'Semanas del programa' && $loop->index === 3)<div class="program-rich-text">{!! $valor !== '' ? $valor : '—' !!}</div>@else{{ $valor !== '' ? $valor : '—' }}@endif</td>@endforeach</tr>@empty<tr><td colspan="{{ count($columnas) }}" class="ui-empty-state"><strong>No hay registros.</strong>Los registros de seguimiento aparecerán aquí.</td></tr>@endforelse</tbody>
     </table></x-ui.list-panel></div>
 @endsection
 
@@ -361,6 +361,7 @@
 .diagnosis-form-actions{display:flex;justify-content:flex-end;margin-top:16px}
 .diagnosis-form-actions .btn{min-height:44px;padding:10px 18px}
 .diagnosis-reason-pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:#e8f2fb;color:#174b76;font-size:12px;font-weight:700}
+.program-rich-text{min-width:240px;max-width:720px;overflow-wrap:anywhere;line-height:1.5}.program-rich-text p,.program-rich-text div{margin:0 0 .45rem}.program-rich-text ul,.program-rich-text ol{margin:.35rem 0;padding-left:1.4rem}.program-rich-text blockquote{margin:.4rem 0;padding:.35rem .75rem;border-left:3px solid #8baac5;color:#526c84}
 .diagnosis-table{table-layout:fixed}
 .diagnosis-table th:first-child{width:20%}
 .diagnosis-table th:nth-child(2){width:13%}
