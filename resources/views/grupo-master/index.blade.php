@@ -370,6 +370,35 @@
 .student-profile-modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 26px 22px;border-top:1px solid #e3ebf4}
 @media(max-width:680px){.student-profile-modal-body{grid-template-columns:1fr}}
 @media(max-width:575.98px){.student-profile-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);border-radius:14px}.student-profile-modal-header,.student-profile-modal-body{padding-right:18px;padding-left:18px}.student-profile-modal-footer{padding-right:18px;padding-left:18px}.student-profile-modal-header{align-items:flex-start;gap:12px}.student-profile-heading h2{font-size:1.15rem}}
-@media print{body{background:#fff!important}.navbar,.pit-navbar,.pit-home-topbar,.ui-group-toolbar,.grupo-master-view .ui-page-header .btn,.grupo-master-filter-row,.grupo-master-row-actions,.ui-form-actions,.pagination,.student-profile-dialog,.channeling-dialog{display:none!important}.grupo-master-view{max-width:none!important;padding:0!important}.grupo-master-view .ui-summary-grid{grid-template-columns:repeat(3,1fr)}.grupo-master-view .grupo-master-table-wrap{overflow:visible}.grupo-master-view .grupo-master-student-table{min-width:0!important;width:100%;font-size:10pt}.grupo-master-view .grupo-master-student-table th,.grupo-master-view .grupo-master-student-table td{padding:6px!important;border:1px solid #9aa7b3!important;color:#111!important;background:#fff!important}.grupo-master-view .ui-list-panel{box-shadow:none!important;border:0!important}.grupo-master-view .ui-page-header h1{font-size:20pt!important}}
+@media print{
+    @page{size:A4 portrait;margin:12mm 11mm}
+    html,body,.pit-app-shell{height:auto!important;background:#fff!important;color:#172b3e!important;font-family:Arial,Helvetica,sans-serif!important}
+    .navbar,.pit-navbar,.pit-home-topbar,.ui-group-toolbar,.grupo-master-view .ui-page-header .btn,.grupo-master-filter-row,.grupo-master-row-actions,.ui-form-actions,.pagination,.student-profile-dialog,.channeling-dialog{display:none!important}
+    .grupo-master-view{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+    .grupo-master-view .ui-page-header{margin:0 0 6mm!important;padding:0 0 4mm!important;border-bottom:1.5pt solid #183b5b!important}
+    .grupo-master-view .ui-page-header h1{margin:1mm 0!important;color:#183b5b!important;font-size:19pt!important;font-weight:700!important}
+    .grupo-master-view .ui-page-header p{margin:0!important;color:#526476!important;font-size:9pt!important}
+    .grupo-master-view .ui-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3mm!important;margin:0 0 6mm!important}
+    .grupo-master-view .ui-summary-item{padding:3mm!important;border:0.7pt solid #cbd4dc!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}
+    .grupo-master-view .ui-summary-item dt{color:#5f6e7b!important;font-size:7pt!important;letter-spacing:.04em;text-transform:uppercase}
+    .grupo-master-view .ui-summary-item dd{margin-top:1mm!important;color:#20384f!important;font-size:9pt!important;font-weight:600!important}
+    .grupo-master-view .grupo-master-table-wrap{overflow:visible!important}
+    .grupo-master-view .grupo-master-student-table{min-width:0!important;width:100%!important;border:0.7pt solid #bac5cf!important;border-collapse:collapse!important;font-size:8.5pt!important}
+    .grupo-master-view .grupo-master-student-table thead{display:table-header-group}
+    .grupo-master-view .grupo-master-student-table th,.grupo-master-view .grupo-master-student-table td{padding:2.2mm 1.8mm!important;border:0.55pt solid #c7d0d8!important;color:#203040!important;background:#fff!important;font-family:Arial,Helvetica,sans-serif!important;font-size:8.5pt!important;line-height:1.25!important;vertical-align:middle!important}
+    .grupo-master-view .grupo-master-student-table thead th{background:#eef2f5!important;color:#31485c!important;font-size:7.2pt!important;font-weight:700!important;letter-spacing:.035em;text-transform:uppercase}
+    .grupo-master-view .grupo-master-student-table tbody tr:nth-child(even) td{background:#f8fafb!important}
+    .grupo-master-view .grupo-master-student-table th:nth-child(7),.grupo-master-view .grupo-master-student-table td:nth-child(7),.grupo-master-view .grupo-master-student-table th:nth-child(8),.grupo-master-view .grupo-master-student-table td:nth-child(8){display:none!important}
+    .grupo-master-view .grupo-master-student-table th:nth-child(1),.grupo-master-view .grupo-master-student-table td:nth-child(1){width:7%!important}
+    .grupo-master-view .grupo-master-student-table th:nth-child(2),.grupo-master-view .grupo-master-student-table td:nth-child(2){width:18%!important}
+    .grupo-master-view .grupo-master-student-table th:nth-child(3),.grupo-master-view .grupo-master-student-table td:nth-child(3),.grupo-master-view .grupo-master-student-table th:nth-child(4),.grupo-master-view .grupo-master-student-table td:nth-child(4){width:19%!important}
+    .grupo-master-view .grupo-master-student-table th:nth-child(5),.grupo-master-view .grupo-master-student-table td:nth-child(5){width:22%!important}
+    .grupo-master-view .grupo-master-student-table th:nth-child(6),.grupo-master-view .grupo-master-student-table td:nth-child(6){width:15%!important}
+    .grupo-master-view .grupo-master-student-table tbody tr{break-inside:avoid;page-break-inside:avoid}
+    .grupo-master-view .grupo-master-student-table th:last-child,.grupo-master-view .grupo-master-student-table td:last-child{width:auto!important;text-align:left!important}
+    .grupo-master-view .ui-list-panel{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+    .grupo-master-view .ui-list-panel__header{padding:0 0 2mm!important;border:0!important}
+    .grupo-master-view .ui-list-panel__header h2{color:#183b5b!important;font-size:12pt!important}
+}
 </style>
 @endpush
