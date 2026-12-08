@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
             ->dailyAt('08:00')
             ->timezone('America/Mexico_City')
             ->withoutOverlapping();
+        $schedule->command('tutorias:avanzar-alumnos')
+            ->dailyAt('00:15')
+            ->timezone('America/Mexico_City')
+            ->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
