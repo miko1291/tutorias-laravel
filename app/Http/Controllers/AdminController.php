@@ -5,16 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Alumno;
 use App\Models\Asistencia;
 use App\Models\Carreras;
+use App\Models\Canalizacion;
 use App\Models\CicloEscolar;
 use App\Models\Criterio;
+use App\Models\Diagnostico;
 use App\Models\Estatus;
 use App\Models\GrupoLetra;
 use App\Models\GrupoMaster;
+use App\Models\LiberacionCredito;
 use App\Models\Notification;
 use App\Models\Pat;
 use App\Models\Performance;
 use App\Models\PeriodoEscolar;
 use App\Models\Semana;
+use App\Models\SemanaReal;
 use App\Models\Semestre;
 use App\Models\Tutor;
 use App\Models\User;
@@ -438,12 +442,18 @@ class AdminController extends Controller
     public function groups(Request $request): View
     {
         $editGroup = $request->integer('edit') ? GrupoMaster::findOrFail($request->integer('edit')) : null;
+        $groups = GrupoMaster::with(['periodo.estatus', 'carrera', 'semestre', 'grupoLetra', 'tutor'])
+            ->withCount('alumnos')
+            ->orderByDesc('id')
+            ->get();
+        $groups->each(function (GrupoMaster $group): void {
+            $group->is_active = mb_strtolower(trim((string) $group->periodo?->estatus?->nombre)) === 'activo';
+        });
 
         return view('admin.groups', [
-            'groups' => GrupoMaster::with(['periodo', 'carrera', 'semestre', 'grupoLetra', 'tutor'])
-                ->withCount('alumnos')
-                ->orderByDesc('id')
-                ->paginate(30),
+            'groups' => $groups,
+            'activeGroups' => $groups->where('is_active', true),
+            'inactiveGroups' => $groups->where('is_active', false),
             'periodos' => PeriodoEscolar::with('ciclo')->orderByDesc('date_start')->get(),
             'carreras' => Carreras::orderBy('id')->get(),
             'semestres' => Semestre::orderBy('num_semestre')->get(),
@@ -457,6 +467,37 @@ class AdminController extends Controller
                 $query->whereNull('id_grupo')->orWhere('id_grupo', 0);
             })->orderBy('apellidop')->orderBy('nombres')->get(),
         ]);
+    }
+
+    public function groupDetails(Request $request, int $id): View
+    {
+        $group = GrupoMaster::with([
+            'periodo.ciclo', 'periodo.estatus', 'carrera', 'semestre', 'grupoLetra', 'tutor',
+            'alumnos' => fn ($query) => $query->with('latestExpediente')->orderBy('apellidop')->orderBy('apellidom')->orderBy('nombres'),
+        ])->findOrFail($id);
+        $request->session()->put('id_grupo', (int) $group->id);
+        $studentIds = $group->alumnos->modelKeys();
+        $pats = Pat::with(['semanas' => fn ($query) => $query->with(['semanasReales' => fn ($real) => $real->where('id_grupomaster', $group->id)->with('alumno')->orderByDesc('id')])->orderBy('num_semana')->orderBy('id')])
+            ->where('id_semestre', $group->id_semestre)
+            ->orderByDesc('estatus')->orderByDesc('id')->get();
+        $patIds = $pats->pluck('id');
+        $weeklyRecords = SemanaReal::with(['semana.pat', 'alumno'])
+            ->where('id_grupomaster', $group->id)
+            ->whereHas('semana', fn ($query) => $query->whereIn('id_pat', $patIds))
+            ->orderByDesc('id')->get();
+        $diagnostics = Diagnostico::with('alumno')->whereIn('id_alumno', $studentIds)->orderByDesc('id')->get();
+        $channelings = Canalizacion::with('alumno')->whereIn('id_alumno', $studentIds)->orderByDesc('id')->get();
+        $attendance = Asistencia::with('alumno')->where('id_grupo', $group->id)->orderByDesc('fecha')->orderBy('id_alumno')->get();
+        $attendanceByDate = $attendance->groupBy(fn (Asistencia $item): string => (string) $item->fecha?->format('Y-m-d'));
+        $performance = Performance::where('id_grupo', $group->id)->orderByDesc('id')->get();
+        $creditRecords = LiberacionCredito::with(['alumno', 'periodo.ciclo', 'ciclo'])
+            ->whereIn('id_alumno', $studentIds)
+            ->orderByDesc('updated_at')->get();
+
+        return view('admin.group-details', compact(
+            'group', 'pats', 'weeklyRecords', 'diagnostics', 'channelings', 'attendance',
+            'attendanceByDate', 'performance', 'creditRecords'
+        ));
     }
 
     public function saveGroup(Request $request, ?int $id = null): RedirectResponse

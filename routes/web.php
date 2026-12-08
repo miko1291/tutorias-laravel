@@ -67,6 +67,7 @@ Route::middleware(['auth', 'session.idle'])->group(function () {
         Route::post('/admin/tutors/{id}/save', [AdminController::class, 'saveTutor']);
         Route::post('/admin/tutors/{id}/delete', [AdminController::class, 'deleteTutor']);
         Route::get('/admin/groups', [AdminController::class, 'groups']);
+        Route::get('/admin/groups/{id}', [AdminController::class, 'groupDetails'])->whereNumber('id')->name('admin.groups.show');
         Route::post('/admin/groups/save', [AdminController::class, 'saveGroup']);
         Route::post('/admin/groups/{id}/save', [AdminController::class, 'saveGroup']);
         Route::post('/admin/groups/{id}/assign-student', [AdminController::class, 'assignStudent']);

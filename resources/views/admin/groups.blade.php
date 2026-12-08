@@ -101,33 +101,39 @@
         @endif
     </div>
 
-    <section class="card admin-resource__groups">
-        <div class="card-header admin-resource__groups-heading">
-            <div><strong>Grupos registrados</strong><small>Consulta tutores, periodos y alumnos asignados.</small></div>
-            <span class="badge badge-light">{{ $groups->total() }} {{ $groups->total() === 1 ? 'grupo' : 'grupos' }}</span>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead><tr><th>Grupo</th><th>Periodo</th><th>Tutor</th><th>Alumnos</th><th class="text-right">Acciones</th></tr></thead>
-                <tbody>
-                @forelse($groups as $group)
-                    <tr>
-                        <td><strong>{{ $group->nombre ?: 'Grupo '.$group->id }}</strong><small class="d-block text-muted">ID {{ $group->id }}</small></td>
-                        <td>{{ $group->periodo?->nombre }}</td>
-                        <td>{{ $group->tutor?->nombre_completo ?? 'Sin asignar' }}</td>
-                        <td><span class="badge badge-light">{{ $group->alumnos_count }}</span></td>
-                        <td class="text-right text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" href="{{ url('/admin/groups?edit='.$group->id) }}"><i class="fas fa-edit"></i> Editar</a>
-                            <form method="POST" action="{{ url('/admin/groups/'.$group->id.'/delete') }}" class="d-inline" onsubmit="return confirm('¿Eliminar este grupo? Los alumnos conservarán sus datos.');">@csrf<button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">No hay grupos registrados.</td></tr>
-                @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="card-body">{{ $groups->withQueryString()->links() }}</div>
+    <section class="admin-group-sections" aria-label="Grupos por estado">
+        @foreach([['title' => 'Grupos activos', 'items' => $activeGroups, 'icon' => 'fa-circle-check', 'tone' => 'active', 'open' => true], ['title' => 'Grupos inactivos', 'items' => $inactiveGroups, 'icon' => 'fa-circle-pause', 'tone' => 'inactive', 'open' => false]] as $section)
+            <details class="card admin-resource__groups admin-group-section admin-group-section--{{ $section['tone'] }}" @if($section['open']) open @endif>
+                <summary class="card-header admin-resource__groups-heading">
+                    <div class="admin-group-section__title"><span class="admin-group-section__icon"><i class="fas {{ $section['icon'] }}" aria-hidden="true"></i></span><span><strong>{{ $section['title'] }}</strong><small>{{ $section['items']->count() }} {{ $section['items']->count() === 1 ? 'grupo' : 'grupos' }} · {{ $section['tone'] === 'active' ? 'Periodos escolares activos' : 'Periodos escolares inactivos' }}</small></span></div>
+                    <span class="admin-group-section__toggle" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+                </summary>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Grupo</th><th>Periodo</th><th>Tutor</th><th>Alumnos</th><th class="text-right">Acciones</th></tr>
+                            <tr class="admin-group-filter-row"><th><input class="form-control form-control-sm" type="search" data-group-column="0" placeholder="Buscar grupo" aria-label="Buscar grupo"></th><th><input class="form-control form-control-sm" type="search" data-group-column="1" placeholder="Buscar periodo" aria-label="Buscar periodo"></th><th><input class="form-control form-control-sm" type="search" data-group-column="2" placeholder="Buscar tutor" aria-label="Buscar tutor"></th><th><input class="form-control form-control-sm" type="search" data-group-column="3" placeholder="Buscar cantidad" aria-label="Buscar por cantidad de alumnos"></th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        @forelse($section['items'] as $group)
+                            <tr>
+                                <td><strong>{{ $group->nombre ?: 'Grupo '.$group->id }}</strong><small class="d-block text-muted">ID {{ $group->id }}</small></td>
+                                <td>{{ $group->periodo?->nombre ?? 'Sin periodo' }}</td>
+                                <td>{{ $group->tutor?->nombre_completo ?? 'Sin asignar' }}</td>
+                                <td><span class="badge badge-light">{{ $group->alumnos_count }}</span></td>
+                                <td class="text-right text-nowrap admin-group-actions">
+                                    <a class="btn btn-sm btn-primary" href="{{ route('admin.groups.show', $group->id) }}"><i class="fas fa-eye"></i> Visualizar</a>
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ url('/admin/groups?edit='.$group->id) }}"><i class="fas fa-edit"></i> Editar</a>
+                                    <form method="POST" action="{{ url('/admin/groups/'.$group->id.'/delete') }}" class="d-inline" onsubmit="return confirm('¿Eliminar este grupo? Los alumnos conservarán sus datos.');">@csrf<button class="btn btn-sm btn-outline-danger" aria-label="Eliminar grupo"><i class="fas fa-trash"></i></button></form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center text-muted py-4">{{ $section['tone'] === 'active' ? 'No hay grupos activos.' : 'No hay grupos inactivos.' }}</td></tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        @endforeach
     </section>
 </div>
 @endsection
@@ -135,6 +141,8 @@
 @push('styles')
 <style>
 .admin-resource{width:100%;max-width:1600px;margin:12px auto 45px}.admin-resource__heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.admin-resource__heading span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6c7b8c}.admin-resource__heading h1{margin:5px 0;color:var(--tecm-blue);font-size:2rem}.admin-resource__heading p{margin:0;color:#718092}.admin-resource__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:22px}.admin-resource__layout.is-creating{display:block}.admin-resource__form{min-width:0}.admin-resource__form .card-header,.admin-resource__groups-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px}.admin-resource .card-header{background:#f7fafd;color:var(--tecm-blue);border-bottom-color:#e1e8f0}.admin-resource .card-header small,.admin-resource__groups-heading small{display:block;margin-top:4px;color:#718092;font-size:.86rem;font-weight:400}.admin-resource__step{padding:6px 10px;border-radius:999px;background:#eaf2f9;color:#355672;font-size:.78rem;font-weight:700;white-space:nowrap}.admin-resource__form .card-body{padding:24px}.admin-resource__form .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 20px}.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(5,minmax(0,1fr))}.admin-resource__form .form-row>[class*="col-"]{width:auto;max-width:none;padding:0}.admin-resource label{font-weight:700;color:#355672}.admin-resource .form-control{min-height:48px;border-color:#d4e0eb;border-radius:7px}.admin-resource__form-actions{display:flex;justify-content:flex-end;border-top:1px solid #e7edf3;padding-top:18px}.admin-resource__form-actions .btn{min-width:165px;min-height:46px}.admin-resource__groups{overflow:hidden}.admin-resource__groups-heading .badge{padding:8px 11px;color:#355672;font-weight:600}.admin-resource .table{margin:0}.admin-resource .table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#6c7b8c;background:#f7fafd;border-top:0;border-bottom:1px solid #e1e8f0;padding:14px 18px}.admin-resource .table td{vertical-align:middle;padding:14px 18px;border-color:#e8eef4}.admin-resource .table tbody tr:hover{background:#f8fbfe}.admin-resource .card-body>.pagination{margin-bottom:0}@media(max-width:1100px){.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.admin-resource__layout{grid-template-columns:1fr}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.admin-resource__heading{display:block}.admin-resource__heading .btn{margin-top:12px}.admin-resource__form .card-body{padding:18px}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:1fr;gap:12px}.admin-resource__form .form-inline{display:block}.admin-resource__form .form-inline select{width:100%;margin-right:0!important}.admin-resource__form-actions{justify-content:stretch}.admin-resource__form-actions .btn{width:100%}}
+.admin-group-sections{display:grid;gap:16px}.admin-group-section>summary{list-style:none;cursor:pointer;user-select:none}.admin-group-section>summary::-webkit-details-marker{display:none}.admin-group-section__title{display:flex;align-items:center;gap:13px}.admin-group-section__title strong{font-size:1rem}.admin-group-section__icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#e7f3ec;color:#26734b}.admin-group-section--inactive .admin-group-section__icon{background:#edf1f5;color:#738092}.admin-group-section__toggle{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#edf3f8;color:#315675;transition:transform .2s}.admin-group-section[open] .admin-group-section__toggle{transform:rotate(180deg)}.admin-group-actions{min-width:250px}.admin-group-actions .btn{margin:2px}.admin-group-section:not([open]) .table-responsive{display:none}@media(max-width:600px){.admin-group-actions{min-width:220px}}
+.admin-group-filter-row th{background:#f2f6fa!important;padding:8px 10px!important}.admin-group-filter-row .form-control{min-width:100px;height:36px;font-size:.78rem}
 </style>
 @endpush
 
@@ -173,6 +181,18 @@
 
     period.addEventListener('change', filterSemesters);
     filterSemesters();
+
+    document.querySelectorAll('[data-group-column]').forEach(input => input.addEventListener('input', () => {
+        const table = input.closest('table');
+        const filters = [...table.querySelectorAll('[data-group-column]')].map(field => ({
+            column: Number(field.dataset.groupColumn),
+            value: field.value.trim().toLocaleLowerCase(),
+        })).filter(filter => filter.value);
+        table.querySelectorAll('tbody tr').forEach(row => {
+            const visible = filters.every(filter => (row.cells[filter.column]?.textContent || '').toLocaleLowerCase().includes(filter.value));
+            row.hidden = !visible;
+        });
+    }));
 })();
 </script>
 @endpush
