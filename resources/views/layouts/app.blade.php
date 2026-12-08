@@ -60,6 +60,7 @@
                     <div class="dropdown-menu dropdown-menu-right pit-profile-menu" aria-labelledby="portalProfileMenu">
                         <div class="pit-profile-menu-heading"><strong>{{ auth()->user()->username }}</strong><small>{{ $portalStudent ? 'Alumno' : ($portalTutor ? 'Tutor' : 'Psicología') }}</small></div>
                         @if($portalProfileUrl)<a class="dropdown-item" href="{{ url($portalProfileUrl) }}"><i class="bi bi-person" aria-hidden="true"></i>Mi perfil</a>@endif
+                        @if($portalStudent)<a class="dropdown-item" href="{{ route('account.password.edit') }}"><i class="bi bi-key" aria-hidden="true"></i>Cambiar contraseña</a>@endif
                         <div class="dropdown-divider"></div>
                         <form action="{{ route('logout') }}" method="post">@csrf<button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Cerrar sesión</button></form>
                     </div>

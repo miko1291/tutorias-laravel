@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\AlumnoImportController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\ExpedienteCatalogoController;
 use App\Http\Controllers\ExpedienteController;
@@ -35,6 +36,11 @@ Route::get('/site/assign-id-grupo/{id_grupo}', [SiteController::class, 'assignId
 Route::get('/site/clear-id-grupo', [SiteController::class, 'clearIdGrupo']);
 
 Route::middleware('auth')->group(function () {
+    Route::middleware('role:alumno')->group(function () {
+        Route::get('/cuenta/cambiar-contrasena', [AccountController::class, 'edit'])->name('account.password.edit');
+        Route::post('/cuenta/cambiar-contrasena', [AccountController::class, 'update'])->name('account.password.update');
+    });
+
     Route::get('/expediente/index', [ExpedienteController::class, 'formulario']);
     Route::post('/expediente/guardar', [ExpedienteController::class, 'guardar']);
     Route::get('/expediente/ficha', [ExpedienteController::class, 'ficha']);
