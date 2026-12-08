@@ -2,7 +2,9 @@
 @section('title', $title)
 @section('content')
 <div class="ui-resource-page">
-    @php($isCriteriaCatalog = $catalog === 'criterios')
+    @php
+        $isCriteriaCatalog = $catalog === 'criterios';
+    @endphp
     <x-ui.page-header :eyebrow="$isCriteriaCatalog ? 'Evaluación tutorial' : 'Catálogos'" :title="$isCriteriaCatalog ? 'Criterios de evaluación' : $title" :description="$isCriteriaCatalog ? 'Define los criterios que se utilizarán para evaluar el seguimiento tutorial.' : 'Consulta y agrega registros al catálogo.'" />
     <div class="{{ count($fields) <= 2 && !$isCriteriaCatalog ? 'ui-catalog-layout' : '' }}">
     <form method="POST" action="{{ url('/admin/catalogos/'.$catalog.'/save') }}" class="card ui-form-card mb-4 {{ $isCriteriaCatalog ? 'criteria-form-card' : '' }}">
