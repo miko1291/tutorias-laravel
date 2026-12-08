@@ -73,6 +73,7 @@
                 <div class="form-row">
                     @foreach(['tematica' => 'Temática', 'objetivos' => 'Objetivos', 'justificacion' => 'Justificación', 'estrategias_tutor' => 'Estrategias del tutor', 'acciones' => 'Acciones', 'estrategias_tutorado' => 'Estrategias del tutorado'] as $field => $label)
                         <div class="form-group col-md-6 pat-rich-field">
+                            <label id="semana-{{ $field }}-label" for="semana-{{ $field }}">{{ $label }}</label>
                             <x-rich-text-editor :id="'semana-'.$field" :name="$field" :label="$label" :value="old($field, $semanaEditar?->{$field})" :required="$field !== 'estrategias_tutorado'" rows="5" maxlength="20000" />
                         </div>
                     @endforeach
