@@ -126,8 +126,11 @@ class ProgramaController extends Controller
 
         return view('programa.index', [
             'titulo' => 'Liberación de crédito',
-            'columnas' => ['Alumno', 'Criterio', 'Calificación'],
-            'filas' => Evaluacion::with(['alumno', 'criterio'])->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Evaluacion $item): array => [$item->alumno->nombre_completo, $item->criterio->nombre, $item->calificacion]),
+            'columnas' => ['Alumno', 'Criterio', 'Calificación', 'Promedio de resultados'],
+            'filas' => tap(Evaluacion::with(['alumno', 'criterio'])->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get(), function ($items): void {
+                $promedios = $items->groupBy('id_alumno')->map(fn ($rows) => round($rows->avg('calificacion'), 1));
+                $items->each(fn (Evaluacion $item) => $item->promedio_alumno = $promedios[$item->id_alumno] ?? 0);
+            })->map(fn (Evaluacion $item): array => [$item->alumno->nombre_completo, $item->criterio->nombre, $item->calificacion, $item->promedio_alumno]),
             'formulario' => 'evaluacion',
             'alumnos' => $alumnos,
             'criterios' => Criterio::orderBy('id')->get(),

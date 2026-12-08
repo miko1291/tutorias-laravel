@@ -11,7 +11,7 @@ class Asistencia extends Model
 
     protected $table = 'asistencia';
 
-    protected $fillable = ['id_alumno', 'id_grupo', 'fecha', 'estado'];
+    protected $fillable = ['id_alumno', 'id_grupo', 'fecha', 'estado', 'observacion', 'evidencia'];
 
     protected $casts = ['id_alumno' => 'integer', 'id_grupo' => 'integer', 'fecha' => 'date', 'estado' => 'boolean'];
 

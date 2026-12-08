@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GrupoMaster;
+use App\Models\Alumno;
 use App\Models\Semana;
 use App\Models\SemanaReal;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ class SemanaRealController extends Controller
 {
     public function index()
     {
-        $registros = SemanaReal::with(['grupo', 'semana'])
+        $registros = SemanaReal::with(['grupo', 'semana', 'alumno'])
             ->whereIn('id_grupomaster', $this->gruposVisibles()->pluck('id'))
             ->latest('id')
             ->paginate(30);
@@ -25,9 +26,11 @@ class SemanaRealController extends Controller
     {
         $grupo = $this->grupoVisible($idGrupo);
         $semana = Semana::findOrFail($idSemana);
+        $alumnos = $grupo->alumnos()->orderBy('apellidop')->orderBy('apellidom')->orderBy('nombres')->get();
 
         if ($request->isMethod('post')) {
             $data = $this->validated($request);
+            $data = $this->normalizeModality($data, $request, $alumnos);
             $data['id_semana'] = $semana->id;
             $data['id_grupomaster'] = $grupo->id;
             $data['evidencias'] = $this->storeEvidence($request) ?? '';
@@ -36,7 +39,7 @@ class SemanaRealController extends Controller
             return redirect()->route('semana-real.index')->with('success', 'Semana registrada correctamente.');
         }
 
-        return view('semana-real.form', compact('grupo', 'semana'));
+        return view('semana-real.form', compact('grupo', 'semana', 'alumnos'));
     }
 
     public function update(Request $request, int $id)
@@ -46,6 +49,7 @@ class SemanaRealController extends Controller
 
         if ($request->isMethod('post')) {
             $data = $this->validated($request);
+            $data = $this->normalizeModality($data, $request, $registro->grupo->alumnos()->get());
             $newEvidence = $this->storeEvidence($request);
             if ($newEvidence !== null) {
                 $this->deleteEvidence($registro->evidencias);
@@ -59,7 +63,9 @@ class SemanaRealController extends Controller
         $grupo = $registro->grupo;
         $semana = $registro->semana;
 
-        return view('semana-real.form', compact('registro', 'grupo', 'semana'));
+        $alumnos = $grupo->alumnos()->orderBy('apellidop')->orderBy('apellidom')->orderBy('nombres')->get();
+
+        return view('semana-real.form', compact('registro', 'grupo', 'semana', 'alumnos'));
     }
 
     public function delete(int $id)
@@ -75,17 +81,44 @@ class SemanaRealController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
+            'modalidad' => ['required', 'in:grupal,individual'],
+            'id_alumno' => ['required_if:modalidad,individual', 'nullable', 'integer', 'exists:alumno,id'],
             'semana_atendida' => ['required', 'integer', 'min:0'],
-            'alumnos_atendidos' => ['required', 'integer', 'min:0'],
-            'alumnos_faltantes' => ['required', 'integer', 'min:0'],
-            'total_alumnos' => ['required', 'integer', 'min:0'],
-            'atendidos_hombres' => ['required', 'integer', 'min:0'],
-            'atendidos_mujeres' => ['required', 'integer', 'min:0'],
-            'total_gatendidos' => ['required', 'integer', 'min:0'],
+            'alumnos_atendidos' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
+            'alumnos_faltantes' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
+            'total_alumnos' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
+            'atendidos_hombres' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
+            'atendidos_mujeres' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
+            'total_gatendidos' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
             'observaciones' => ['required', 'string'],
             'alumnos' => ['nullable', 'string'],
+            'evidencias' => ['nullable', 'array', 'max:3'],
             'evidencias.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+        ], [
+            'evidencias.max' => 'Puedes adjuntar hasta tres archivos de evidencia.',
         ]);
+    }
+
+    private function normalizeModality(array $data, Request $request, $alumnos): array
+    {
+        if ($data['modalidad'] !== 'individual') {
+            $data['id_alumno'] = null;
+            return $data;
+        }
+
+        $studentId = (int) ($data['id_alumno'] ?? 0);
+        $alumno = $alumnos->firstWhere('id', $studentId);
+        abort_unless($alumno, 422, 'Selecciona un alumno que pertenezca al grupo.');
+        $data['id_alumno'] = $alumno->id;
+        $data['alumnos_atendidos'] = 1;
+        $data['alumnos_faltantes'] = 0;
+        $data['total_alumnos'] = 1;
+        $data['atendidos_hombres'] = (int) ($alumno->genero == 0);
+        $data['atendidos_mujeres'] = (int) ($alumno->genero != 0);
+        $data['total_gatendidos'] = 1;
+        $data['alumnos'] = $alumno->nombre_completo;
+
+        return $data;
     }
 
     private function storeEvidence(Request $request): ?string

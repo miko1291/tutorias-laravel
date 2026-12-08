@@ -87,8 +87,10 @@ class AlumnoController extends Controller
 
     public function create(Request $request, int $id_grupo = 0)
     {
-        $id_grupo = $id_grupo ?: $request->integer('id_grupo');
-        if ($id_grupo <= 0 || ! GrupoMaster::whereKey($id_grupo)->exists()) {
+        $user = $request->user();
+        $id_grupo = $user->hasRole('tutor') ? (int) session('id_grupo') : ($id_grupo ?: $request->integer('id_grupo'));
+        $grupo = GrupoMaster::find($id_grupo);
+        if ($id_grupo <= 0 || ! $grupo || ($user->hasRole('tutor') && (int) $grupo->id_tutor !== (int) $user->tutor?->id)) {
             return redirect('/alumno/index')->with('error', 'Selecciona un grupo antes de registrar un alumno.');
         }
 
@@ -103,7 +105,7 @@ class AlumnoController extends Controller
                 app(AlumnoAccountService::class)->sync($model);
             });
 
-            return redirect('/alumno/index?id_grupo='.$id_grupo)
+            return redirect($user->hasRole('tutor') ? '/grupo-master/index' : '/alumno/index?id_grupo='.$id_grupo)
                 ->with('success', 'Alumno creado. Usuario: nombre completo; contraseña inicial: matrícula.');
         }
 
@@ -113,15 +115,21 @@ class AlumnoController extends Controller
     public function update(Request $request, int $id)
     {
         $model = Alumno::findOrFail($id);
+        $user = $request->user();
+        if ($user->hasRole('tutor')) {
+            abort_unless((int) $model->id_grupo === (int) session('id_grupo'), 403, 'El alumno no pertenece a tu grupo seleccionado.');
+        }
 
         if ($request->isMethod('post')) {
-            $model->fill($request->validate(self::reglas()));
+            $data = $request->validate(self::reglas());
+            if ($user->hasRole('tutor')) $data['id_grupo'] = $model->id_grupo;
+            $model->fill($data);
             DB::transaction(function () use ($model): void {
                 $model->save();
                 app(AlumnoAccountService::class)->sync($model);
             });
 
-            return redirect('/grupo-master/index?id='.$model->id)
+            return redirect($user->hasRole('tutor') ? '/grupo-master/index' : '/grupo-master/index?id='.$model->id)
                 ->with('success', 'Alumno actualizado. Su usuario y contraseña se sincronizaron con el nombre completo y la matrícula.');
         }
 
@@ -130,7 +138,14 @@ class AlumnoController extends Controller
 
     public function delete(int $id)
     {
-        Alumno::findOrFail($id)->delete();
+        $alumno = Alumno::findOrFail($id);
+        if (request()->user()->hasRole('tutor')) {
+            abort_unless((int) $alumno->id_grupo === (int) session('id_grupo'), 403, 'El alumno no pertenece a tu grupo seleccionado.');
+            $alumno->update(['id_grupo' => 0]);
+
+            return redirect('/grupo-master/index')->with('success', 'El alumno fue retirado de tu grupo. Sus datos y expediente se conservaron.');
+        }
+        $alumno->delete();
 
         return redirect('/grupo-master/index');
     }
@@ -148,6 +163,7 @@ class AlumnoController extends Controller
             'ciudad' => ['required', 'string', 'max:50'],
             'genero' => ['required', 'integer', Rule::in([0, 1])],
             'id_grupo' => ['nullable', 'integer', Rule::exists('grupo_master', 'id')],
+            'observaciones_salud' => ['nullable', 'string', 'max:5000'],
         ];
     }
 }

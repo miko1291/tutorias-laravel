@@ -150,7 +150,7 @@ class SiteController extends Controller
                 ->withInput($request->only('username'));
         }
 
-        Auth::login($user, $request->boolean('rememberMe', true));
+        Auth::login($user, false);
         $request->session()->regenerate();
 
         if ($user->hasRole('tutor')) {

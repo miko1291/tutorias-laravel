@@ -237,7 +237,7 @@
                             </div>
                         @if($formulario === 'evaluacion')
                             <div class="form-group col-md-4"><label>Criterio</label><select name="id_criterio" class="form-control">@foreach($criterios as $criterio)<option value="{{ $criterio->id }}">{{ $criterio->nombre }}</option>@endforeach</select></div>
-                            <div class="form-group col-md-2"><label>Calificación</label><input name="calificacion" type="number" min="0" max="100" class="form-control" required></div>
+                            <div class="form-group col-md-2"><label>Calificación</label><input name="calificacion" type="number" min="0" max="100" value="{{ old('calificacion', 100) }}" class="form-control" required></div>
                         @elseif($formulario === 'canalizacion')
                             <div class="form-group col-md-2"><label>Estado</label><select name="estatus" class="form-control"><option value="0">No canalizado</option><option value="1">Canalizado</option></select></div>
                             <div class="form-group col-md-3"><label>Asunto</label><input name="asunto" class="form-control" required></div>

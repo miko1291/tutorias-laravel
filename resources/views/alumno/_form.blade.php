@@ -88,6 +88,8 @@
             </div>
         </div>
 
+        <div class="form-group"><label for="observaciones-salud">Observaciones de salud y contacto de emergencia</label><textarea id="observaciones-salud" class="form-control" name="observaciones_salud" rows="3" maxlength="5000" placeholder="Anota contexto útil para el acompañamiento y confirma los datos de emergencia.">{{ old('observaciones_salud', $model->observaciones_salud) }}</textarea><small class="form-text text-muted">Registra solo información necesaria para el seguimiento tutorial.</small></div>
+
         <div class="ui-form-actions">
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar información</button>
             <a class="btn btn-outline-secondary" href="{{ url('/alumno/index') }}">Cancelar</a>

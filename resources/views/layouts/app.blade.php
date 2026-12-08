@@ -26,7 +26,7 @@
 @if($showPortalShell)
     <div class="pit-home-workspace">
         <header class="pit-home-topbar">
-            <a class="pit-topbar-brand" href="{{ url('/') }}"><img src="{{ asset('images/logoitsva.png') }}" alt=""><span class="pit-brand-institution"><strong>ITSVA</strong><small>Instituto Tecnológico<br>Superior de Valladolid</small></span><span class="pit-brand-divider"></span><strong class="pit-brand-title">Control de Tutorías</strong></a>
+            <a class="pit-topbar-brand" href="{{ url('/') }}"><img src="{{ $portalBrandLogo }}" alt="Logo institucional"><span class="pit-brand-institution"><strong>ITSVA</strong><small>Instituto Tecnológico<br>Superior de Valladolid</small></span><span class="pit-brand-divider"></span><strong class="pit-brand-title">Control de Tutorías</strong></a>
             <nav aria-label="Navegación principal">
                 <a class="pit-topbar-action {{ $portalIsHome ? 'is-current' : '' }}" href="{{ url('/') }}" @if($portalIsHome) aria-current="page" @endif><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a>
                 @if($portalStudent)

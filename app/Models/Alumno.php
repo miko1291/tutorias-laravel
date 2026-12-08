@@ -25,6 +25,7 @@ class Alumno extends Model
         'ciudad',
         'genero',
         'id_grupo',
+        'observaciones_salud',
         'id_user',
     ];
 

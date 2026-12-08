@@ -5,7 +5,7 @@
     <x-ui.page-header eyebrow="Seguimiento tutorial" title="Tomar lista" :description="$grupo->nombre">
         <a class="btn btn-outline-primary" href="{{ route('asistencia.index', ['id_grupo' => $grupo->id]) }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al historial</a>
     </x-ui.page-header>
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
         @csrf
         <div class="card ui-form-card mb-4"><div class="card-body">
             <h2 class="ui-form-card__title"><i class="fas fa-calendar-check" aria-hidden="true"></i> Fecha de asistencia</h2>
@@ -18,16 +18,19 @@
             <div class="attendance-toolbar">
                 <div class="attendance-toolbar-note" id="attendanceSelectionCount" role="status" aria-live="polite"></div>
                 <div class="attendance-toolbar-actions">
+                    <label class="mb-0 mr-2" for="attendanceGenderFilter">Filtrar lista</label>
+                    <select class="form-control" id="attendanceGenderFilter" style="width:auto"><option value="">Todos los géneros</option><option value="0">Masculino</option><option value="1">Femenino</option></select>
                     <button class="btn btn-outline-primary" id="selectAllPresent" type="button" @disabled($grupo->alumnos->isEmpty())><i class="fas fa-check-double" aria-hidden="true"></i> <span>Seleccionar todos</span></button>
                 </div>
             </div>
         </div></div>
         <x-ui.list-panel title="Lista del grupo">
             <table class="table ui-table attendance-table">
-                <thead><tr><th scope="col">Alumno</th><th scope="col">Asistencia</th></tr></thead>
+                <thead><tr><th scope="col">Alumno</th><th scope="col">Género</th><th scope="col">Asistencia</th><th scope="col">Observación de falta</th><th scope="col">Evidencia</th></tr></thead>
                 <tbody>
                     @forelse ($grupo->alumnos as $alumno)
-                        <tr><td><strong>{{ $alumno->nombre_completo }}</strong><small class="d-block text-muted">{{ $alumno->matricula }}</small></td>
+                        <tr data-gender="{{ (int) $alumno->genero }}"><td><strong>{{ $alumno->nombre_completo }}</strong><small class="d-block text-muted">{{ $alumno->matricula }}</small></td>
+                            <td>{{ $alumno->genero != 0 ? 'Femenino' : 'Masculino' }}</td>
                             <td>
                                 @php
                                     $estadoActual = old('estado.'.$alumno->id, $asistencias[$alumno->id] ?? 0);
@@ -37,9 +40,11 @@
                                     <label class="ui-attendance-option is-absent" for="ausente-{{ $alumno->id }}"><input id="ausente-{{ $alumno->id }}" type="radio" name="estado[{{ $alumno->id }}]" value="0" @checked((string) $estadoActual === '0')> Ausente</label>
                                 </div>
                             </td>
+                            <td><input class="form-control" type="text" name="observacion[{{ $alumno->id }}]" maxlength="2000" value="{{ old('observacion.'.$alumno->id) }}" placeholder="Motivo o seguimiento" aria-label="Observación de falta para {{ $alumno->nombre_completo }}"></td>
+                            <td><input class="form-control-file" type="file" name="evidencia[{{ $alumno->id }}]" accept=".jpg,.jpeg,.png,.pdf" aria-label="Adjuntar evidencia de {{ $alumno->nombre_completo }}"><small class="text-muted">PDF/JPG/PNG, máx. 5 MB</small></td>
                         </tr>
                     @empty
-                        <tr><td colspan="2" class="ui-empty-state"><strong>Este grupo aún no tiene alumnos</strong>Asigna alumnos al grupo para registrar la asistencia.</td></tr>
+                        <tr><td colspan="5" class="ui-empty-state"><strong>Este grupo aún no tiene alumnos</strong>Asigna alumnos al grupo para registrar la asistencia.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -62,6 +67,7 @@
     const checkboxes = [...document.querySelectorAll('.attendance-table input[type="radio"][value="1"]')];
     const selectAll = document.getElementById('selectAllPresent');
     const count = document.getElementById('attendanceSelectionCount');
+    const genderFilter = document.getElementById('attendanceGenderFilter');
     if (!selectAll || !count) return;
 
     const refresh = () => {
@@ -82,6 +88,11 @@
             else document.getElementById(input.id.replace('presente-', 'ausente-')).checked = true;
         });
         refresh();
+    });
+    genderFilter?.addEventListener('change', () => {
+        document.querySelectorAll('.attendance-table tbody tr[data-gender]').forEach(row => {
+            row.hidden = genderFilter.value !== '' && row.dataset.gender !== genderFilter.value;
+        });
     });
     document.querySelectorAll('.attendance-table input[type="radio"]').forEach(input => input.addEventListener('change', refresh));
     refresh();

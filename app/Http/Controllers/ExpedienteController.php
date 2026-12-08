@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ExpedienteController extends Controller
@@ -79,8 +80,9 @@ class ExpedienteController extends Controller
         abort_unless($registros->unique('id_ciclo')->count() >= LiberacionCredito::ANIOS_REQUERIDOS, 403, 'La constancia estará disponible al completar cinco ciclos anuales con crédito liberado.');
         $registros = $registros->unique('id_ciclo')->take(LiberacionCredito::ANIOS_REQUERIDOS)->values();
 
-        $logoPath = public_path('images/logoitsva.png');
-        $logo = is_file($logoPath) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath)) : null;
+        $configuredLogo = DB::table('portal_theme_settings')->value('logo_path');
+        $logoPath = $configuredLogo ? Storage::disk('public')->path($configuredLogo) : public_path('images/logoitsva.png');
+        $logo = is_file($logoPath) ? 'data:'.(mime_content_type($logoPath) ?: 'image/png').';base64,'.base64_encode(file_get_contents($logoPath)) : null;
         $filename = 'constancia-liberacion-'.$alumno->matricula.'.pdf';
 
         return Pdf::loadView('expediente.constancia-liberacion', [

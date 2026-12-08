@@ -35,7 +35,7 @@ Route::post('/site/logout', [SiteController::class, 'logout'])->name('logout');
 Route::get('/site/assign-id-grupo/{id_grupo}', [SiteController::class, 'assignIdGrupo']);
 Route::get('/site/clear-id-grupo', [SiteController::class, 'clearIdGrupo']);
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'session.idle'])->group(function () {
     Route::middleware('role:alumno')->group(function () {
         Route::get('/cuenta/cambiar-contrasena', [AccountController::class, 'edit'])->name('account.password.edit');
         Route::post('/cuenta/cambiar-contrasena', [AccountController::class, 'update'])->name('account.password.update');
@@ -119,6 +119,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/asistencia/view/{idGrupo}/{fecha}', [AsistenciaController::class, 'view'])->name('asistencia.view');
         Route::post('/asistencia/delete/{idGrupo}/{fecha}', [AsistenciaController::class, 'delete'])->name('asistencia.delete');
         Route::get('/asistencia/exportar-reporte/{idGrupo}', [AsistenciaController::class, 'exportarReporte'])->name('asistencia.exportar');
+        Route::get('/asistencia/evidencia/{id}', [AsistenciaController::class, 'evidencia'])->name('asistencia.evidencia');
 
         Route::get('/diagnostico/index', [ProgramaController::class, 'diagnostico']);
         Route::post('/diagnostico/guardar', [ProgramaController::class, 'guardarDiagnostico']);
@@ -156,6 +157,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/alumno/importar', [AlumnoImportController::class, 'index'])->name('alumno.importar');
         Route::post('/alumno/importar', [AlumnoImportController::class, 'store'])->name('alumno.importar.store');
         Route::get('/alumno/plantilla', [AlumnoImportController::class, 'template'])->name('alumno.plantilla');
+    });
+
+    Route::middleware(['role:admin,tutor', 'tutor.group'])->group(function () {
         Route::match(['get', 'post'], '/alumno/create/{id_grupo?}', [AlumnoController::class, 'create']);
         Route::match(['get', 'post'], '/alumno/update/{id}', [AlumnoController::class, 'update']);
         Route::post('/alumno/delete/{id}', [AlumnoController::class, 'delete']);

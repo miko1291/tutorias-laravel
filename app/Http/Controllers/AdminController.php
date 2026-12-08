@@ -74,6 +74,7 @@ class AdminController extends Controller
     {
         return view('admin.theme', [
             'selectedTheme' => DB::table('portal_theme_settings')->value('theme') ?? 'azul',
+            'logoPath' => DB::table('portal_theme_settings')->value('logo_path'),
         ]);
     }
 
@@ -81,10 +82,16 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'theme' => ['required', 'in:azul,guinda'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg,webp', 'max:3072'],
         ]);
+        $settings = DB::table('portal_theme_settings')->where('id', 1)->first();
+        if ($request->hasFile('logo')) {
+            $data['logo_path'] = $request->file('logo')->store('branding', 'public');
+            if ($settings?->logo_path) Storage::disk('public')->delete($settings->logo_path);
+        }
         DB::table('portal_theme_settings')->updateOrInsert(
             ['id' => 1],
-            ['theme' => $data['theme'], 'updated_at' => now(), 'created_at' => now()]
+            array_merge(['theme' => $data['theme'], 'updated_at' => now(), 'created_at' => now()], isset($data['logo_path']) ? ['logo_path' => $data['logo_path']] : [])
         );
         Cache::forget('portal_theme_name');
 
@@ -111,6 +118,9 @@ class AdminController extends Controller
     {
         $data = $this->dashboardData($request->integer('periodo') ?: null);
         $data['generatedAt'] = now();
+        $logoPath = DB::table('portal_theme_settings')->value('logo_path');
+        $logoFile = $logoPath ? Storage::disk('public')->path($logoPath) : public_path('images/logoitsva.png');
+        $data['logo'] = is_file($logoFile) ? 'data:'.(mime_content_type($logoFile) ?: 'image/png').';base64,'.base64_encode(file_get_contents($logoFile)) : null;
 
         return Pdf::loadView('admin.dashboard-pdf', $data)
             ->setPaper('a4', 'landscape')

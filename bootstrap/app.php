@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureTutorGroupSelected;
+use App\Http\Middleware\ExpireInactiveSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'tutor.group' => EnsureTutorGroupSelected::class,
+            'session.idle' => ExpireInactiveSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

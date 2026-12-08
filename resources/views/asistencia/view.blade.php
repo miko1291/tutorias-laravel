@@ -16,12 +16,12 @@
     </dl>
     <x-ui.list-panel title="Asistencia por alumno">
         <table class="table ui-table">
-            <thead><tr><th scope="col">Alumno</th><th scope="col">Estado</th></tr></thead>
+            <thead><tr><th scope="col">Alumno</th><th scope="col">Estado</th><th scope="col">Observación</th><th scope="col">Evidencia</th></tr></thead>
             <tbody>
                 @forelse ($registros as $registro)
-                    <tr><td>{{ $registro->alumno->nombre_completo }}</td><td><x-ui.status-badge :status="$registro->estado ? 'active' : 'danger'" :label="$registro->estado ? 'Presente' : 'Falta'" /></td></tr>
+                    <tr><td>{{ $registro->alumno->nombre_completo }}</td><td><x-ui.status-badge :status="$registro->estado ? 'active' : 'danger'" :label="$registro->estado ? 'Presente' : 'Falta'" /></td><td>{{ $registro->observacion ?: '—' }}</td><td>@if($registro->evidencia)<a href="{{ route('asistencia.evidencia', $registro->id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-paperclip" aria-hidden="true"></i> Descargar</a>@else—@endif</td></tr>
                 @empty
-                    <tr><td colspan="2" class="ui-empty-state"><strong>Sin asistencia registrada</strong>No hay registros para esa fecha.</td></tr>
+                    <tr><td colspan="4" class="ui-empty-state"><strong>Sin asistencia registrada</strong>No hay registros para esa fecha.</td></tr>
                 @endforelse
             </tbody>
         </table>

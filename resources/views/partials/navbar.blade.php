@@ -2,7 +2,7 @@
     $navigationRoles = auth()->user()?->roles() ?? [];
 @endphp
 <nav class="navbar navbar-expand-pit navbar-dark pit-navbar" aria-label="Navegación principal">
-    <a class="navbar-brand" href="{{ url('/') }}">{{ config('app.name') }}</a>
+    <a class="navbar-brand" href="{{ url('/') }}"><img src="{{ $portalBrandLogo }}" alt="Logo institucional" class="navbar-logo">{{ config('app.name') }}</a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Abrir menú de navegación">
         <span class="navbar-toggler-icon"></span>
     </button>

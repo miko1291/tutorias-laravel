@@ -7,6 +7,7 @@ use App\Models\GrupoMaster;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AsistenciaController extends Controller
@@ -70,9 +71,9 @@ class AsistenciaController extends Controller
     {
         $grupo = $this->grupoVisible($idGrupo);
         $grupo->load(['alumnos' => fn ($query) => $query
-            ->orderBy('nombres')
             ->orderBy('apellidop')
-            ->orderBy('apellidom')]);
+            ->orderBy('apellidom')
+            ->orderBy('nombres')]);
         $fecha = $request->input('fecha', now()->toDateString());
         $asistencias = Asistencia::where('id_grupo', $grupo->id)
             ->whereDate('fecha', $fecha)
@@ -83,18 +84,28 @@ class AsistenciaController extends Controller
                 'fecha' => ['required', 'date'],
                 'estado' => ['required', 'array'],
                 'estado.*' => ['required', 'boolean'],
+                'observacion' => ['nullable', 'array'],
+                'observacion.*' => ['nullable', 'string', 'max:2000'],
+                'evidencia' => ['nullable', 'array'],
+                'evidencia.*' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             ]);
 
-            DB::transaction(function () use ($grupo, $data): void {
+            DB::transaction(function () use ($grupo, $data, $request): void {
                 foreach ($grupo->alumnos as $alumno) {
                     if (! array_key_exists((string) $alumno->id, $data['estado'])) {
                         continue;
                     }
 
-                    Asistencia::updateOrCreate(
+                    $registro = Asistencia::firstOrNew(
                         ['id_alumno' => $alumno->id, 'id_grupo' => $grupo->id, 'fecha' => $data['fecha']],
-                        ['estado' => (bool) $data['estado'][(string) $alumno->id]],
                     );
+                    $registro->estado = (bool) $data['estado'][(string) $alumno->id];
+                    $registro->observacion = $data['observacion'][(string) $alumno->id] ?? null;
+                    if ($request->hasFile('evidencia.'.$alumno->id)) {
+                        if ($registro->evidencia) Storage::delete($registro->evidencia);
+                        $registro->evidencia = $request->file('evidencia.'.$alumno->id)->store('asistencia-evidencias');
+                    }
+                    $registro->save();
                 }
             });
 
@@ -103,6 +114,15 @@ class AsistenciaController extends Controller
         }
 
         return view('asistencia.tomar-lista', compact('grupo', 'fecha', 'asistencias'));
+    }
+
+    public function evidencia(int $id)
+    {
+        $registro = Asistencia::findOrFail($id);
+        $this->grupoVisible((int) $registro->id_grupo);
+        abort_unless($registro->evidencia && Storage::exists($registro->evidencia), 404);
+
+        return Storage::download($registro->evidencia);
     }
 
     public function view(int $idGrupo, string $fecha)

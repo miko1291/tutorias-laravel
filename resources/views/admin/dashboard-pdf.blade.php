@@ -10,6 +10,7 @@
 <body>
     <div class="header">
         <div class="period"><span>Periodo del reporte</span><strong>{{ $periodoDashboard?->nombre ?? 'Todos los periodos' }}</strong>@if($periodoDashboard?->ciclo)<span>{{ $periodoDashboard->ciclo->nombre }}</span>@endif @if($periodoDashboard?->date_start && $periodoDashboard?->date_end)<span>{{ $periodoDashboard->date_start->format('d/m/Y') }} – {{ $periodoDashboard->date_end->format('d/m/Y') }}</span>@endif</div>
+        @if($logo)<img src="{{ $logo }}" alt="Logo institucional" style="display:block;max-width:85px;max-height:65px;margin-bottom:8px">@endif
         <div class="brand">Instituto Tecnológico Superior de Valladolid · Programa de Tutorías</div>
         <h1>Reporte de seguimiento tutorial</h1>
         <div class="subtitle">Generado el {{ $generatedAt->format('d/m/Y H:i') }}</div>

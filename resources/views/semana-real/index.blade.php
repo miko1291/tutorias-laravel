@@ -10,20 +10,21 @@
     </x-ui.page-header>
     <x-ui.list-panel title="Historial de actividades" :paginator="$registros">
         <table class="table ui-table">
-            <thead><tr><th scope="col">Semana</th><th scope="col">Grupo</th><th scope="col">Atendida</th><th scope="col">Alumnos atendidos</th><th scope="col">Observaciones</th><th scope="col" class="text-right">Acciones</th></tr></thead>
+            <thead><tr><th scope="col">Semana</th><th scope="col">Grupo / alumno</th><th scope="col">Modalidad</th><th scope="col">Atendida</th><th scope="col">Atendidos</th><th scope="col">Distribución por género</th><th scope="col">Observaciones</th><th scope="col" class="text-right">Acciones</th></tr></thead>
             <tbody>
                 @forelse ($registros as $registro)
                     <tr>
-                        <td><strong>{{ $registro->semana->nombre }}</strong></td><td>{{ $registro->grupo->nombre }}</td>
+                        <td><strong>{{ $registro->semana->nombre }}</strong></td><td>{{ $registro->grupo->nombre }}@if($registro->alumno)<small class="d-block text-muted">{{ $registro->alumno->nombre_completo }}</small>@endif</td>
+                        <td>{{ $registro->modalidad === 'individual' ? 'Individual' : 'Grupal' }}</td>
                         <td><x-ui.status-badge :status="$registro->semana_atendida ? 'active' : 'inactive'" :label="$registro->semana_atendida ? 'Sí' : 'No'" /></td>
-                        <td>{{ $registro->alumnos_atendidos }}</td><td class="ui-cell-note">{{ $registro->observaciones }}</td>
+                        <td>{{ $registro->alumnos_atendidos }} de {{ $registro->total_alumnos }}</td><td>{{ $registro->atendidos_mujeres }} mujeres · {{ $registro->atendidos_hombres }} hombres</td><td class="ui-cell-note">{{ $registro->observaciones }}</td>
                         <td><div class="ui-inline-actions">
                             <a class="btn btn-outline-primary" href="{{ route('semana-real.edit', $registro->id) }}"><i class="fas fa-pencil-alt" aria-hidden="true"></i> Editar</a>
                             <form method="POST" action="{{ route('semana-real.delete', $registro->id) }}" onsubmit="return confirm('¿Eliminar este registro?')">@csrf<button type="submit" class="btn btn-outline-danger"><i class="fas fa-trash-alt" aria-hidden="true"></i> Eliminar</button></form>
                         </div></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="ui-empty-state"><strong>Aún no hay actividades registradas</strong>Consulta las semanas del PAT para registrar la atención de tu grupo.</td></tr>
+                    <tr><td colspan="8" class="ui-empty-state"><strong>Aún no hay actividades registradas</strong>Consulta las semanas del PAT para registrar la atención de tu grupo.</td></tr>
                 @endforelse
             </tbody>
         </table>

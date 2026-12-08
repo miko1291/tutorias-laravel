@@ -36,9 +36,9 @@ class GrupoMasterController extends Controller
 
         $query = Alumno::query()
             ->where('id_grupo', $model->id)
-            ->orderBy('nombres')
             ->orderBy('apellidop')
             ->orderBy('apellidom')
+            ->orderBy('nombres')
             ->orderBy('id');
 
         foreach (['matricula', 'apellidop', 'apellidom', 'nombres'] as $campo) {
@@ -52,6 +52,7 @@ class GrupoMasterController extends Controller
         }
 
         $alumnos = $query->paginate(100)->withQueryString();
+        $alumnos->getCollection()->load('latestExpediente');
         $canalizacionesPorAlumno = Canalizacion::whereIn('id_alumno', $alumnos->getCollection()->pluck('id'))
             ->orderByDesc('id')
             ->get()

@@ -28,8 +28,10 @@ class AppServiceProvider extends ServiceProvider
                 ],
             ];
             $selected = Cache::rememberForever('portal_theme_name', fn (): string => DB::table('portal_theme_settings')->value('theme') ?? 'azul');
+            $brandLogo = DB::table('portal_theme_settings')->value('logo_path');
 
             $view->with('portalTheme', $palettes[$selected] ?? $palettes['azul']);
+            $view->with('portalBrandLogo', asset($brandLogo ? 'storage/'.$brandLogo : 'images/logoitsva.png'));
         });
     }
 }

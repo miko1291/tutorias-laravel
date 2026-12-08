@@ -6,6 +6,7 @@ use App\Models\CicloEscolar;
 use App\Models\GrupoMaster;
 use App\Models\LiberacionCredito;
 use App\Models\PeriodoEscolar;
+use App\Models\Semestre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -57,8 +58,10 @@ class LiberacionCreditoController extends Controller
         $yaLiberados = 0;
         $completaronMaximo = 0;
         $excluidos = $exclusiones->count();
+        $inscritosSiguienteSemestre = 0;
+        $sinGrupoSiguienteSemestre = 0;
 
-        DB::transaction(function () use ($alumnos, $exclusiones, $ciclo, $periodo, $user, &$liberados, &$yaLiberados, &$completaronMaximo): void {
+        DB::transaction(function () use ($alumnos, $exclusiones, $ciclo, $periodo, $grupo, $user, &$liberados, &$yaLiberados, &$completaronMaximo, &$inscritosSiguienteSemestre, &$sinGrupoSiguienteSemestre): void {
             $registrosPorAlumno = LiberacionCredito::whereIn('id_alumno', $alumnos->pluck('id'))
                 ->lockForUpdate()
                 ->get()
@@ -87,6 +90,36 @@ class LiberacionCreditoController extends Controller
                     ['id_periodo' => $periodo->id, 'creditos' => 1, 'registrado_por' => $user->id],
                 );
                 $liberados++;
+
+                $siguienteSemestre = Semestre::where('num_semestre', $grupo->semestre->num_semestre + 1)->first();
+                if (! $siguienteSemestre) continue;
+                $fechaCorte = $grupo->periodo?->date_end?->toDateString();
+                $destino = GrupoMaster::query()
+                    ->where('id_carrera', $grupo->id_carrera)
+                    ->where('id_semestre', $siguienteSemestre->id)
+                    ->where('id_grupoLetra', $grupo->id_grupoLetra)
+                    ->when($fechaCorte, fn ($query) => $query->whereHas('periodo', fn ($periodoQuery) => $periodoQuery->whereDate('date_start', '>', $fechaCorte)))
+                    ->with('periodo')
+                    ->get()
+                    ->sortBy(fn (GrupoMaster $item) => $item->periodo?->date_start?->timestamp ?? PHP_INT_MAX)
+                    ->first();
+                if (! $destino && $fechaCorte) {
+                    $periodoSiguiente = PeriodoEscolar::whereDate('date_start', '>', $fechaCorte)->orderBy('date_start')->first();
+                    if ($periodoSiguiente) {
+                        $destino = GrupoMaster::firstOrCreate([
+                            'id_periodo' => $periodoSiguiente->id,
+                            'id_carrera' => $grupo->id_carrera,
+                            'id_semestre' => $siguienteSemestre->id,
+                            'id_grupoLetra' => $grupo->id_grupoLetra,
+                        ], ['id_tutor' => $grupo->id_tutor]);
+                    }
+                }
+                if ($destino) {
+                    $alumno->update(['id_grupo' => $destino->id]);
+                    $inscritosSiguienteSemestre++;
+                } else {
+                    $sinGrupoSiguienteSemestre++;
+                }
             }
         });
 
@@ -99,6 +132,12 @@ class LiberacionCreditoController extends Controller
         }
         if ($completaronMaximo) {
             $resumen .= ' Ya completaron los cinco créditos: '.$completaronMaximo.'.';
+        }
+        if ($inscritosSiguienteSemestre) {
+            $resumen .= ' Inscritos en el siguiente semestre: '.$inscritosSiguienteSemestre.'.';
+        }
+        if ($sinGrupoSiguienteSemestre) {
+            $resumen .= ' Sin cambio de semestre por falta de grupo siguiente configurado: '.$sinGrupoSiguienteSemestre.'.';
         }
 
         return redirect('/evaluacion/index')->with('success', $resumen);

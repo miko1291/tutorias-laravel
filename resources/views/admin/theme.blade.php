@@ -8,7 +8,7 @@
         <div class="alert alert-success" role="status">{{ session('success') }}</div>
     @endif
 
-    <form method="POST" action="{{ route('admin.theme.save') }}" class="card border-0 shadow-sm">
+    <form method="POST" enctype="multipart/form-data" action="{{ route('admin.theme.save') }}" class="card border-0 shadow-sm">
         @csrf
         <div class="card-body p-4">
             <fieldset class="mb-4">
@@ -28,8 +28,16 @@
                     @endforeach
                 </div>
             </fieldset>
+            <fieldset class="mb-4">
+                <legend class="h5 mb-3">Logo para constancias</legend>
+                <p class="text-muted">Esta imagen aparecerá en los formatos PDF generados por el sistema.</p>
+                @if($logoPath)<img src="{{ asset('storage/'.$logoPath) }}" alt="Logo institucional actual" style="max-width:180px;max-height:100px;object-fit:contain" class="d-block mb-3">@endif
+                <label for="portal-logo">Seleccionar imagen</label>
+                <input id="portal-logo" class="form-control-file" type="file" name="logo" accept="image/png,image/jpeg,image/webp">
+                @error('logo')<small class="d-block text-danger">{{ $message }}</small>@enderror
+            </fieldset>
             <div class="alert alert-info" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i> El cambio se aplicará al portal para administradores, tutores y alumnos. Los estados semánticos, como éxito y alerta, conservarán sus colores propios.</div>
-            <button class="btn btn-primary" type="submit"><i class="bi bi-palette" aria-hidden="true"></i> Aplicar paleta</button>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-palette" aria-hidden="true"></i> Guardar diseño</button>
         </div>
     </form>
 </div>
