@@ -598,6 +598,8 @@ class AdminController extends Controller
             'num_semana' => ['required', 'integer', 'min:1'],
             'nombre' => ['required', 'string', 'max:100'],
             'tipo_tutoria' => ['required', 'integer', 'in:1,2'],
+            'fecha_inicio' => ['nullable', 'date_format:Y-m-d', 'required_with:fecha_fin'],
+            'fecha_fin' => ['nullable', 'date_format:Y-m-d', 'required_with:fecha_inicio', 'after_or_equal:fecha_inicio'],
             'tematica' => ['required', 'string', 'max:20000'],
             'objetivos' => ['required', 'string', 'max:20000'],
             'justificacion' => ['required', 'string', 'max:20000'],
@@ -613,7 +615,7 @@ class AdminController extends Controller
 
         $semana->fill($validated)->save();
 
-        return redirect('/admin/semanas')->with('success', $id ? 'Semana del PAT actualizada correctamente.' : 'Semana del PAT creada correctamente.');
+        return redirect('/admin/pat/'.$semana->id_pat)->with('success', $id ? 'Semana del PAT actualizada correctamente.' : 'Semana del PAT creada correctamente.');
     }
 
     public function deleteSemana(int $id): RedirectResponse

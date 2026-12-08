@@ -32,7 +32,7 @@
             <details class="ui-pat-week" @if($loop->first) open @endif>
                 <summary class="ui-pat-week__summary">
                     <span class="ui-pat-week__number">{{ str_pad((string) $semana->num_semana, 2, '0', STR_PAD_LEFT) }}</span>
-                    <span class="ui-pat-week__title"><strong>{{ $semana->nombre }}</strong><small>Semana {{ $semana->num_semana }} · {{ (int) $semana->tipo_tutoria === 1 ? 'Individual' : ((int) $semana->tipo_tutoria === 2 ? 'Grupal' : 'Tipo '.$semana->tipo_tutoria) }}</small></span>
+                    <span class="ui-pat-week__title"><strong>{{ $semana->nombre }}</strong><small>Semana {{ $semana->num_semana }} · {{ (int) $semana->tipo_tutoria === 1 ? 'Individual' : ((int) $semana->tipo_tutoria === 2 ? 'Grupal' : 'Tipo '.$semana->tipo_tutoria) }}@if($semana->fecha_inicio || $semana->fecha_fin) · {{ $semana->fecha_inicio?->format('d/m/Y') ?? 'Sin fecha' }} al {{ $semana->fecha_fin?->format('d/m/Y') ?? 'Sin fecha' }}@endif</small></span>
                     <span class="ui-pat-week__actions"><a href="{{ url('/admin/semanas?editar='.$semana->id.'#semana-form') }}" class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation()"><i class="fas fa-edit" aria-hidden="true"></i> Editar semana</a><i class="fas fa-chevron-down ui-pat-week__chevron" aria-hidden="true"></i></span>
                 </summary>
                 <div class="ui-pat-week__content">
@@ -40,7 +40,7 @@
                         <table class="table ui-table ui-pat-week__table">
                             <thead><tr><th>Tipo Tutoría</th><th>Temática</th><th>Objetivos</th><th>Justificación</th><th>Estrategias Tutor</th><th>Acciones</th><th>Estrategias Tutorado</th></tr></thead>
                             <tbody><tr>
-                                <td><div class="ui-pat-week__type">{{ (int) $semana->tipo_tutoria === 1 ? 'Individual' : ((int) $semana->tipo_tutoria === 2 ? 'Grupal' : 'Tipo '.$semana->tipo_tutoria) }}</div></td>
+                                <td><div class="ui-pat-week__type">{{ (int) $semana->tipo_tutoria === 1 ? 'Individual' : ((int) $semana->tipo_tutoria === 2 ? 'Grupal' : 'Tipo '.$semana->tipo_tutoria) }}</div>@if($semana->fecha_inicio || $semana->fecha_fin)<small class="d-block mt-2 text-muted">{{ $semana->fecha_inicio?->format('d/m/Y') ?? 'Sin fecha' }}<br>al {{ $semana->fecha_fin?->format('d/m/Y') ?? 'Sin fecha' }}</small>@endif</td>
                                 @foreach(['tematica', 'objetivos', 'justificacion', 'estrategias_tutor', 'acciones', 'estrategias_tutorado'] as $field)
                                     <td><div class="rich-text-output ui-pat-week__rich">{!! \App\Support\RichTextSanitizer::clean($semana->{$field}) ?: '<span class="text-muted">Sin información</span>' !!}</div></td>
                                 @endforeach

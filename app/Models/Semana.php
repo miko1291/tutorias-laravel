@@ -12,7 +12,9 @@ class Semana extends Model
 
     protected $table = 'semana';
 
-    protected $fillable = ['num_semana', 'nombre', 'tipo_tutoria', 'tematica', 'objetivos', 'justificacion', 'estrategias_tutor', 'acciones', 'estrategias_tutorado', 'id_pat'];
+    protected $fillable = ['num_semana', 'nombre', 'tipo_tutoria', 'fecha_inicio', 'fecha_fin', 'tematica', 'objetivos', 'justificacion', 'estrategias_tutor', 'acciones', 'estrategias_tutorado', 'id_pat'];
+
+    protected $casts = ['fecha_inicio' => 'date', 'fecha_fin' => 'date'];
 
     public function pat(): BelongsTo
     {
