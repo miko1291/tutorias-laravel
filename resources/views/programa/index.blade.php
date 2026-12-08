@@ -26,7 +26,7 @@
                                     <option value="">Selecciona un grupo</option>
                                     @foreach($gruposDisponibles as $grupo)
                                         @php($cantidadAlumnos = count($alumnosElegiblesPorGrupo[$grupo->id] ?? []))
-                                        <option value="{{ $grupo->id }}" data-ciclo="{{ $grupo->periodo->ciclo->id }}" @selected((string) old('id_grupo') === (string) $grupo->id)>{{ $grupo->nombre }} · {{ $cantidadAlumnos }} {{ $cantidadAlumnos === 1 ? 'alumno' : 'alumnos' }}</option>
+                                        <option value="{{ $grupo->id }}" data-ciclo="{{ $grupo->periodo->ciclo->id }}" data-fin="{{ $grupo->periodo->ciclo->fecha_final?->toDateString() ?? $grupo->periodo->date_end?->toDateString() }}" data-fin-label="{{ ($grupo->periodo->ciclo->fecha_final ?? $grupo->periodo->date_end)?->format('d/m/Y') }}" @selected((string) old('id_grupo') === (string) $grupo->id)>{{ $grupo->nombre }} · {{ $cantidadAlumnos }} {{ $cantidadAlumnos === 1 ? 'alumno' : 'alumnos' }}</option>
                                     @endforeach
                                 </select>
                                 @error('id_grupo')<small class="text-danger">{{ $message }}</small>@enderror
@@ -34,14 +34,15 @@
                             @if($esAdministrador)
                                 <div class="form-group col-md-5">
                                     <label for="creditCycle">Ciclo escolar</label>
-                                    <select id="creditCycle" name="id_ciclo" class="form-control" required><option value="">Selecciona un ciclo</option>@foreach($ciclos as $ciclo)<option value="{{ $ciclo->id }}" @selected((string) old('id_ciclo') === (string) $ciclo->id)>{{ $ciclo->nombre }}</option>@endforeach</select>
-                                    @error('id_ciclo')<small class="text-danger">{{ $message }}</small>@enderror
+                                    <select id="creditCycle" name="id_ciclo" class="form-control" required><option value="">Selecciona un ciclo</option>@foreach($ciclos as $ciclo)<option value="{{ $ciclo->id }}" data-fin="{{ $ciclo->fecha_final?->toDateString() }}" data-fin-label="{{ $ciclo->fecha_final?->format('d/m/Y') }}" @selected((string) old('id_ciclo') === (string) $ciclo->id)>{{ $ciclo->nombre }}@if($ciclo->fecha_final) · concluye {{ $ciclo->fecha_final->format('d/m/Y') }}@endif</option>@endforeach</select>
+                                    @error('id_ciclo')<small class="text-danger d-block">{{ $message }}</small>@enderror
                                 </div>
                             @else
                                 <input type="hidden" id="creditCycle" name="id_ciclo">
                             @endif
                         </div>
 
+                        <p class="credit-cycle-deadline text-muted" id="creditCycleDeadline" role="status" aria-live="polite"></p>
                         <section class="credit-batch-panel" aria-labelledby="creditBatchTitle">
                             <div class="credit-batch-heading">
                                 <div><h3 id="creditBatchTitle">Alumnos del grupo</h3><p>Por defecto se incluye a todos los elegibles. Marca “Excluir” para omitir a alguien.</p></div>
@@ -52,7 +53,7 @@
                             <p class="credit-batch-summary" id="creditBatchSummary" aria-live="polite"></p>
                             @error('excluir')<small class="text-danger">{{ $message }}</small>@enderror
                         </section>
-                        <div class="credit-batch-submit"><small>Se registra como máximo un crédito por alumno en el ciclo seleccionado.</small><button class="btn btn-primary" id="releaseGroupCredits" type="submit" disabled><i class="fas fa-check-circle" aria-hidden="true"></i> Liberar crédito al grupo</button></div>
+                        <div class="credit-batch-submit"><small>Se registra como máximo un crédito por alumno y solo al finalizar el ciclo escolar.</small><button class="btn btn-primary" id="releaseGroupCredits" type="submit" disabled><i class="fas fa-check-circle" aria-hidden="true"></i> Liberar crédito al grupo</button></div>
                     </form>
                 @else
                     <div class="alert alert-info mb-0">No hay grupos visibles con ciclo escolar asignado.</div>
@@ -78,9 +79,33 @@
                 const excludeAll = document.getElementById('excludeAllCredits');
                 const includeAll = document.getElementById('includeAllCredits');
                 const submit = document.getElementById('releaseGroupCredits');
+                const deadline = document.getElementById('creditCycleDeadline');
                 if (!group || !cycle || !roster) return;
 
                 let restoreExclusions = Array.isArray(initialExclusions) ? initialExclusions.map(String) : [];
+
+                const selectedCycleEnd = () => {
+                    const selectedGroup = group.options[group.selectedIndex];
+                    if (!isAdmin) return { date: selectedGroup?.dataset.fin || '', label: selectedGroup?.dataset.finLabel || '' };
+                    const selectedCycle = cycle.options[cycle.selectedIndex];
+                    return { date: selectedCycle?.dataset.fin || '', label: selectedCycle?.dataset.finLabel || '' };
+                };
+
+                const cycleHasEnded = () => {
+                    const { date } = selectedCycleEnd();
+                    if (!date) return false;
+                    const now = new Date();
+                    const todayLocal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                    return todayLocal >= date;
+                };
+
+                const updateDeadline = () => {
+                    const { date, label } = selectedCycleEnd();
+                    if (!deadline) return;
+                    if (!date) deadline.textContent = '';
+                    else if (cycleHasEnded()) deadline.textContent = `El ciclo escolar concluyó el ${label}; ya se puede registrar el crédito.`;
+                    else deadline.textContent = `El crédito podrá registrarse al concluir el ciclo escolar, el ${label}.`;
+                };
 
                 const updateSummary = () => {
                     const eligible = [...roster.querySelectorAll('[data-eligible="true"]')];
@@ -88,10 +113,10 @@
                     const already = Number(roster.dataset.already || 0);
                     const completed = Number(roster.dataset.completed || 0);
                     const included = eligible.length - excluded;
-                    summary.textContent = `${included} ${included === 1 ? 'alumno recibirá' : 'alumnos recibirán'} el crédito${excluded ? ` · ${excluded} excluidos` : ''}${already ? ` · ${already} ya liberados` : ''}${completed ? ` · ${completed} con cinco créditos completados` : ''}.`;
+                    summary.textContent = `${included} ${included === 1 ? 'alumno recibirá' : 'alumnos recibirán'} el crédito${excluded ? ` · ${excluded} excluidos` : ''}${already ? ` · ${already} ya liberados` : ''}${completed ? ` · ${completed} con seis créditos completados` : ''}.`;
                     excludeAll.disabled = eligible.length === 0 || excluded === eligible.length;
                     includeAll.disabled = eligible.length === 0 || excluded === 0;
-                    submit.disabled = included === 0;
+                    submit.disabled = included === 0 || !cycleHasEnded();
                 };
 
                 const addText = (parent, tag, className, value) => {
@@ -108,6 +133,7 @@
                     const groupStudents = studentsByGroup[groupId] || [];
                     if (!isAdmin) cycle.value = selectedGroup?.dataset.ciclo || '';
                     else if (!cycle.value && selectedGroup?.dataset.ciclo && [...cycle.options].some(option => option.value === selectedGroup.dataset.ciclo)) cycle.value = selectedGroup.dataset.ciclo;
+                    updateDeadline();
 
                     roster.replaceChildren();
                     roster.hidden = !groupId;
@@ -157,7 +183,7 @@
                             addText(row, 'span', 'credit-batch-status is-done', 'Ya liberado en este ciclo');
                         } else if (total >= {{ $totalCreditos }}) {
                             completed++;
-                            addText(row, 'span', 'credit-batch-status is-done', 'Completó los cinco créditos');
+                            addText(row, 'span', 'credit-batch-status is-done', 'Completó los seis créditos');
                         } else {
                             row.dataset.eligible = 'true';
                             const excludeLabel = document.createElement('label');

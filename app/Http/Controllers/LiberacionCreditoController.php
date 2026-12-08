@@ -48,6 +48,18 @@ class LiberacionCreditoController extends Controller
             abort_unless($ciclo, 422, 'El periodo escolar del grupo debe tener un ciclo anual asignado.');
         }
 
+        $fechaCierre = $ciclo->fecha_final ?? $periodo->date_end;
+        if (! $fechaCierre) {
+            return back()->withErrors([
+                'id_ciclo' => 'No se puede liberar el crédito hasta que el ciclo escolar tenga una fecha de cierre configurada.',
+            ])->withInput();
+        }
+        if (today()->lt($fechaCierre)) {
+            return back()->withErrors([
+                'id_ciclo' => 'El crédito se podrá registrar cuando concluya el ciclo escolar, el '.$fechaCierre->format('d/m/Y').'.',
+            ])->withInput();
+        }
+
         $alumnos = $grupo->alumnos()->orderBy('apellidop')->orderBy('apellidom')->orderBy('nombres')->get();
         abort_if($alumnos->isEmpty(), 422, 'El grupo seleccionado todavía no tiene alumnos.');
 
@@ -80,7 +92,7 @@ class LiberacionCreditoController extends Controller
                 }
 
                 $creditosCompletados = $registrosAlumno->where('creditos', 1)->count();
-                if ($creditosCompletados >= LiberacionCredito::ANIOS_REQUERIDOS) {
+                if ($creditosCompletados >= LiberacionCredito::CREDITOS_REQUERIDOS) {
                     $completaronMaximo++;
                     continue;
                 }
@@ -131,7 +143,7 @@ class LiberacionCreditoController extends Controller
             $resumen .= ' Ya lo tenían en este ciclo: '.$yaLiberados.'.';
         }
         if ($completaronMaximo) {
-            $resumen .= ' Ya completaron los cinco créditos: '.$completaronMaximo.'.';
+            $resumen .= ' Ya completaron los seis créditos: '.$completaronMaximo.'.';
         }
         if ($inscritosSiguienteSemestre) {
             $resumen .= ' Inscritos en el siguiente semestre: '.$inscritosSiguienteSemestre.'.';

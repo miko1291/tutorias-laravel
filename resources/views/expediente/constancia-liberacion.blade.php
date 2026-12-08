@@ -55,9 +55,9 @@
     <p class="intro">Se expide la presente constancia a favor de</p>
     <div class="student-name">{{ $alumno->nombre_completo }}</div>
     <div class="matricula">Matrícula: {{ $alumno->matricula }}</div>
-    <p class="intro">por haber completado satisfactoriamente los {{ $totalCreditos }} créditos tutoriales anuales, con un crédito liberado en cada uno de cinco ciclos escolares.</p>
+    <p class="intro">por haber completado satisfactoriamente los {{ $totalCreditos }} créditos tutoriales, liberados al concluir sus respectivos ciclos escolares.</p>
 
-    <div class="credit-award"><span class="check">&#10003;</span><strong>{{ $totalCreditos }} de {{ $totalCreditos }} créditos anuales completados</strong></div>
+    <div class="credit-award"><span class="check">&#10003;</span><strong>{{ $totalCreditos }} de {{ $totalCreditos }} créditos tutoriales completados</strong></div>
 
     <div class="details-title">Datos de la liberación</div>
     <table class="details"><tbody>

@@ -66,19 +66,19 @@ class ExpedienteController extends Controller
         $cicloActual = $periodo?->ciclo;
         $historial = $alumno->liberacionesCredito()->with(['ciclo', 'periodo'])->whereNotNull('id_ciclo')->orderBy('id_ciclo')->get();
         $registroActual = $cicloActual ? $historial->firstWhere('id_ciclo', $cicloActual->id) : null;
-        $aniosCompletados = $historial->where('creditos', 1)->unique('id_ciclo')->count();
-        $totalCreditos = LiberacionCredito::ANIOS_REQUERIDOS;
-        $constanciaDisponible = $aniosCompletados >= $totalCreditos;
+        $creditosCompletados = $historial->where('creditos', 1)->unique('id_ciclo')->count();
+        $totalCreditos = LiberacionCredito::CREDITOS_REQUERIDOS;
+        $constanciaDisponible = $creditosCompletados >= $totalCreditos;
 
-        return view('expediente.liberacion', compact('alumno', 'periodo', 'cicloActual', 'registroActual', 'aniosCompletados', 'totalCreditos', 'constanciaDisponible', 'historial'));
+        return view('expediente.liberacion', compact('alumno', 'periodo', 'cicloActual', 'registroActual', 'creditosCompletados', 'totalCreditos', 'constanciaDisponible', 'historial'));
     }
 
     public function descargarConstanciaLiberacion()
     {
         $alumno = $this->findAlumnoActual();
         $registros = $alumno->liberacionesCredito()->with('ciclo')->where('creditos', 1)->whereNotNull('id_ciclo')->orderBy('id_ciclo')->get();
-        abort_unless($registros->unique('id_ciclo')->count() >= LiberacionCredito::ANIOS_REQUERIDOS, 403, 'La constancia estará disponible al completar cinco ciclos anuales con crédito liberado.');
-        $registros = $registros->unique('id_ciclo')->take(LiberacionCredito::ANIOS_REQUERIDOS)->values();
+        abort_unless($registros->unique('id_ciclo')->count() >= LiberacionCredito::CREDITOS_REQUERIDOS, 403, 'La constancia estará disponible al completar seis créditos de tutoría.');
+        $registros = $registros->unique('id_ciclo')->take(LiberacionCredito::CREDITOS_REQUERIDOS)->values();
 
         $configuredLogo = DB::table('portal_theme_settings')->value('logo_path');
         $logoPath = $configuredLogo ? Storage::disk('public')->path($configuredLogo) : public_path('images/logoitsva.png');
@@ -88,7 +88,7 @@ class ExpedienteController extends Controller
         return Pdf::loadView('expediente.constancia-liberacion', [
             'alumno' => $alumno,
             'registros' => $registros,
-            'totalCreditos' => LiberacionCredito::ANIOS_REQUERIDOS,
+            'totalCreditos' => LiberacionCredito::CREDITOS_REQUERIDOS,
             'logo' => $logo,
             'fechaEmision' => Carbon::now('America/Mexico_City'),
         ])->setPaper('letter', 'portrait')->download($filename);

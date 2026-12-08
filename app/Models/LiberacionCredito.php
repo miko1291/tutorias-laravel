@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LiberacionCredito extends Model
 {
-    public const ANIOS_REQUERIDOS = 5;
+    public const CREDITOS_REQUERIDOS = 6;
 
     protected $table = 'liberacion_credito';
 

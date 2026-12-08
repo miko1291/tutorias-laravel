@@ -135,7 +135,7 @@ class ProgramaController extends Controller
             'alumnos' => $alumnos,
             'criterios' => Criterio::orderBy('id')->get(),
             'creditosRegistrados' => $creditosRegistrados,
-            'totalCreditos' => LiberacionCredito::ANIOS_REQUERIDOS,
+            'totalCreditos' => LiberacionCredito::CREDITOS_REQUERIDOS,
             'ciclos' => $ciclos,
             'esAdministrador' => $esAdministrador,
             'gruposDisponibles' => $gruposDisponibles,
