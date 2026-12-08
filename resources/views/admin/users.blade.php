@@ -8,12 +8,16 @@
     <x-ui.page-header eyebrow="Administración" title="Usuarios y roles" description="Administra las cuentas y los permisos de acceso.">
         <a class="btn btn-primary" href="{{ url('/admin/users') }}"><i class="fas fa-user-plus"></i> Nueva cuenta</a>
     </x-ui.page-header>
-    <form method="POST" action="{{ url($editUser ? '/admin/users/'.$editUser->id.'/save' : '/admin/users/save') }}" class="card ui-form-card mb-4">@csrf
+    <form method="POST" action="{{ url($editUser ? '/admin/users/'.$editUser->id.'/save' : '/admin/users/save') }}" class="card ui-form-card mb-4" id="account-form">@csrf
         <div class="card-body">
-            <div class="ui-form-card__title"><i class="fas fa-{{ $editUser ? 'user-edit' : 'user-plus' }}"></i> {{ $editUser ? 'Editar cuenta' : 'Crear cuenta' }}</div>
-            <div class="form-row">@foreach(['username'=>'Usuario','email'=>'Correo','password'=>'Contraseña'] as $field=>$label)<div class="form-group col-md-4"><label>{{ $label }}</label><input class="form-control" name="{{ $field }}" value="{{ $field !== 'password' ? ($editUser->$field ?? '') : '' }}" type="{{ $field === 'password' ? 'password' : 'text' }}" {{ $field !== 'password' ? 'required' : '' }}></div>@endforeach
-                <div class="form-group col-md-2"><label>Estado</label><select class="form-control" name="status"><option value="10">Activo</option><option value="9">Inactivo</option></select></div>
-                <div class="form-group col-md-2"><label>Rol principal</label><select class="form-control" name="role"><option>admin</option><option>psicologo</option><option>tutor</option><option>alumno</option></select></div>
+            <div class="ui-form-card__title"><i class="fas fa-{{ $editUser ? 'user-edit' : 'user-plus' }}"></i> {{ $editUser ? 'Actualizar usuario y contraseña' : 'Crear cuenta' }}</div>
+            @if($editUser)<p class="text-muted">Edita el nombre de usuario o escribe una contraseña nueva. Déjala vacía para conservar la actual.</p>@endif
+            <div class="form-row">
+                <div class="form-group col-md-4"><label for="username">Usuario</label><input class="form-control" id="username" name="username" value="{{ old('username', $editUser->username ?? '') }}" required></div>
+                <div class="form-group col-md-4"><label for="email">Correo</label><input class="form-control" id="email" name="email" type="email" value="{{ old('email', $editUser->email ?? '') }}" required></div>
+                <div class="form-group col-md-4"><label for="password">{{ $editUser ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</label><input class="form-control" id="password" name="password" type="password" autocomplete="new-password" @unless($editUser) required @endunless minlength="8"></div>
+                <div class="form-group col-md-3"><label for="status">Estado</label><select class="form-control" id="status" name="status"><option value="10" @selected((int) old('status', $editUser->status ?? 10) === 10)>Activo</option><option value="9" @selected((int) old('status', $editUser->status ?? 10) === 9)>Inactivo</option><option value="0" @selected((int) old('status', $editUser->status ?? 10) === 0)>Desactivado</option></select></div>
+                <div class="form-group col-md-3"><label for="role">Rol principal</label><select class="form-control" id="role" name="role">@foreach(['admin', 'psicologo', 'tutor', 'alumno'] as $role)<option value="{{ $role }}" @selected(old('role', $editRole ?? 'admin') === $role)>{{ ucfirst($role) }}</option>@endforeach</select></div>
             </div>
             <button class="btn btn-primary"><i class="fas fa-save"></i> {{ $editUser ? 'Guardar cambios' : 'Crear cuenta' }}</button>
         </div>

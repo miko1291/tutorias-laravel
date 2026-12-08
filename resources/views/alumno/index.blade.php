@@ -111,6 +111,9 @@
                                 <div class="alumnos-row-actions">
                                     <a href="{{ url('/alumno/view/' . $alumno->id) }}" title="Ver alumno" aria-label="Ver a {{ $alumno->nombres }}" class="btn alumnos-action"><i class="fas fa-eye" aria-hidden="true"></i></a>
                                     <a href="{{ url('/alumno/update/' . $alumno->id) }}" title="Editar alumno" aria-label="Editar a {{ $alumno->nombres }}" class="btn alumnos-action"><i class="fas fa-pencil-alt" aria-hidden="true"></i></a>
+                                    @if($alumno->user)
+                                        <a href="{{ url('/admin/users?edit='.$alumno->user->id.'#account-form') }}" title="Actualizar usuario y contraseña" aria-label="Actualizar acceso de {{ $alumno->nombre_completo }}" class="btn alumnos-action"><i class="fas fa-key" aria-hidden="true"></i></a>
+                                    @endif
                                     <form method="post" action="{{ url('/alumno/delete/' . $alumno->id) }}" class="js-form-confirm" data-confirm="¿Deseas eliminar este alumno?">
                                         @csrf
                                         <button type="submit" title="Eliminar alumno" aria-label="Eliminar a {{ $alumno->nombres }}" class="btn alumnos-action alumnos-action--delete"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>

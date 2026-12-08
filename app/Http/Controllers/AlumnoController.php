@@ -21,7 +21,7 @@ class AlumnoController extends Controller
             ->sortBy(fn (GrupoMaster $grupo): string => mb_strtolower($grupo->nombre))
             ->values();
         $grupoSeleccionado = $grupos->firstWhere('id', $request->integer('id_grupo'));
-        $query = Alumno::query();
+        $query = Alumno::with('user');
 
         if ($grupoSeleccionado) {
             $query->where('id_grupo', $grupoSeleccionado->id);

@@ -281,10 +281,13 @@ class AdminController extends Controller
             ->groupBy('user_id')
             ->map(static fn ($assignments): string => $assignments->pluck('item_name')->implode(', '));
 
+        $editUser = $request->integer('edit') ? User::findOrFail($request->integer('edit')) : null;
+
         return view('admin.users', [
             'users' => $users,
             'roles' => $roles,
-            'editUser' => $request->integer('edit') ? User::findOrFail($request->integer('edit')) : null,
+            'editUser' => $editUser,
+            'editRole' => $editUser ? DB::table('auth_assignment')->where('user_id', (string) $editUser->id)->value('item_name') : null,
         ]);
     }
 
