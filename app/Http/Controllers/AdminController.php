@@ -597,7 +597,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'num_semana' => ['required', 'integer', 'min:1'],
             'nombre' => ['required', 'string', 'max:100'],
-            'tipo_tutoria' => ['required', 'integer'],
+            'tipo_tutoria' => ['required', 'integer', 'in:1,2'],
             'tematica' => ['required', 'string', 'max:20000'],
             'objetivos' => ['required', 'string', 'max:20000'],
             'justificacion' => ['required', 'string', 'max:20000'],
