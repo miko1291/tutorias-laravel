@@ -389,7 +389,11 @@ class AdminController extends Controller
     {
         [$model, , $fields] = $this->catalogDefinition($catalog);
         $item = $id ? $model::findOrFail($id) : new $model;
-        $item->fill($request->validate($fields))->save();
+        $data = $request->validate($fields);
+        if ($catalog === 'criterios') {
+            $data['descripcion'] = RichTextSanitizer::clean($data['descripcion'] ?? '');
+        }
+        $item->fill($data)->save();
 
         return back()->with('success', 'Catálogo actualizado correctamente.');
     }
@@ -592,7 +596,7 @@ class AdminController extends Controller
             'estatus' => [Estatus::class, 'Estatus', ['nombre' => ['required', 'string', 'max:50']]],
             'grupo-letra' => [GrupoLetra::class, 'Letras de grupo', ['letra_key' => ['required', 'string', 'max:2']]],
             'semestres' => [Semestre::class, 'Semestres', ['nombre' => ['required', 'string', 'max:50'], 'num_semestre' => ['required', 'integer', 'min:1']]],
-            'criterios' => [Criterio::class, 'Criterios', ['nombre' => ['required', 'string']]],
+            'criterios' => [Criterio::class, 'Criterios', ['nombre' => ['required', 'string', 'max:150'], 'descripcion' => ['nullable', 'string', 'max:20000']]],
             'ciclos' => [CicloEscolar::class, 'Ciclos escolares', ['nombre' => ['required', 'string', 'max:100'], 'fecha_inicial' => ['required', 'date'], 'fecha_final' => ['required', 'date', 'after_or_equal:fecha_inicial'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id']]],
             'periodos' => [PeriodoEscolar::class, 'Periodos escolares', ['nombre' => ['required', 'string', 'max:50'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id'], 'letra_periodo' => ['required', 'string', 'max:2'], 'date_start' => ['required', 'date'], 'date_end' => ['required', 'date', 'after_or_equal:date_start'], 'id_ciclo' => ['required', 'integer', 'exists:ciclo_escolar,id']]],
             default => abort(404),

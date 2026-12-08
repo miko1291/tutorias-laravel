@@ -11,7 +11,7 @@ class Criterio extends Model
 
     protected $table = 'criterios';
 
-    protected $fillable = ['nombre'];
+    protected $fillable = ['nombre', 'descripcion'];
 
     public function evaluaciones(): HasMany
     {
