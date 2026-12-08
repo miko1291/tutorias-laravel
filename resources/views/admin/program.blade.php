@@ -23,15 +23,15 @@
     @if($kind === 'semana')
         <section class="card ui-week-import mb-4" aria-labelledby="week-import-title">
             <div class="card-body">
-                <div class="ui-week-import__heading"><span class="ui-week-import__icon"><i class="fas fa-file-import" aria-hidden="true"></i></span><div><h2 id="week-import-title">Importar semanas desde Excel</h2><p>Completa la plantilla una sola vez y asignaremos cada fila a su semana por número.</p></div></div>
+                <div class="ui-week-import__heading"><span class="ui-week-import__icon"><i class="fas fa-file-import" aria-hidden="true"></i></span><div><h2 id="week-import-title">Carga masiva de semanas</h2><p>Completa la plantilla y el sistema crea o actualiza cada semana automáticamente.</p></div><span class="ui-week-import__step">1. Descarga · 2. Completa · 3. Importa</span></div>
                 @if($errors->any())
                     <div class="alert alert-danger" role="alert"><strong>No se pudo completar la importación.</strong><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
                 @endif
                 <form method="POST" action="{{ route('admin.semanas.import') }}" enctype="multipart/form-data" class="ui-week-import__form">
                     @csrf
-                    <div class="form-group"><label for="import-week-pat">Programa de acción tutorial</label><select class="form-control" id="import-week-pat" name="id_pat" required><option value="">Selecciona el PAT destino</option>@foreach($pats as $patOption)<option value="{{ $patOption->id }}" @selected((string) old('id_pat', $patSeleccionado) === (string) $patOption->id)>{{ $patOption->nombre }}</option>@endforeach</select><small class="form-text">Las filas se vinculan a este PAT. El mismo número actualiza una semana existente.</small></div>
-                    <div class="form-group"><label for="import-week-file">Archivo de semanas</label><input class="form-control-file" type="file" id="import-week-file" name="archivo" accept=".xlsx,.xls,.csv" required><small class="form-text">Excel o CSV, hasta 5 MB. Incluye las fechas de inicio y fin en cada semana.</small></div>
-                    <div class="ui-week-import__actions"><a href="{{ route('admin.semanas.template') }}" class="btn btn-outline-primary"><i class="fas fa-download" aria-hidden="true"></i> Descargar plantilla</a><button type="submit" class="btn btn-primary"><i class="fas fa-file-import" aria-hidden="true"></i> Importar semanas</button></div>
+                    <div class="form-group ui-week-import__field"><label for="import-week-pat">Programa de acción tutorial</label><select class="form-control" id="import-week-pat" name="id_pat" required><option value="">Selecciona el PAT destino</option>@foreach($pats as $patOption)<option value="{{ $patOption->id }}" @selected((string) old('id_pat', $patSeleccionado) === (string) $patOption->id)>{{ $patOption->nombre }}</option>@endforeach</select><small class="form-text">Las filas se asignan al PAT seleccionado. El número de semana identifica cada registro.</small></div>
+                    <div class="form-group ui-week-import__field"><label for="import-week-file">Archivo de semanas</label><label class="ui-week-file" for="import-week-file"><input class="ui-week-file__input" type="file" id="import-week-file" name="archivo" accept=".xlsx,.xls,.csv" aria-describedby="import-week-file-help" required><span class="ui-week-file__icon"><i class="fas fa-file-excel" aria-hidden="true"></i></span><span class="ui-week-file__copy"><strong id="import-week-file-name">Selecciona tu archivo</strong><small id="import-week-file-help">Excel o CSV · máximo 5 MB</small></span><i class="fas fa-upload ui-week-file__upload" aria-hidden="true"></i></label></div>
+                    <div class="ui-week-import__footer"><p><i class="fas fa-info-circle" aria-hidden="true"></i> Incluye las fechas de inicio y fin. Si el número ya existe en el PAT, sus datos se actualizan.</p><div class="ui-week-import__actions"><a href="{{ route('admin.semanas.template') }}" class="btn btn-outline-primary"><i class="fas fa-download" aria-hidden="true"></i> Descargar plantilla</a><button type="submit" class="btn btn-primary"><i class="fas fa-file-import" aria-hidden="true"></i> Importar semanas</button></div></div>
                 </form>
             </div>
         </section>
@@ -152,17 +152,32 @@
 .ui-pat-create:not([open])>.ui-pat-create__summary>span:first-child>i{display:none}
 @media(max-width:600px){.ui-pat-create__summary{align-items:flex-start;padding:15px}.ui-pat-create__summary small{max-width:250px}.ui-pat-create__summary>.btn{padding:.45rem .65rem;font-size:.85rem}.ui-pat-create__body{padding:8px}}
 .ui-week-import{border:1px solid var(--ui-border,#d8e3ef);border-radius:14px;box-shadow:0 5px 18px rgba(18,53,82,.04)}
-.ui-week-import__heading{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.ui-week-import__heading{display:flex;align-items:center;gap:14px;margin-bottom:22px}
 .ui-week-import__icon{display:grid;width:44px;height:44px;flex:0 0 44px;place-items:center;border-radius:12px;background:#eaf2f9;color:#0b5a91;font-size:1.05rem}
 .ui-week-import__heading h2{margin:0;color:#123858;font-size:1.05rem;font-weight:700}
 .ui-week-import__heading p{margin:4px 0 0;color:#60758a}
-.ui-week-import__form{display:grid;grid-template-columns:minmax(220px,1fr) minmax(220px,1fr) auto;align-items:end;gap:14px}
+.ui-week-import__step{margin-left:auto;padding:8px 12px;border:1px solid #dce8f3;border-radius:999px;background:#f5f8fb;color:#58718a;font-size:.78rem;font-weight:600;white-space:nowrap}
+.ui-week-import__form{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(280px,1.1fr);align-items:start;gap:18px 22px}
 .ui-week-import__form .form-group{margin:0}
-.ui-week-import__actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-bottom:24px}
-.ui-week-import__form .form-text{min-height:20px}
+.ui-week-import__field>label:first-child{display:block;margin-bottom:8px;color:#123858;font-weight:700}
+.ui-week-import__form .form-text{min-height:36px;margin-top:7px;color:#60758a;line-height:1.45}
+.ui-week-file{position:relative;display:flex!important;min-height:68px;align-items:center;gap:12px;margin:0!important;padding:10px 14px;border:1px dashed #a8bfd4;border-radius:11px;background:#f8fbfe;cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+.ui-week-file:hover{border-color:#24679a;background:#f2f8fd}
+.ui-week-file:focus-within{border-color:#24679a;box-shadow:0 0 0 3px rgba(36,103,154,.15)}
+.ui-week-file__input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.ui-week-file__icon{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;border-radius:10px;background:#e8f1f8;color:#1b5d8b;font-size:1rem}
+.ui-week-file__copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.ui-week-file__copy strong{overflow:hidden;color:#183d5d;text-overflow:ellipsis;white-space:nowrap}
+.ui-week-file__copy small{color:#70869b;font-weight:400}
+.ui-week-file__upload{color:#64809a}
+.ui-week-import__footer{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:18px;padding-top:16px;border-top:1px solid #e5edf4}
+.ui-week-import__footer p{display:flex;align-items:flex-start;gap:8px;margin:0;color:#60758a;font-size:.86rem;line-height:1.5}
+.ui-week-import__footer p i{margin-top:3px;color:#39729e}
+.ui-week-import__actions{display:flex;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;gap:9px}
+.ui-week-import__actions .btn{min-height:42px}
 .ui-week-create .ui-form-card{scroll-margin-top:24px}
-@media(max-width:900px){.ui-week-import__form{grid-template-columns:1fr 1fr}.ui-week-import__actions{grid-column:1/-1;justify-content:flex-start;padding-bottom:0}}
-@media(max-width:600px){.ui-week-import__form{grid-template-columns:1fr}.ui-week-import__actions{grid-column:auto;flex-direction:column}.ui-week-import__actions .btn{width:100%}}
+@media(max-width:900px){.ui-week-import__heading{align-items:flex-start;flex-wrap:wrap}.ui-week-import__step{margin-left:58px}.ui-week-import__form{grid-template-columns:1fr 1fr}.ui-week-import__footer{align-items:flex-start;flex-direction:column}.ui-week-import__actions{justify-content:flex-start}}
+@media(max-width:600px){.ui-week-import__heading{gap:10px}.ui-week-import__step{margin-left:54px}.ui-week-import__form{grid-template-columns:1fr}.ui-week-import__footer{grid-column:auto}.ui-week-import__actions{width:100%;flex-direction:column}.ui-week-import__actions .btn{width:100%}}
 </style>
 @endpush
 @endif
@@ -174,6 +189,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const formPanel = document.getElementById('semana-form');
     if (formPanel && window.location.hash === '#semana-form') {
         formPanel.open = true;
+    }
+    const fileInput = document.getElementById('import-week-file');
+    const fileName = document.getElementById('import-week-file-name');
+    if (fileInput && fileName) {
+        fileInput.addEventListener('change', () => {
+            fileName.textContent = fileInput.files?.[0]?.name || 'Selecciona tu archivo';
+        });
     }
 });
 </script>
