@@ -524,14 +524,27 @@ class AdminController extends Controller
         return back()->with('success', 'Grupo eliminado correctamente. Los alumnos quedaron sin grupo.');
     }
 
-    public function pats(): View
+    public function pats(Request $request): View
     {
+        $patEditar = $request->integer('editar') ? Pat::findOrFail($request->integer('editar')) : null;
+
         return view('admin.program', [
             'title' => 'Programas de acción tutorial',
             'kind' => 'pat',
-            'items' => Pat::with('semestre')->orderBy('id')->paginate(30),
-            'semestres' => Semestre::orderBy('id')->get(),
+            'items' => Pat::with('semestre')->withCount('semanas')->orderBy('id')->paginate(30),
+            'semestres' => Semestre::orderBy('num_semestre')->get(),
+            'patEditar' => $patEditar,
         ]);
+    }
+
+    public function showPat(int $id): View
+    {
+        $pat = Pat::with([
+            'semestre',
+            'semanas' => fn ($query) => $query->orderBy('num_semana')->orderBy('id'),
+        ])->findOrFail($id);
+
+        return view('admin.pat-show', compact('pat'));
     }
 
     public function savePat(Request $request, ?int $id = null): RedirectResponse
@@ -546,7 +559,8 @@ class AdminController extends Controller
         $data['descripcion'] = RichTextSanitizer::clean($data['descripcion'] ?? '');
         $pat->fill($data)->save();
 
-        return back()->with('success', 'PAT guardado correctamente.');
+        return redirect('/admin/pat'.($id ? '?editar='.$pat->id.'#pat-form' : ''))
+            ->with('success', $id ? 'PAT actualizado correctamente.' : 'PAT guardado correctamente.');
     }
 
     public function deletePat(int $id): RedirectResponse
@@ -561,13 +575,19 @@ class AdminController extends Controller
         $semanaEditar = $request->filled('editar')
             ? Semana::findOrFail($request->integer('editar'))
             : null;
+        $patSeleccionado = $semanaEditar?->id_pat ?? ($request->integer('pat') ?: null);
+        $semanasQuery = Semana::with('pat')->orderBy('num_semana')->orderBy('id');
+        if ($patSeleccionado) {
+            $semanasQuery->where('id_pat', $patSeleccionado);
+        }
 
         return view('admin.program', [
             'title' => 'Semanas del PAT',
             'kind' => 'semana',
-            'items' => Semana::with('pat')->orderBy('id')->paginate(30),
+            'items' => $semanasQuery->paginate(30),
             'pats' => Pat::orderBy('id')->get(),
             'semanaEditar' => $semanaEditar,
+            'patSeleccionado' => $patSeleccionado,
         ]);
     }
 

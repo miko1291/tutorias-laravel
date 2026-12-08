@@ -5,16 +5,29 @@
 @endsection
 @php
     $semanaEditar = $semanaEditar ?? null;
-    $formTitle = $kind === 'semana' && $semanaEditar
+    $patEditar = $patEditar ?? null;
+    $formTitle = $kind === 'pat' && $patEditar
+        ? 'Editar programa de acción tutorial'
+        : ($kind === 'semana' && $semanaEditar
         ? 'Editar semana del PAT'
-        : ['pat' => 'Crear programa de acción tutorial', 'semana' => 'Crear semana del PAT', 'performance' => 'Registrar desempeño'][$kind];
-    $formAction = $kind === 'semana' && $semanaEditar
-        ? url('/admin/semanas/'.$semanaEditar->id.'/save')
-        : url('/admin/'.['pat' => 'pat', 'semana' => 'semanas', 'performance' => 'performance'][$kind].'/save');
+        : ['pat' => 'Crear programa de acción tutorial', 'semana' => 'Crear semana del PAT', 'performance' => 'Registrar desempeño'][$kind]);
+    $formAction = $kind === 'pat' && $patEditar
+        ? url('/admin/pat/'.$patEditar->id.'/save')
+        : ($kind === 'semana' && $semanaEditar
+            ? url('/admin/semanas/'.$semanaEditar->id.'/save')
+            : url('/admin/'.['pat' => 'pat', 'semana' => 'semanas', 'performance' => 'performance'][$kind].'/save'));
 @endphp
 @section('content')
 <div class="ui-resource-page">
     <x-ui.page-header eyebrow="Administración académica" :title="$title" description="Registra las actividades y los resultados de los grupos." />
+    @if($kind === 'pat')
+    <details class="ui-pat-create mb-4" id="pat-form" @if($patEditar || $errors->any()) open @endif>
+        <summary class="ui-pat-create__summary">
+            <span><i class="fas {{ $patEditar ? 'fa-edit' : 'fa-plus-circle' }}" aria-hidden="true"></i><span><strong>{{ $patEditar ? 'Editar PAT' : 'Crear PAT' }}</strong><small>{{ $patEditar ? 'Actualiza los datos del programa seleccionado.' : 'Abre el formulario para registrar un programa de acción tutorial.' }}</small></span></span>
+            <span class="btn btn-primary"><i class="fas {{ $patEditar ? 'fa-edit' : 'fa-plus' }}" aria-hidden="true"></i> {{ $patEditar ? 'Editar programa' : 'Crear PAT' }}</span>
+        </summary>
+        <div class="ui-pat-create__body">
+    @endif
     <form method="POST" action="{{ $formAction }}" class="card ui-form-card mb-4" @if($kind === 'semana') id="semana-form" @endif>
         @csrf
         <div class="card-body">
@@ -25,16 +38,16 @@
             @endif
             @if($kind === 'pat')
                 <div class="form-row">
-                    <div class="form-group col-md-4"><label for="pat-semestre">Semestre</label><select id="pat-semestre" name="id_semestre" class="form-control">@foreach($semestres as $item)<option value="{{ $item->id }}" @selected((string) old('id_semestre') === (string) $item->id)>{{ $item->nombre }}</option>@endforeach</select></div>
-                    <div class="form-group col-md-6"><label for="pat-nombre">Nombre del programa</label><input id="pat-nombre" name="nombre" class="form-control" value="{{ old('nombre') }}" required></div>
-                    <div class="form-group col-md-2"><label for="pat-estatus">Estado</label><select id="pat-estatus" name="estatus" class="form-control"><option value="1" @selected((string) old('estatus', '1') === '1')>Activo</option><option value="0" @selected((string) old('estatus', '1') === '0')>Inactivo</option></select></div>
+                    <div class="form-group col-md-4"><label for="pat-semestre">Semestre</label><select id="pat-semestre" name="id_semestre" class="form-control" required><option value="">Selecciona un semestre</option>@foreach($semestres as $item)<option value="{{ $item->id }}" @selected((string) old('id_semestre', $patEditar?->id_semestre) === (string) $item->id)>{{ $item->nombre }}</option>@endforeach</select></div>
+                    <div class="form-group col-md-6"><label for="pat-nombre">Nombre del programa</label><input id="pat-nombre" name="nombre" class="form-control" value="{{ old('nombre', $patEditar?->nombre) }}" required></div>
+                    <div class="form-group col-md-2"><label for="pat-estatus">Estado</label><select id="pat-estatus" name="estatus" class="form-control"><option value="1" @selected((string) old('estatus', $patEditar?->estatus ?? '1') === '1')>Activo</option><option value="0" @selected((string) old('estatus', $patEditar?->estatus ?? '1') === '0')>Inactivo</option></select></div>
                 </div>
-                <div class="form-group"><label id="pat-descripcion-label" for="pat-descripcion">Descripción</label><x-rich-text-editor id="pat-descripcion" name="descripcion" label="Descripción" :value="old('descripcion')" :required="false" rows="4" maxlength="20000" placeholder="Describe el propósito del programa." /></div>
+                <div class="form-group"><label id="pat-descripcion-label" for="pat-descripcion">Descripción</label><x-rich-text-editor id="pat-descripcion" name="descripcion" label="Descripción" :value="old('descripcion', $patEditar?->descripcion)" :required="false" rows="4" maxlength="20000" placeholder="Describe el propósito del programa." /></div>
             @elseif($kind === 'semana')
                 <div class="form-row">
                     <div class="form-group col-md-2"><label for="semana-numero">Número de semana</label><input id="semana-numero" name="num_semana" value="{{ old('num_semana', $semanaEditar?->num_semana) }}" type="number" min="1" class="form-control" required></div>
                     <div class="form-group col-md-4"><label for="semana-nombre">Nombre</label><input id="semana-nombre" name="nombre" value="{{ old('nombre', $semanaEditar?->nombre) }}" class="form-control" required></div>
-                    <div class="form-group col-md-4"><label for="semana-pat">Programa de acción tutorial</label><select id="semana-pat" name="id_pat" class="form-control">@foreach($pats as $item)<option value="{{ $item->id }}" @selected((string) old('id_pat', $semanaEditar?->id_pat) === (string) $item->id)>{{ $item->nombre }}</option>@endforeach</select></div>
+                    <div class="form-group col-md-4"><label for="semana-pat">Programa de acción tutorial</label><select id="semana-pat" name="id_pat" class="form-control">@foreach($pats as $item)<option value="{{ $item->id }}" @selected((string) old('id_pat', $semanaEditar?->id_pat ?? $patSeleccionado) === (string) $item->id)>{{ $item->nombre }}</option>@endforeach</select></div>
                     <div class="form-group col-md-2"><label for="semana-tipo">Tipo de tutoría</label><input id="semana-tipo" name="tipo_tutoria" value="{{ old('tipo_tutoria', $semanaEditar?->tipo_tutoria) }}" type="number" class="form-control" required></div>
                 </div>
                 <div class="form-row">
@@ -53,9 +66,13 @@
                 </div>
                 <div class="form-group"><label id="desempeno-comentarios-label" for="desempeno-comentarios">Comentarios</label><x-rich-text-editor id="desempeno-comentarios" name="comentarios" label="Comentarios" :value="old('comentarios')" :required="false" rows="4" maxlength="20000" placeholder="Agrega contexto sobre el desempeño del grupo." /></div>
             @endif
-            <div class="ui-form-actions">@if($kind === 'semana' && $semanaEditar)<a href="{{ url('/admin/semanas') }}" class="btn btn-outline-secondary">Cancelar edición</a>@endif<button type="submit" class="btn btn-primary"><i class="fas fa-save" aria-hidden="true"></i> {{ $kind === 'semana' && $semanaEditar ? 'Guardar cambios' : ['pat' => 'Crear PAT', 'semana' => 'Crear semana', 'performance' => 'Crear desempeño'][$kind] }}</button></div>
+            <div class="ui-form-actions">@if(($kind === 'semana' && $semanaEditar) || ($kind === 'pat' && $patEditar))<a href="{{ url('/admin/'.($kind === 'pat' ? 'pat' : 'semanas')) }}" class="btn btn-outline-secondary">Cancelar edición</a>@endif<button type="submit" class="btn btn-primary"><i class="fas fa-save" aria-hidden="true"></i> {{ ($kind === 'semana' && $semanaEditar) || ($kind === 'pat' && $patEditar) ? 'Guardar cambios' : ['pat' => 'Crear PAT', 'semana' => 'Crear semana', 'performance' => 'Crear desempeño'][$kind] }}</button></div>
         </div>
     </form>
+    @if($kind === 'pat')
+        </div>
+    </details>
+    @endif
     <x-ui.list-panel :title="$title" :paginator="$items">
         <table class="table ui-table">
             <thead><tr>
@@ -68,13 +85,13 @@
                 @forelse($items as $item)
                     <tr>
                         @if($kind === 'pat')
-                            <td><strong>{{ $item->nombre }}</strong></td><td>{{ $item->semestre?->nombre }}</td><td><x-ui.status-badge :status="$item->estatus ? 'active' : 'inactive'" :label="$item->estatus ? 'Activo' : 'Inactivo'" /></td>
+                            <td><strong>{{ $item->nombre }}</strong><small class="d-block text-muted">{{ $item->semanas_count }} {{ $item->semanas_count === 1 ? 'semana programada' : 'semanas programadas' }}</small></td><td>{{ $item->semestre?->nombre }}</td><td><x-ui.status-badge :status="$item->estatus ? 'active' : 'inactive'" :label="$item->estatus ? 'Activo' : 'Inactivo'" /></td>
                         @elseif($kind === 'semana')
                             <td>{{ $item->num_semana }}</td><td><strong>{{ $item->nombre }}</strong></td><td>{{ $item->pat?->nombre }}</td>
                         @else
                             <td><strong>{{ $item->grupo?->nombre }}</strong></td><td>{{ $item->eDesempeño }}</td><td>{{ $item->bDesempeño }}</td><td>{{ $item->arDesempeño }}</td>
                         @endif
-                        <td><div class="ui-inline-actions">@if($kind === 'semana')<a href="{{ url('/admin/semanas?editar='.$item->id.'#semana-form') }}" class="btn btn-outline-primary"><i class="fas fa-edit" aria-hidden="true"></i> Editar</a>@endif<form method="POST" action="{{ url('/admin/'.['pat' => 'pat', 'semana' => 'semanas', 'performance' => 'performance'][$kind].'/'.$item->id.'/delete') }}" onsubmit="return confirm('¿Eliminar este registro?')">@csrf<button type="submit" class="btn btn-outline-danger"><i class="fas fa-trash-alt" aria-hidden="true"></i> Eliminar</button></form></div></td>
+                        <td><div class="ui-inline-actions">@if($kind === 'pat')<a href="{{ url('/admin/pat/'.$item->id) }}" class="btn btn-outline-primary"><i class="fas fa-eye" aria-hidden="true"></i> Ver PAT</a><a href="{{ url('/admin/pat?editar='.$item->id.'#pat-form') }}" class="btn btn-outline-secondary"><i class="fas fa-edit" aria-hidden="true"></i> Editar</a>@elseif($kind === 'semana')<a href="{{ url('/admin/semanas?editar='.$item->id.'#semana-form') }}" class="btn btn-outline-primary"><i class="fas fa-edit" aria-hidden="true"></i> Editar</a>@endif<form method="POST" action="{{ url('/admin/'.['pat' => 'pat', 'semana' => 'semanas', 'performance' => 'performance'][$kind].'/'.$item->id.'/delete') }}" onsubmit="return confirm('¿Eliminar este registro?')">@csrf<button type="submit" class="btn btn-outline-danger"><i class="fas fa-trash-alt" aria-hidden="true"></i> Eliminar</button></form></div></td>
                     </tr>
                 @empty
                     <tr><td colspan="{{ $kind === 'performance' ? 5 : 4 }}" class="ui-empty-state"><strong>Aún no hay registros</strong>Utiliza el formulario para agregar el primero.</td></tr>
@@ -91,6 +108,29 @@
 .pat-rich-field{margin-bottom:1.25rem}
 #semana-form .ui-form-actions{justify-content:flex-end;gap:9px}
 @media(max-width:767px){.pat-rich-field{width:100%}#semana-form .ui-form-actions{flex-direction:column-reverse}#semana-form .ui-form-actions .btn{width:100%}}
+</style>
+@endpush
+@endif
+
+@if($kind === 'pat')
+@push('styles')
+<style>
+.ui-pat-create{overflow:hidden;border:1px solid var(--ui-border,#d8e3ef);border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(18,53,82,.04)}
+.ui-pat-create__summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;cursor:pointer;list-style:none}
+.ui-pat-create__summary::-webkit-details-marker{display:none}
+.ui-pat-create__summary>span:first-child{display:flex;align-items:center;gap:14px;color:var(--ui-primary,#0b5a91)}
+.ui-pat-create__summary>span:first-child>i{font-size:1.15rem}
+.ui-pat-create__summary strong,.ui-pat-create__summary small{display:block}
+.ui-pat-create__summary strong{color:var(--ui-primary,#0b3558);font-size:1rem}
+.ui-pat-create__summary small{margin-top:3px;color:var(--ui-muted,#60758a)}
+.ui-pat-create__summary>.btn{white-space:nowrap}
+.ui-pat-create__body{padding:0 14px 14px}
+.ui-pat-create__body .ui-form-card{margin-bottom:0!important;box-shadow:none}
+.ui-pat-create__body .ui-form-card .card-body{padding:10px}
+.ui-pat-create[open]>.ui-pat-create__summary{border-bottom:1px solid var(--ui-border,#d8e3ef)}
+.ui-pat-create[open]>.ui-pat-create__summary>.btn{display:none}
+.ui-pat-create:not([open])>.ui-pat-create__summary>span:first-child>i{display:none}
+@media(max-width:600px){.ui-pat-create__summary{align-items:flex-start;padding:15px}.ui-pat-create__summary small{max-width:250px}.ui-pat-create__summary>.btn{padding:.45rem .65rem;font-size:.85rem}.ui-pat-create__body{padding:8px}}
 </style>
 @endpush
 @endif

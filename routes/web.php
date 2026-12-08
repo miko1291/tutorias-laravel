@@ -72,7 +72,9 @@ Route::middleware(['auth', 'session.idle'])->group(function () {
         Route::post('/admin/groups/{id}/students/{idAlumno}/unassign', [AdminController::class, 'unassignStudent']);
         Route::post('/admin/groups/{id}/delete', [AdminController::class, 'deleteGroup']);
         Route::get('/admin/pat', [AdminController::class, 'pats']);
+        Route::get('/admin/pat/{id}', [AdminController::class, 'showPat']);
         Route::post('/admin/pat/save', [AdminController::class, 'savePat']);
+        Route::post('/admin/pat/{id}/save', [AdminController::class, 'savePat']);
         Route::post('/admin/pat/{id}/delete', [AdminController::class, 'deletePat']);
         Route::get('/admin/semanas', [AdminController::class, 'semanasAdmin']);
         Route::post('/admin/semanas/save', [AdminController::class, 'saveSemana']);
