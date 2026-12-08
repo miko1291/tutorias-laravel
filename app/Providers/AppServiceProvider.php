@@ -16,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFour();
 
-        View::composer(['layouts.app', 'layouts.blank'], function ($view): void {
+        View::composer(['layouts.app', 'layouts.blank', 'grupo-master.index'], function ($view): void {
             $palettes = [
                 'azul' => [
                     'name' => 'Azul ITSVA', 'primary' => '#00325f', 'hover' => '#002548',

@@ -29,7 +29,7 @@
     @endif
     <section class="group-print-sheet" aria-label="Formato imprimible de asistencia">
         <header class="group-print-heading">
-            <img src="{{ $portalBrandLogo }}" alt="Logo institucional">
+            <img src="{{ $portalBrandLogo ?? asset('images/logoitsva.png') }}" alt="Logo institucional">
             <div><p>Instituto Tecnológico Superior de Valladolid · Programa Institucional de Tutorías</p><h1>Lista de asistencia</h1><span>Control de asistencia y seguimiento del grupo</span></div>
         </header>
         <dl class="group-print-meta">
