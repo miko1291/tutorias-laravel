@@ -24,7 +24,7 @@
                 <article class="notification-item {{ $notification->read_at === null ? 'is-unread' : '' }}">
                     <a class="notification-item-main" href="{{ url('/notification/read/' . $notification->id) }}">
                         <span class="notification-item-icon"><i class="bi bi-{{ $notification->type === 'warning' ? 'exclamation-circle' : 'bell' }}" aria-hidden="true"></i></span>
-                        <span class="notification-item-content"><strong>{{ $notification->title }}</strong><small>{{ $notification->message }}</small><em>{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $notification->created_at)->format('d/m/Y · H:i') }}</em></span>
+                        <div class="notification-item-content"><strong>{{ $notification->title }}</strong><div class="notification-item-message rich-text-output">{!! \App\Support\RichTextSanitizer::clean($notification->message) !!}</div><em>{{ \Illuminate\Support\Carbon::createFromTimestamp((int) $notification->created_at)->format('d/m/Y · H:i') }}</em></div>
                         @if($notification->read_at === null)<span class="notification-unread-label">Nuevo</span>@endif
                         @if(!$notification->url)<i class="bi bi-arrow-up-right notification-item-arrow" aria-hidden="true"></i>@endif
                     </a>
@@ -97,8 +97,8 @@
                         @error('title')<small class="notification-field-error">{{ $message }}</small>@enderror
                     </div>
                     <div class="notification-form-field notification-message-field">
-                        <label for="notificationMessage">Cuerpo del aviso</label>
-                        <textarea id="notificationMessage" name="message" rows="4" maxlength="5000" class="form-control @error('message') is-invalid @enderror" placeholder="Escribe aquí la información que necesita conocer el alumno." required>{{ old('message', $selectedType === 'expediente' ? $expedienteMessage : '') }}</textarea>
+                        <label id="notificationMessage-label" for="notificationMessage">Cuerpo del aviso</label>
+                        <x-rich-text-editor id="notificationMessage" name="message" label="Cuerpo del aviso" :value="old('message', $selectedType === 'expediente' ? $expedienteMessage : '')" :required="true" rows="5" maxlength="5000" placeholder="Escribe aquí la información que necesita conocer el alumno." />
                         @error('message')<small class="notification-field-error">{{ $message }}</small>@enderror
                     </div>
                     <label class="notification-action-option" id="notificationActionField" @if($selectedType === 'expediente') hidden @endif><input type="checkbox" name="update_expediente" value="1" @checked(old('update_expediente'))><span><strong>Añadir botón “Actualizar expediente”</strong><small>El botón abrirá directamente el formulario del alumno.</small></span><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></label>
@@ -188,7 +188,7 @@
 .notification-item-main:hover{color:#173e63}
 .notification-item-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#e5effa;color:#1a5a93;font-size:20px}
 .notification-item-content{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-.notification-item-content strong{color:#172f4e;font-size:15px}.notification-item-content small{color:#5d7289;font-size:13px;line-height:1.45;white-space:pre-line}.notification-item-content em{margin-top:2px;color:#8191a2;font-size:12px;font-style:normal}
+.notification-item-content strong{color:#172f4e;font-size:15px}.notification-item-message{color:#5d7289;font-size:13px;line-height:1.45}.notification-item-content em{margin-top:2px;color:#8191a2;font-size:12px;font-style:normal}
 .notification-unread-label{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:#e3f0fb;color:#15558f;font-size:11px;font-weight:700}
 .notification-item-arrow{color:#6b8198;font-size:17px}
 .notification-action-button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px;border:1px solid #b9cde0;border-radius:8px;background:#fff;color:#164c7d;text-decoration:none!important;font-size:12px;font-weight:700}

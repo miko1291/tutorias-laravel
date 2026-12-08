@@ -240,14 +240,14 @@
                             <div class="diagnosis-step-heading"><span>02</span><div><h3 id="diagnosis-reason-title">Motivo y asignaturas</h3><p>Registra la situación académica que requiere seguimiento.</p></div></div>
                             <div class="form-row">
                                 <div class="form-group col-lg-4 col-md-5"><label for="diagnostico-motivo">Motivo</label><select id="diagnostico-motivo" name="motivo" class="form-control" required>@foreach([1=>'Repetición',2=>'Atrasada',3=>'Especial',4=>'Global'] as $key=>$value)<option value="{{ $key }}" @selected((string) old('motivo', 1) === (string) $key)>{{ $value }}</option>@endforeach</select>@error('motivo')<small class="text-danger">{{ $message }}</small>@enderror</div>
-                                <div class="form-group col-lg-8 col-md-7"><label for="diagnostico-asignaturas">Asignaturas relacionadas</label><textarea id="diagnostico-asignaturas" name="asignaturas" class="form-control" rows="2" maxlength="5000" placeholder="Ej. Matemáticas, Física" required>{{ old('asignaturas') }}</textarea><small class="form-text text-muted">Indica las materias vinculadas con el motivo del diagnóstico.</small>@error('asignaturas')<small class="text-danger">{{ $message }}</small>@enderror</div>
+                                <div class="form-group col-lg-8 col-md-7"><label id="diagnostico-asignaturas-label" for="diagnostico-asignaturas">Asignaturas relacionadas</label><x-rich-text-editor id="diagnostico-asignaturas" name="asignaturas" label="Asignaturas relacionadas" :value="old('asignaturas')" :required="true" rows="3" maxlength="5000" placeholder="Ej. Matemáticas, Física" /><small class="form-text text-muted">Indica las materias vinculadas con el motivo del diagnóstico.</small>@error('asignaturas')<small class="text-danger">{{ $message }}</small>@enderror</div>
                             </div>
                         </section>
                         <section class="diagnosis-step diagnosis-step--optional" aria-labelledby="diagnosis-extra-title">
                             <div class="diagnosis-step-heading"><span>03</span><div><h3 id="diagnosis-extra-title">Información adicional <small>Opcional</small></h3><p>Añade contexto o una recomendación de seguimiento si hace falta.</p></div></div>
                             <div class="form-row">
-                                <div class="form-group col-md-6"><label for="diagnostico-otro">Otra información</label><textarea id="diagnostico-otro" name="otro" class="form-control" rows="3" maxlength="5000" placeholder="Contexto adicional relevante">{{ old('otro') }}</textarea></div>
-                                <div class="form-group col-md-6"><label for="diagnostico-especifique">Especifique / seguimiento sugerido</label><textarea id="diagnostico-especifique" name="especifique" class="form-control" rows="3" maxlength="5000" placeholder="Acuerdos, apoyos o próximos pasos">{{ old('especifique') }}</textarea></div>
+                                <div class="form-group col-md-6"><label id="diagnostico-otro-label" for="diagnostico-otro">Otra información</label><x-rich-text-editor id="diagnostico-otro" name="otro" label="Otra información" :value="old('otro')" :required="false" rows="3" maxlength="5000" placeholder="Contexto adicional relevante" /></div>
+                                <div class="form-group col-md-6"><label id="diagnostico-especifique-label" for="diagnostico-especifique">Especifique / seguimiento sugerido</label><x-rich-text-editor id="diagnostico-especifique" name="especifique" label="Seguimiento sugerido" :value="old('especifique')" :required="false" rows="3" maxlength="5000" placeholder="Acuerdos, apoyos o próximos pasos" /></div>
                             </div>
                         </section>
                     @else
@@ -267,7 +267,7 @@
                         @elseif($formulario === 'canalizacion')
                             <div class="form-group col-md-2"><label>Estado</label><select name="estatus" class="form-control"><option value="0">No canalizado</option><option value="1">Canalizado</option></select></div>
                             <div class="form-group col-md-3"><label>Asunto</label><input name="asunto" class="form-control" required></div>
-                            <div class="form-group col-md-3"><label>Cuerpo</label><textarea name="cuerpo" class="form-control" required></textarea></div>
+                            <div class="form-group col-md-3"><label id="canalizacion-cuerpo-label" for="canalizacion-cuerpo">Cuerpo</label><x-rich-text-editor id="canalizacion-cuerpo" name="cuerpo" label="Descripción y seguimiento" :value="old('cuerpo')" :required="true" rows="4" maxlength="20000" placeholder="Describe la situación y el seguimiento que necesita el alumno." /></div>
                         @endif
                         </div>
                     @endif
@@ -312,7 +312,7 @@
 
     <x-ui.list-panel :title="$formulario === 'evaluacion' ? 'Evaluaciones registradas' : ($formulario === 'diagnostico' ? 'Diagnósticos registrados' : 'Registros de seguimiento')"><table class="table ui-table mb-0 {{ $formulario === 'diagnostico' ? 'diagnosis-table' : '' }}">
         <thead><tr>@foreach($columnas as $columna)<th>{{ $columna }}</th>@endforeach</tr></thead>
-        <tbody>@forelse($filas as $fila)<tr>@foreach($fila as $valor)<td>@if($formulario === 'diagnostico' && $loop->index === 1)<span class="diagnosis-reason-pill">{{ $valor }}</span>@elseif($titulo === 'Semanas del programa' && $loop->index === 3)<div class="program-rich-text">{!! $valor !== '' ? $valor : '—' !!}</div>@else{{ $valor !== '' ? $valor : '—' }}@endif</td>@endforeach</tr>@empty<tr><td colspan="{{ count($columnas) }}" class="ui-empty-state"><strong>No hay registros.</strong>Los registros de seguimiento aparecerán aquí.</td></tr>@endforelse</tbody>
+        <tbody>@forelse($filas as $fila)<tr>@foreach($fila as $valor)<td>@if($formulario === 'diagnostico' && $loop->index === 1)<span class="diagnosis-reason-pill">{{ $valor }}</span>@elseif(($formulario === 'diagnostico' && $loop->index >= 2) || ($titulo === 'Semanas del programa' && $loop->index === 3) || ($titulo === 'Programa de Acción Tutorial' && $loop->index === 2) || ($titulo === 'Desempeño de grupos' && $loop->index === 4) || ($formulario === 'canalizacion' && $loop->index === 3))<div class="rich-text-output">{!! $valor !== '' ? $valor : '—' !!}</div>@else{{ $valor !== '' ? $valor : '—' }}@endif</td>@endforeach</tr>@empty<tr><td colspan="{{ count($columnas) }}" class="ui-empty-state"><strong>No hay registros.</strong>Los registros de seguimiento aparecerán aquí.</td></tr>@endforelse</tbody>
     </table></x-ui.list-panel></div>
 @endsection
 

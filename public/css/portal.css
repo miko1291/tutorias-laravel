@@ -136,9 +136,11 @@ html:has(.auth-access-page),body.pit-auth-shell:has(.auth-access-page),body.pit-
 .pit-home-shell .portal-notice{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #e4ebf1;color:#14243e;text-decoration:none}
 .pit-home-shell .portal-notice:hover strong{text-decoration:underline}
 .pit-home-shell .portal-notice-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:var(--tecm-blue-soft);color:var(--tecm-blue);font-size:18px}
-.pit-home-shell .portal-notice strong,.pit-home-shell .portal-notice small{display:block}
+.pit-home-shell .portal-notice-copy{display:block;min-width:0}
+.pit-home-shell .portal-notice strong,.pit-home-shell .portal-notice-message{display:block}
 .pit-home-shell .portal-notice strong{font-size:13px;line-height:1.35}
-.pit-home-shell .portal-notice small{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:#5e7186;font-size:12px;line-height:1.35}
+.pit-home-shell .portal-notice-message{max-height:2.7em;overflow:hidden;color:#5e7186;font-size:12px;line-height:1.35}
+.pit-home-shell .portal-notice-message p,.pit-home-shell .portal-notice-message div{margin:0}
 .pit-home-shell .portal-notice-empty{margin:16px 0;color:#667b8d;font-size:13px}
 .pit-home-shell .portal-notices-all{display:flex;justify-content:flex-end;align-items:center;gap:7px;padding-top:11px;color:var(--tecm-blue);font-size:13px;text-decoration:none}
 .pit-home-shell .portal-student-activities{min-width:0;margin:0}

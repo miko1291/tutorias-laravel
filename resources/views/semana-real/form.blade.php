@@ -39,7 +39,7 @@
                 <legend>Detalle de la actividad</legend>
                 <div class="form-row">
                     <div class="form-group col-md-6"><label for="semana-alumnos">Alumnos</label><textarea id="semana-alumnos" class="form-control" name="alumnos" placeholder="Anota los alumnos que participaron.">{{ old('alumnos', $registro->alumnos ?? '') }}</textarea></div>
-                    <div class="form-group col-md-6"><label for="semana-observaciones">Observaciones</label><textarea id="semana-observaciones" class="form-control" name="observaciones" required placeholder="Describe las actividades y los resultados de la semana.">{{ old('observaciones', $registro->observaciones ?? '') }}</textarea></div>
+                    <div class="form-group col-md-6"><label id="semana-observaciones-label" for="semana-observaciones">Observaciones</label><x-rich-text-editor id="semana-observaciones" name="observaciones" label="Observaciones" :value="old('observaciones', $registro->observaciones ?? '')" :required="true" rows="5" maxlength="20000" placeholder="Describe las actividades y los resultados de la semana." /></div>
                 </div>
                 <div class="form-group ui-upload">
                     <label for="semana-evidencias"><i class="fas fa-paperclip" aria-hidden="true"></i> Adjuntar evidencias</label>

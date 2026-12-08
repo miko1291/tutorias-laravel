@@ -1,0 +1,24 @@
+.rich-text-editor{overflow:hidden;border:1px solid #cbd9e7;border-radius:9px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.rich-text-editor:focus-within{border-color:#4a83b5;box-shadow:0 0 0 3px #4a83b526}
+.rich-text-editor__toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:7px;border-bottom:1px solid #dce6ef;background:#f5f8fb}
+.rich-text-editor__toolbar[hidden],.rich-text-editor__surface[hidden]{display:none!important}
+.rich-text-editor__toolbar button{display:inline-grid;place-items:center;min-width:34px;height:32px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#244865;font-size:13px;cursor:pointer}
+.rich-text-editor__toolbar button:hover,.rich-text-editor__toolbar button:focus-visible{border-color:#cbd9e7;background:#fff;color:#063b67;outline:none}
+.rich-text-editor__separator{height:22px;margin:0 3px;border-left:1px solid #d5e0ea}
+.rich-text-editor__source{min-height:112px;border:0!important;resize:vertical;box-shadow:none!important}
+.rich-text-editor.is-ready .rich-text-editor__source{display:none}
+.rich-text-editor__surface{min-height:112px;padding:10px 12px;color:#20384f;font-size:.95rem;line-height:1.55;outline:none;overflow-wrap:anywhere}
+.rich-text-editor__surface:empty:before{content:attr(data-placeholder);color:#7d8fa0;pointer-events:none}
+.rich-text-editor__surface p,.rich-text-editor__surface div{margin:0 0 .55rem}
+.rich-text-editor__surface p:last-child,.rich-text-editor__surface div:last-child{margin-bottom:0}
+.rich-text-editor__surface h3{margin:.4rem 0;font-size:1.02rem;font-weight:750}
+.rich-text-editor__surface ul,.rich-text-editor__surface ol{margin:.35rem 0;padding-left:1.6rem}
+.rich-text-editor__surface blockquote{margin:.45rem 0;padding:.35rem .75rem;border-left:3px solid #8baac5;background:#f4f8fb;color:#526c84}
+.rich-text-editor__surface:focus-visible{outline:none}
+.rich-text-output{overflow-wrap:anywhere;line-height:1.5}
+.rich-text-output p,.rich-text-output div{margin:0 0 .45rem}
+.rich-text-output p:last-child,.rich-text-output div:last-child{margin-bottom:0}
+.rich-text-output h3{margin:.4rem 0;font-size:1em;font-weight:750}
+.rich-text-output ul,.rich-text-output ol{margin:.35rem 0;padding-left:1.4rem}
+.rich-text-output blockquote{margin:.4rem 0;padding:.35rem .75rem;border-left:3px solid #8baac5;color:#526c84}
+@media(max-width:767px){.rich-text-editor__toolbar{gap:3px}.rich-text-editor__toolbar button{min-width:32px}}

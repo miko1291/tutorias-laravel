@@ -6,6 +6,7 @@ use App\Models\GrupoMaster;
 use App\Models\Alumno;
 use App\Models\Semana;
 use App\Models\SemanaReal;
+use App\Support\RichTextSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -80,7 +81,7 @@ class SemanaRealController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'modalidad' => ['required', 'in:grupal,individual'],
             'id_alumno' => ['required_if:modalidad,individual', 'nullable', 'integer', 'exists:alumno,id'],
             'semana_atendida' => ['required', 'integer', 'min:0'],
@@ -90,13 +91,17 @@ class SemanaRealController extends Controller
             'atendidos_hombres' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
             'atendidos_mujeres' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
             'total_gatendidos' => ['required_if:modalidad,grupal', 'nullable', 'integer', 'min:0'],
-            'observaciones' => ['required', 'string'],
+            'observaciones' => ['required', 'string', 'max:20000'],
             'alumnos' => ['nullable', 'string'],
             'evidencias' => ['nullable', 'array', 'max:3'],
             'evidencias.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ], [
             'evidencias.max' => 'Puedes adjuntar hasta tres archivos de evidencia.',
         ]);
+
+        $data['observaciones'] = RichTextSanitizer::clean($data['observaciones']);
+
+        return $data;
     }
 
     private function normalizeModality(array $data, Request $request, $alumnos): array

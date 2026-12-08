@@ -6,6 +6,7 @@ use App\Models\Alumno;
 use App\Models\GrupoMaster;
 use App\Models\Notification;
 use App\Models\Tutor;
+use App\Support\RichTextSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,10 @@ class NotificationController extends Controller
         $esAvisoExpediente = $data['tipo'] === 'expediente';
         $title = trim((string) ($data['title'] ?? '')) ?: ($esAvisoExpediente ? 'Actualiza tu expediente' : '');
         $message = trim((string) ($data['message'] ?? '')) ?: ($esAvisoExpediente ? 'Revisa tus datos personales y académicos y actualiza tu expediente para mantener tu información al día.' : '');
+        $message = RichTextSanitizer::clean($message);
+        if (trim(strip_tags($message)) === '') {
+            return back()->withErrors(['message' => 'Escribe el contenido del aviso.'])->withInput();
+        }
         $url = ($esAvisoExpediente || ! empty($data['update_expediente'])) ? '/expediente/index' : null;
 
         DB::transaction(function () use ($recipients, $title, $message, $url): void {

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/pit-ui.css') }}?v={{ filemtime(public_path('css/pit-ui.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/app-shell.css') }}?v={{ filemtime(public_path('css/app-shell.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/rich-text-editor.css') }}?v={{ filemtime(public_path('css/rich-text-editor.css')) }}">
 @stack('styles')
 <link rel="stylesheet" href="{{ asset('css/tecm-theme.css') }}?v={{ filemtime(public_path('css/tecm-theme.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/resources.css') }}?v={{ filemtime(public_path('css/resources.css')) }}">

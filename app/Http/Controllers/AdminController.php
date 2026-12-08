@@ -18,6 +18,7 @@ use App\Models\Semana;
 use App\Models\Semestre;
 use App\Models\Tutor;
 use App\Models\User;
+use App\Support\RichTextSanitizer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -485,12 +486,14 @@ class AdminController extends Controller
     public function savePat(Request $request, ?int $id = null): RedirectResponse
     {
         $pat = $id ? Pat::findOrFail($id) : new Pat;
-        $pat->fill($request->validate([
+        $data = $request->validate([
             'id_semestre' => ['required', 'integer', 'exists:semestre,id'],
             'nombre' => ['required', 'string', 'max:100'],
-            'descripcion' => ['nullable', 'string'],
+            'descripcion' => ['nullable', 'string', 'max:20000'],
             'estatus' => ['required', 'integer', 'in:0,1'],
-        ]))->save();
+        ]);
+        $data['descripcion'] = RichTextSanitizer::clean($data['descripcion'] ?? '');
+        $pat->fill($data)->save();
 
         return back()->with('success', 'PAT guardado correctamente.');
     }
@@ -534,7 +537,7 @@ class AdminController extends Controller
         ]);
 
         foreach (['tematica', 'objetivos', 'justificacion', 'estrategias_tutor', 'acciones', 'estrategias_tutorado'] as $field) {
-            $validated[$field] = \App\Support\RichTextSanitizer::clean($validated[$field] ?? '');
+            $validated[$field] = RichTextSanitizer::clean($validated[$field] ?? '');
         }
 
         $semana->fill($validated)->save();
@@ -562,13 +565,15 @@ class AdminController extends Controller
     public function savePerformance(Request $request, ?int $id = null): RedirectResponse
     {
         $performance = $id ? Performance::findOrFail($id) : new Performance;
-        $performance->fill($request->validate([
+        $data = $request->validate([
             'id_grupo' => ['required', 'integer', 'exists:grupo_master,id'],
             'eDesempeño' => ['required', 'integer', 'min:0'],
             'bDesempeño' => ['required', 'integer', 'min:0'],
             'arDesempeño' => ['required', 'integer', 'min:0'],
-            'comentarios' => ['nullable', 'string'],
-        ]))->save();
+            'comentarios' => ['nullable', 'string', 'max:20000'],
+        ]);
+        $data['comentarios'] = RichTextSanitizer::clean($data['comentarios'] ?? '');
+        $performance->fill($data)->save();
 
         return back()->with('success', 'Desempeño guardado correctamente.');
     }

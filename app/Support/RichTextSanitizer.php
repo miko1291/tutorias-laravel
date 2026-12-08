@@ -25,7 +25,7 @@ final class RichTextSanitizer
 
         $previous = libxml_use_internal_errors(true);
         $document = new DOMDocument('1.0', 'UTF-8');
-        $document->loadHTML('<!doctype html><html><body><div id="rich-text-root">'.$html.'</div></body></html>', LIBXML_HTML_NODEFDTD);
+        $document->loadHTML('<!doctype html><html><head><meta charset="UTF-8"></head><body><div id="rich-text-root">'.$html.'</div></body></html>', LIBXML_HTML_NODEFDTD);
         $root = $document->getElementById('rich-text-root');
         $clean = $root ? self::cleanChildren($root) : '';
         libxml_clear_errors();

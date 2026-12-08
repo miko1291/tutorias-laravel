@@ -34,7 +34,7 @@ class ProgramaController extends Controller
         return view('programa.index', [
             'titulo' => 'Diagnóstico',
             'columnas' => ['Alumno', 'Motivo', 'Asignaturas', 'Información complementaria', 'Especifique'],
-            'filas' => Diagnostico::with('alumno')->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Diagnostico $item): array => [$item->alumno->nombre_completo, $motivos[$item->motivo] ?? '—', $item->asignaturas, $item->otro, $item->especifique]),
+            'filas' => Diagnostico::with('alumno')->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Diagnostico $item): array => [$item->alumno->nombre_completo, $motivos[$item->motivo] ?? '—', RichTextSanitizer::clean($item->asignaturas), RichTextSanitizer::clean($item->otro), RichTextSanitizer::clean($item->especifique)]),
             'formulario' => 'diagnostico',
             'alumnos' => $alumnos,
             'gruposDiagnostico' => $grupos,
@@ -52,6 +52,9 @@ class ProgramaController extends Controller
             'especifique' => ['nullable', 'string', 'max:5000'],
         ]);
         $this->authorizeAlumno((int) $data['id_alumno']);
+        foreach (['asignaturas', 'otro', 'especifique'] as $field) {
+            $data[$field] = RichTextSanitizer::clean($data[$field] ?? '');
+        }
         $data['otro'] = $data['otro'] ?? '';
         $data['especifique'] = $data['especifique'] ?? '';
         Diagnostico::create($data);
@@ -86,6 +89,9 @@ class ProgramaController extends Controller
             'otro' => ['nullable', 'string', 'max:5000'],
             'especifique' => ['nullable', 'string', 'max:5000'],
         ]);
+        foreach (['asignaturas', 'otro', 'especifique'] as $field) {
+            $data[$field] = RichTextSanitizer::clean($data[$field] ?? '');
+        }
         $data['otro'] = $data['otro'] ?? '';
         $data['especifique'] = $data['especifique'] ?? '';
         $item->update($data);
@@ -193,7 +199,7 @@ class ProgramaController extends Controller
         return view('programa.index', [
             'titulo' => 'Canalización',
             'columnas' => ['Alumno', 'Estado', 'Asunto', 'Cuerpo'],
-            'filas' => Canalizacion::with('alumno')->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Canalizacion $item): array => [$item->alumno->nombre_completo, $item->estatus ? 'Canalizado' : 'No canalizado', $item->asunto, $item->cuerpo]),
+            'filas' => Canalizacion::with('alumno')->whereIn('id_alumno', $alumnos->pluck('id'))->latest('id')->get()->map(fn (Canalizacion $item): array => [$item->alumno->nombre_completo, $item->estatus ? 'Canalizado' : 'No canalizado', $item->asunto, RichTextSanitizer::clean($item->cuerpo)]),
             'formulario' => 'canalizacion',
             'alumnos' => $alumnos,
         ]);
@@ -205,8 +211,9 @@ class ProgramaController extends Controller
             'id_alumno' => ['required', 'integer', Rule::exists('alumno', 'id')],
             'estatus' => ['required', 'integer', Rule::in([0, 1])],
             'asunto' => ['required', 'string'],
-            'cuerpo' => ['required', 'string'],
+            'cuerpo' => ['required', 'string', 'max:20000'],
         ]);
+        $data['cuerpo'] = RichTextSanitizer::clean($data['cuerpo']);
         $this->authorizeAlumno((int) $data['id_alumno']);
         $alumno = Alumno::findOrFail((int) $data['id_alumno']);
 
@@ -262,11 +269,13 @@ class ProgramaController extends Controller
     {
         $item = Canalizacion::findOrFail($id);
         $this->authorizeAlumno((int) $item->id_alumno);
-        $item->update($request->validate([
+        $data = $request->validate([
             'estatus' => ['required', 'integer', Rule::in([0, 1])],
             'asunto' => ['required', 'string'],
-            'cuerpo' => ['required', 'string'],
-        ]));
+            'cuerpo' => ['required', 'string', 'max:20000'],
+        ]);
+        $data['cuerpo'] = RichTextSanitizer::clean($data['cuerpo']);
+        $item->update($data);
 
         return redirect('/canalizacion/index')->with('success', 'Canalización actualizada correctamente.');
     }
@@ -276,7 +285,7 @@ class ProgramaController extends Controller
         return view('programa.index', [
             'titulo' => 'Programa de Acción Tutorial',
             'columnas' => ['Nombre', 'Semestre', 'Descripción', 'Estado'],
-            'filas' => Pat::with('semestre')->orderBy('id')->get()->map(fn (Pat $item): array => [$item->nombre, $item->semestre->nombre, $item->descripcion, $item->estatus ? 'Activo' : 'Inactivo']),
+            'filas' => Pat::with('semestre')->orderBy('id')->get()->map(fn (Pat $item): array => [$item->nombre, $item->semestre->nombre, RichTextSanitizer::clean($item->descripcion), $item->estatus ? 'Activo' : 'Inactivo']),
             'formulario' => null,
         ]);
     }
@@ -296,7 +305,7 @@ class ProgramaController extends Controller
         return view('programa.index', [
             'titulo' => 'Desempeño de grupos',
             'columnas' => ['Grupo', 'Excelente', 'Bueno', 'Alto riesgo', 'Comentarios'],
-            'filas' => Performance::with('grupo')->latest('id')->get()->map(fn (Performance $item): array => [$item->grupo->nombre, $item->eDesempeño, $item->bDesempeño, $item->arDesempeño, $item->comentarios]),
+            'filas' => Performance::with('grupo')->latest('id')->get()->map(fn (Performance $item): array => [$item->grupo->nombre, $item->eDesempeño, $item->bDesempeño, $item->arDesempeño, RichTextSanitizer::clean($item->comentarios)]),
             'formulario' => null,
         ]);
     }

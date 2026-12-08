@@ -4,7 +4,7 @@
         <h1 style="font-size:22px;margin:11px 0 0">{{ $title }}</h1>
     </div>
     <div style="padding:25px 26px;line-height:1.6">
-        <p>{!! nl2br(e($contenido)) !!}</p>
+        <div>{!! \App\Support\RichTextSanitizer::clean($contenido) !!}</div>
         @if ($url)
             <p><a href="{{ $url }}" style="display:inline-block;background:#00325f;color:#fff;text-decoration:none;padding:10px 17px;border-radius:4px">Abrir notificación</a></p>
         @endif

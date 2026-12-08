@@ -44,7 +44,7 @@
             <section class="portal-panel portal-student-notices" aria-labelledby="recent-notices-title">
                 <h2 id="recent-notices-title"><i class="bi bi-bell" aria-hidden="true"></i> Avisos recientes</h2>
                 @forelse($avisosRecientes as $aviso)
-                    <a class="portal-notice" href="{{ url('/notification/read/'.$aviso->id) }}"><span class="portal-notice-icon"><i class="bi bi-{{ $aviso->type === 'warning' ? 'exclamation-circle' : 'file-earmark-text' }}" aria-hidden="true"></i></span><span><strong>{{ $aviso->title }}</strong><small>{{ $aviso->message }}</small></span></a>
+                    <a class="portal-notice" href="{{ url('/notification/read/'.$aviso->id) }}"><span class="portal-notice-icon"><i class="bi bi-{{ $aviso->type === 'warning' ? 'exclamation-circle' : 'file-earmark-text' }}" aria-hidden="true"></i></span><div class="portal-notice-copy"><strong>{{ $aviso->title }}</strong><div class="portal-notice-message rich-text-output">{!! \App\Support\RichTextSanitizer::clean($aviso->message) !!}</div></div></a>
                 @empty
                     <p class="portal-notice-empty">No tienes avisos recientes.</p>
                 @endforelse
@@ -94,7 +94,7 @@
             <section class="portal-panel portal-student-notices" aria-labelledby="recent-notices-title">
                 <h2 id="recent-notices-title"><i class="bi bi-bell" aria-hidden="true"></i> Avisos recientes</h2>
                 @forelse($avisosRecientes as $aviso)
-                    <a class="portal-notice" href="{{ url('/notification/read/'.$aviso->id) }}"><span class="portal-notice-icon"><i class="bi bi-{{ $aviso->type === 'warning' ? 'exclamation-circle' : 'file-earmark-text' }}" aria-hidden="true"></i></span><span><strong>{{ $aviso->title }}</strong><small>{{ $aviso->message }}</small></span></a>
+                    <a class="portal-notice" href="{{ url('/notification/read/'.$aviso->id) }}"><span class="portal-notice-icon"><i class="bi bi-{{ $aviso->type === 'warning' ? 'exclamation-circle' : 'file-earmark-text' }}" aria-hidden="true"></i></span><div class="portal-notice-copy"><strong>{{ $aviso->title }}</strong><div class="portal-notice-message rich-text-output">{!! \App\Support\RichTextSanitizer::clean($aviso->message) !!}</div></div></a>
                 @empty
                     <p class="portal-notice-empty">No tienes avisos recientes.</p>
                 @endforelse

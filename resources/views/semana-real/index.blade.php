@@ -17,7 +17,7 @@
                         <td><strong>{{ $registro->semana->nombre }}</strong></td><td>{{ $registro->grupo->nombre }}@if($registro->alumno)<small class="d-block text-muted">{{ $registro->alumno->nombre_completo }}</small>@endif</td>
                         <td>{{ $registro->modalidad === 'individual' ? 'Individual' : 'Grupal' }}</td>
                         <td><x-ui.status-badge :status="$registro->semana_atendida ? 'active' : 'inactive'" :label="$registro->semana_atendida ? 'Sí' : 'No'" /></td>
-                        <td>{{ $registro->alumnos_atendidos }} de {{ $registro->total_alumnos }}</td><td>{{ $registro->atendidos_mujeres }} mujeres · {{ $registro->atendidos_hombres }} hombres</td><td class="ui-cell-note">{{ $registro->observaciones }}</td>
+                        <td>{{ $registro->alumnos_atendidos }} de {{ $registro->total_alumnos }}</td><td>{{ $registro->atendidos_mujeres }} mujeres · {{ $registro->atendidos_hombres }} hombres</td><td class="ui-cell-note"><div class="rich-text-output">{!! \App\Support\RichTextSanitizer::clean($registro->observaciones) !!}</div></td>
                         <td><div class="ui-inline-actions">
                             <a class="btn btn-outline-primary" href="{{ route('semana-real.edit', $registro->id) }}"><i class="fas fa-pencil-alt" aria-hidden="true"></i> Editar</a>
                             <form method="POST" action="{{ route('semana-real.delete', $registro->id) }}" onsubmit="return confirm('¿Eliminar este registro?')">@csrf<button type="submit" class="btn btn-outline-danger"><i class="fas fa-trash-alt" aria-hidden="true"></i> Eliminar</button></form>

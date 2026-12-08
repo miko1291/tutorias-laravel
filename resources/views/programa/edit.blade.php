@@ -21,7 +21,7 @@
                 @if($tipo === 'diagnostico')
                     <div class="form-group col-md-6"><label for="seguimiento-motivo">Motivo</label><select id="seguimiento-motivo" name="motivo" class="form-control">@foreach([1 => 'Repetición', 2 => 'Atrasada', 3 => 'Especial', 4 => 'Global'] as $key => $value)<option value="{{ $key }}" @selected((string) old('motivo', $item->motivo) === (string) $key)>{{ $value }}</option>@endforeach</select></div>
                     @foreach(['asignaturas' => 'Asignaturas', 'otro' => 'Otro', 'especifique' => 'Especifique'] as $field => $label)
-                        <div class="form-group col-md-4"><label for="seguimiento-{{ $field }}">{{ $label }}</label><input id="seguimiento-{{ $field }}" class="form-control" name="{{ $field }}" value="{{ old($field, $item->$field) }}" required></div>
+                        <div class="form-group col-md-4"><label id="seguimiento-{{ $field }}-label" for="seguimiento-{{ $field }}">{{ $label }}</label><x-rich-text-editor :id="'seguimiento-'.$field" :name="$field" :label="$label" :value="old($field, $item->$field)" :required="$field === 'asignaturas'" rows="4" maxlength="5000" /></div>
                     @endforeach
                 @elseif($tipo === 'evaluacion')
                     <div class="form-group col-md-4"><label for="seguimiento-criterio">Criterio</label><select id="seguimiento-criterio" name="id_criterio" class="form-control">@foreach($criterios as $criterio)<option value="{{ $criterio->id }}" @selected((string) old('id_criterio', $item->id_criterio) === (string) $criterio->id)>{{ $criterio->nombre }}</option>@endforeach</select></div>
@@ -29,7 +29,7 @@
                 @else
                     <div class="form-group col-md-6"><label for="seguimiento-estatus">Estado</label><select id="seguimiento-estatus" name="estatus" class="form-control"><option value="0" @selected((string) old('estatus', $item->estatus) === '0')>No canalizado</option><option value="1" @selected((string) old('estatus', $item->estatus) === '1')>Canalizado</option></select></div>
                     <div class="form-group col-12"><label for="seguimiento-asunto">Asunto</label><input id="seguimiento-asunto" class="form-control" name="asunto" value="{{ old('asunto', $item->asunto) }}" required></div>
-                    <div class="form-group col-12"><label for="seguimiento-cuerpo">Cuerpo</label><textarea id="seguimiento-cuerpo" class="form-control" name="cuerpo" required>{{ old('cuerpo', $item->cuerpo) }}</textarea></div>
+                    <div class="form-group col-12"><label id="seguimiento-cuerpo-label" for="seguimiento-cuerpo">Cuerpo</label><x-rich-text-editor id="seguimiento-cuerpo" name="cuerpo" label="Cuerpo de canalización" :value="old('cuerpo', $item->cuerpo)" :required="true" rows="5" maxlength="20000" /></div>
                 @endif
             </div>
             <div class="ui-form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save" aria-hidden="true"></i> Guardar cambios</button><a class="btn btn-outline-secondary" href="{{ url('/'.$tipo.'/index') }}">Cancelar</a></div>
