@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CicloEscolar extends Model
@@ -16,5 +17,10 @@ class CicloEscolar extends Model
     public function periodos(): HasMany
     {
         return $this->hasMany(PeriodoEscolar::class, 'id_ciclo');
+    }
+
+    public function estatus(): BelongsTo
+    {
+        return $this->belongsTo(Estatus::class, 'id_estatus');
     }
 }

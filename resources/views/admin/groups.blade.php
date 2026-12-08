@@ -23,7 +23,7 @@
                 @unless($editGroup)<span class="admin-resource__step">Nuevo grupo</span>@endunless
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ url($editGroup ? '/admin/groups/'.$editGroup->id.'/save' : '/admin/groups/save') }}">
+                <form method="POST" action="{{ url($editGroup ? '/admin/groups/'.$editGroup->id.'/save' : '/admin/groups/save') }}" data-existing-period="{{ $editGroup?->id_periodo }}" data-existing-semester="{{ $editGroup?->id_semestre }}">
                     @csrf
                     <div class="form-row">
                         @foreach([
@@ -37,14 +37,16 @@
                                 <label for="{{ $field }}">{{ $definition['label'] }}</label>
                                 <select id="{{ $field }}" class="form-control" name="{{ $field }}" {{ $field !== 'id_tutor' ? 'required' : '' }}>
                                     <option value="">{{ $field === 'id_tutor' ? 'Sin tutor asignado' : 'Selecciona una opción' }}</option>
-                                    @foreach($definition['items'] as $item)
+                                @foreach($definition['items'] as $item)
                                         @php
                                             $label = $item->nombre ?? $item->letra_key;
                                             if ($field === 'id_tutor') $label = $item->nombre_completo;
+                                            if ($field === 'id_periodo') $label .= ' · '.$item->ciclo?->nombre.' · Bloque '.strtoupper($item->letra_periodo);
                                         @endphp
-                                        <option value="{{ $item->id }}" @selected((int) old($field, data_get($editGroup, $field)) === (int) $item->id)>{{ $label }}</option>
+                                        <option value="{{ $item->id }}" data-period-letter="{{ $field === 'id_periodo' ? strtoupper($item->letra_periodo) : '' }}" data-semester-number="{{ $field === 'id_semestre' ? $item->num_semestre : '' }}" @selected((int) old($field, data_get($editGroup, $field)) === (int) $item->id)>{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                @if($field === 'id_semestre')<small id="semester-availability-hint" class="form-text text-muted">El bloque A habilita los semestres 2, 4 y 6; el bloque B, 1, 3 y 5.</small>@endif
                                 @error($field)<small class="text-danger">{{ $message }}</small>@enderror
                             </div>
                         @endforeach
@@ -134,4 +136,43 @@
 <style>
 .admin-resource{width:100%;max-width:1600px;margin:12px auto 45px}.admin-resource__heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.admin-resource__heading span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6c7b8c}.admin-resource__heading h1{margin:5px 0;color:var(--tecm-blue);font-size:2rem}.admin-resource__heading p{margin:0;color:#718092}.admin-resource__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:22px}.admin-resource__layout.is-creating{display:block}.admin-resource__form{min-width:0}.admin-resource__form .card-header,.admin-resource__groups-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px}.admin-resource .card-header{background:#f7fafd;color:var(--tecm-blue);border-bottom-color:#e1e8f0}.admin-resource .card-header small,.admin-resource__groups-heading small{display:block;margin-top:4px;color:#718092;font-size:.86rem;font-weight:400}.admin-resource__step{padding:6px 10px;border-radius:999px;background:#eaf2f9;color:#355672;font-size:.78rem;font-weight:700;white-space:nowrap}.admin-resource__form .card-body{padding:24px}.admin-resource__form .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 20px}.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(5,minmax(0,1fr))}.admin-resource__form .form-row>[class*="col-"]{width:auto;max-width:none;padding:0}.admin-resource label{font-weight:700;color:#355672}.admin-resource .form-control{min-height:48px;border-color:#d4e0eb;border-radius:7px}.admin-resource__form-actions{display:flex;justify-content:flex-end;border-top:1px solid #e7edf3;padding-top:18px}.admin-resource__form-actions .btn{min-width:165px;min-height:46px}.admin-resource__groups{overflow:hidden}.admin-resource__groups-heading .badge{padding:8px 11px;color:#355672;font-weight:600}.admin-resource .table{margin:0}.admin-resource .table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#6c7b8c;background:#f7fafd;border-top:0;border-bottom:1px solid #e1e8f0;padding:14px 18px}.admin-resource .table td{vertical-align:middle;padding:14px 18px;border-color:#e8eef4}.admin-resource .table tbody tr:hover{background:#f8fbfe}.admin-resource .card-body>.pagination{margin-bottom:0}@media(max-width:1100px){.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.admin-resource__layout{grid-template-columns:1fr}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.admin-resource__heading{display:block}.admin-resource__heading .btn{margin-top:12px}.admin-resource__form .card-body{padding:18px}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:1fr;gap:12px}.admin-resource__form .form-inline{display:block}.admin-resource__form .form-inline select{width:100%;margin-right:0!important}.admin-resource__form-actions{justify-content:stretch}.admin-resource__form-actions .btn{width:100%}}
 </style>
+@endpush
+
+@push('scripts')
+<script>
+(() => {
+    const form = document.querySelector('.admin-resource__form form[data-existing-period]');
+    const period = document.getElementById('id_periodo');
+    const semester = document.getElementById('id_semestre');
+    const hint = document.getElementById('semester-availability-hint');
+    if (!form || !period || !semester) return;
+
+    const semesterOptions = [...semester.options].filter(option => option.value !== '');
+    const filterSemesters = () => {
+        const letter = period.selectedOptions[0]?.dataset.periodLetter?.toUpperCase() || '';
+        semester.disabled = !letter;
+        const keepExistingAssignment = form.dataset.existingPeriod === period.value
+            && form.dataset.existingSemester === semester.value;
+        semesterOptions.forEach(option => {
+            const number = Number(option.dataset.semesterNumber);
+            const allowed = letter === 'A' ? number % 2 === 0 : letter === 'B' ? number % 2 === 1 : true;
+            const preserve = keepExistingAssignment && option.value === form.dataset.existingSemester;
+            option.hidden = !allowed && !preserve;
+            option.disabled = !allowed && !preserve;
+        });
+
+        if (semester.selectedOptions[0]?.disabled) semester.value = '';
+        if (hint) {
+            hint.textContent = letter === 'A'
+                ? 'Bloque A: disponibles los semestres 2, 4 y 6.'
+                : letter === 'B'
+                    ? 'Bloque B: disponibles los semestres 1, 3 y 5.'
+                    : 'Selecciona un periodo para ver los semestres disponibles.';
+        }
+    };
+
+    period.addEventListener('change', filterSemesters);
+    filterSemesters();
+})();
+</script>
 @endpush

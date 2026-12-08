@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -371,17 +372,24 @@ class AdminController extends Controller
         return back()->with('success', 'Tutor eliminado correctamente.');
     }
 
-    public function catalog(string $catalog): View
+    public function catalog(Request $request, string $catalog): View
     {
         [$model, $title, $fields] = $this->catalogDefinition($catalog);
+        $editable = in_array($catalog, ['ciclos', 'periodos'], true);
 
         return view('admin.catalog', [
             'catalog' => $catalog,
             'title' => $title,
             'fields' => $fields,
+            'editItem' => $editable && $request->integer('editar') ? $model::findOrFail($request->integer('editar')) : null,
+            'editable' => $editable,
             'statuses' => in_array($catalog, ['ciclos', 'periodos'], true) ? Estatus::orderBy('nombre')->get() : collect(),
             'cycles' => $catalog === 'periodos' ? CicloEscolar::orderByDesc('fecha_inicial')->get() : collect(),
-            'items' => $model::orderBy('id')->paginate(30),
+            'items' => $catalog === 'periodos'
+                ? PeriodoEscolar::with(['ciclo', 'estatus'])->orderByDesc('date_start')->paginate(30)
+                : ($catalog === 'ciclos'
+                    ? CicloEscolar::with('estatus')->orderByDesc('fecha_inicial')->paginate(30)
+                    : $model::orderBy('id')->paginate(30)),
         ]);
     }
 
@@ -389,13 +397,34 @@ class AdminController extends Controller
     {
         [$model, , $fields] = $this->catalogDefinition($catalog);
         $item = $id ? $model::findOrFail($id) : new $model;
+        if ($catalog === 'periodos') {
+            $request->merge(['letra_periodo' => strtoupper(trim((string) $request->input('letra_periodo')))]);
+        }
         $data = $request->validate($fields);
+        if ($catalog === 'periodos' && $id && $item->letra_periodo !== $data['letra_periodo']) {
+            $hasGroupsWithWrongSemester = GrupoMaster::where('id_periodo', $item->id)
+                ->whereHas('semestre', function ($query) use ($data): void {
+                    if ($data['letra_periodo'] === 'A') {
+                        $query->whereRaw('MOD(num_semestre, 2) = 1');
+                    } else {
+                        $query->whereRaw('MOD(num_semestre, 2) = 0');
+                    }
+                })
+                ->exists();
+
+            if ($hasGroupsWithWrongSemester) {
+                return back()->withErrors([
+                    'letra_periodo' => 'No se puede cambiar el bloque mientras haya grupos con semestres que no corresponden. Ajusta primero esos grupos.',
+                ])->withInput();
+            }
+        }
         if ($catalog === 'criterios') {
             $data['descripcion'] = RichTextSanitizer::clean($data['descripcion'] ?? '');
         }
         $item->fill($data)->save();
 
-        return back()->with('success', 'Catálogo actualizado correctamente.');
+        return redirect('/admin/catalogos/'.$catalog.($id ? '?editar='.$item->id : ''))
+            ->with('success', $id ? 'Registro actualizado correctamente.' : 'Catálogo actualizado correctamente.');
     }
 
     public function deleteCatalog(string $catalog, int $id): RedirectResponse
@@ -415,9 +444,9 @@ class AdminController extends Controller
                 ->withCount('alumnos')
                 ->orderByDesc('id')
                 ->paginate(30),
-            'periodos' => PeriodoEscolar::orderBy('id')->get(),
+            'periodos' => PeriodoEscolar::with('ciclo')->orderByDesc('date_start')->get(),
             'carreras' => Carreras::orderBy('id')->get(),
-            'semestres' => Semestre::orderBy('id')->get(),
+            'semestres' => Semestre::orderBy('num_semestre')->get(),
             'letras' => GrupoLetra::orderBy('id')->get(),
             'tutores' => Tutor::orderBy('apellido')->get(),
             'editGroup' => $editGroup,
@@ -433,13 +462,31 @@ class AdminController extends Controller
     public function saveGroup(Request $request, ?int $id = null): RedirectResponse
     {
         $group = $id ? GrupoMaster::findOrFail($id) : new GrupoMaster;
-        $group->fill($request->validate([
+        $data = $request->validate([
             'id_periodo' => ['required', 'integer', 'exists:periodo_escolar,id'],
             'id_carrera' => ['required', 'integer', 'exists:carreras,id'],
             'id_semestre' => ['required', 'integer', 'exists:semestre,id'],
             'id_grupoLetra' => ['required', 'integer', 'exists:grupo_letra,id'],
             'id_tutor' => ['nullable', 'integer', 'exists:tutor,id'],
-        ]))->save();
+        ]);
+        $periodo = PeriodoEscolar::findOrFail($data['id_periodo']);
+        $semestre = Semestre::findOrFail($data['id_semestre']);
+        $letraPeriodo = strtoupper(trim($periodo->letra_periodo));
+        $paridadCorrecta = $letraPeriodo === 'A'
+            ? $semestre->num_semestre % 2 === 0
+            : ($letraPeriodo === 'B' ? $semestre->num_semestre % 2 === 1 : true);
+        $mantieneAsignacionExistente = $id
+            && (int) $group->id_periodo === (int) $data['id_periodo']
+            && (int) $group->id_semestre === (int) $data['id_semestre'];
+
+        if (! $paridadCorrecta && ! $mantieneAsignacionExistente) {
+            $semestresPermitidos = $letraPeriodo === 'A' ? '2, 4 y 6' : '1, 3 y 5';
+            return back()->withErrors([
+                'id_semestre' => 'El periodo '.$periodo->nombre.' ('.$letraPeriodo.') solo admite los semestres '.$semestresPermitidos.'.',
+            ])->withInput();
+        }
+
+        $group->fill($data)->save();
 
         return back()->with('success', 'Grupo guardado correctamente.');
     }
@@ -598,7 +645,7 @@ class AdminController extends Controller
             'semestres' => [Semestre::class, 'Semestres', ['nombre' => ['required', 'string', 'max:50'], 'num_semestre' => ['required', 'integer', 'min:1']]],
             'criterios' => [Criterio::class, 'Criterios', ['nombre' => ['required', 'string', 'max:150'], 'descripcion' => ['nullable', 'string', 'max:20000']]],
             'ciclos' => [CicloEscolar::class, 'Ciclos escolares', ['nombre' => ['required', 'string', 'max:100'], 'fecha_inicial' => ['required', 'date'], 'fecha_final' => ['required', 'date', 'after_or_equal:fecha_inicial'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id']]],
-            'periodos' => [PeriodoEscolar::class, 'Periodos escolares', ['nombre' => ['required', 'string', 'max:50'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id'], 'letra_periodo' => ['required', 'string', 'max:2'], 'date_start' => ['required', 'date'], 'date_end' => ['required', 'date', 'after_or_equal:date_start'], 'id_ciclo' => ['required', 'integer', 'exists:ciclo_escolar,id']]],
+            'periodos' => [PeriodoEscolar::class, 'Periodos escolares', ['nombre' => ['required', 'string', 'max:50'], 'id_estatus' => ['required', 'integer', 'exists:estatus,id'], 'letra_periodo' => ['required', 'string', 'max:2', Rule::in(['A', 'B'])], 'date_start' => ['required', 'date'], 'date_end' => ['required', 'date', 'after_or_equal:date_start'], 'id_ciclo' => ['required', 'integer', 'exists:ciclo_escolar,id']]],
             default => abort(404),
         };
     }
