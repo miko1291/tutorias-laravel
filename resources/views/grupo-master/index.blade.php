@@ -27,6 +27,37 @@
     @if (session('success'))
         <div class="alert alert-success" role="status">{{ session('success') }}</div>
     @endif
+    <section class="group-print-sheet" aria-label="Formato imprimible de asistencia">
+        <header class="group-print-heading">
+            <img src="{{ $portalBrandLogo }}" alt="Logo institucional">
+            <div><p>Instituto Tecnológico Superior de Valladolid · Programa Institucional de Tutorías</p><h1>Lista de asistencia</h1><span>Control de asistencia y seguimiento del grupo</span></div>
+        </header>
+        <dl class="group-print-meta">
+            <div><dt>Periodo escolar</dt><dd>{{ $model->periodo?->nombre ?? 'No asignado' }}</dd></div>
+            <div><dt>Carrera</dt><dd>{{ $model->carrera?->nombre ?? '—' }}</dd></div>
+            <div><dt>Semestre</dt><dd>{{ $model->semestre?->nombre ?? '—' }}</dd></div>
+            <div><dt>Grupo</dt><dd>{{ $model->grupoLetra?->letra_key ?? '—' }}</dd></div>
+            <div><dt>Tutor</dt><dd>{{ $model->tutor ? $model->tutor->nombre.' '.$model->tutor->apellido : 'Sin asignar' }}</dd></div>
+        </dl>
+        <table class="group-print-roster">
+            <colgroup>
+                <col class="print-col-number"><col class="print-col-grade"><col class="print-col-enrollment"><col class="print-col-name"><col class="print-col-email">
+                @for($sesion = 1; $sesion <= 12; $sesion++)<col class="print-col-attendance">@endfor
+                <col class="print-col-notes">
+            </colgroup>
+            <thead>
+                <tr><th rowspan="2">No.</th><th rowspan="2">Calif.</th><th rowspan="2">Matrícula</th><th rowspan="2">Nombre del alumno</th><th rowspan="2">Correo electrónico</th><th colspan="12">Asistencia</th><th rowspan="2">Observaciones</th></tr>
+                <tr>@for($sesion = 1; $sesion <= 12; $sesion++)<th>{{ $sesion }}</th>@endfor</tr>
+            </thead>
+            <tbody>
+                @forelse($alumnosImpresion as $alumno)
+                    <tr><td>{{ $loop->iteration }}</td><td></td><td>{{ $alumno->matricula }}</td><td>{{ $alumno->apellidop }} {{ $alumno->apellidom }} {{ $alumno->nombres }}</td><td>{{ $alumno->correo }}</td>@for($sesion = 1; $sesion <= 12; $sesion++)<td></td>@endfor<td></td></tr>
+                @empty
+                    <tr><td colspan="18" class="group-print-empty">No hay alumnos asignados a este grupo.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </section>
     <div class="ui-group-toolbar">
         <div class="ui-form-actions ml-auto">
             <a class="btn btn-outline-primary js-open-diagnosis-modal" data-clear-student="true" href="{{ url('/diagnostico/index') }}"><i class="fas fa-notes-medical" aria-hidden="true"></i> Registrar diagnóstico</a>
@@ -318,6 +349,7 @@
 .grupo-master-view .grupo-master-action-icon:hover,.grupo-master-view .grupo-master-action-icon:focus{border-color:#9db9d3;background:#e5eff8;color:#0d426d}
 .grupo-master-view .grupo-master-action-diagnosis{border-color:#bdd4e8;background:#edf5fc;color:#15558f}
 .grupo-master-view .grupo-master-action-diagnosis:hover,.grupo-master-view .grupo-master-action-diagnosis:focus{border-color:#83add0;background:#dcecf9;color:#0d426d}
+.group-print-sheet{display:none}
 .channeling-dialog{width:min(680px,calc(100vw - 32px));height:min(820px,calc(100vh - 48px));height:min(820px,calc(100dvh - 48px));max-width:none;max-height:min(820px,calc(100vh - 48px));max-height:min(820px,calc(100dvh - 48px));overflow:hidden;padding:0;border:1px solid #d8e3ef;border-radius:18px;color:#12385d;background:#fff;box-shadow:0 24px 80px rgba(8,38,67,.28)}
 .channeling-dialog::backdrop{background:rgba(8,29,51,.68)}
 .channeling-form{display:flex;flex-direction:column;min-height:0;max-height:inherit;margin:0}
@@ -371,34 +403,30 @@
 @media(max-width:680px){.student-profile-modal-body{grid-template-columns:1fr}}
 @media(max-width:575.98px){.student-profile-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);border-radius:14px}.student-profile-modal-header,.student-profile-modal-body{padding-right:18px;padding-left:18px}.student-profile-modal-footer{padding-right:18px;padding-left:18px}.student-profile-modal-header{align-items:flex-start;gap:12px}.student-profile-heading h2{font-size:1.15rem}}
 @media print{
-    @page{size:A4 portrait;margin:12mm 11mm}
-    html,body,.pit-app-shell{height:auto!important;background:#fff!important;color:#172b3e!important;font-family:Arial,Helvetica,sans-serif!important}
-    .navbar,.pit-navbar,.pit-home-topbar,.ui-group-toolbar,.grupo-master-view .ui-page-header .btn,.grupo-master-filter-row,.grupo-master-row-actions,.ui-form-actions,.pagination,.student-profile-dialog,.channeling-dialog{display:none!important}
+    @page{size:A4 landscape;margin:9mm}
+    html,body,.pit-app-shell{height:auto!important;margin:0!important;background:#fff!important;color:#203040!important;font-family:Arial,Helvetica,sans-serif!important}
+    .navbar,.pit-navbar,.pit-home-topbar,.ui-group-toolbar,.grupo-master-view>.ui-page-header,.grupo-master-view>.ui-summary-grid,.grupo-master-view>.alert,.grupo-master-view>.ui-table-card,.grupo-master-filter-row,.grupo-master-row-actions,.ui-form-actions,.pagination,.student-profile-dialog,.channeling-dialog{display:none!important}
     .grupo-master-view{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
-    .grupo-master-view .ui-page-header{margin:0 0 6mm!important;padding:0 0 4mm!important;border-bottom:1.5pt solid #183b5b!important}
-    .grupo-master-view .ui-page-header h1{margin:1mm 0!important;color:#183b5b!important;font-size:19pt!important;font-weight:700!important}
-    .grupo-master-view .ui-page-header p{margin:0!important;color:#526476!important;font-size:9pt!important}
-    .grupo-master-view .ui-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3mm!important;margin:0 0 6mm!important}
-    .grupo-master-view .ui-summary-item{padding:3mm!important;border:0.7pt solid #cbd4dc!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}
-    .grupo-master-view .ui-summary-item dt{color:#5f6e7b!important;font-size:7pt!important;letter-spacing:.04em;text-transform:uppercase}
-    .grupo-master-view .ui-summary-item dd{margin-top:1mm!important;color:#20384f!important;font-size:9pt!important;font-weight:600!important}
-    .grupo-master-view .grupo-master-table-wrap{overflow:visible!important}
-    .grupo-master-view .grupo-master-student-table{min-width:0!important;width:100%!important;border:0.7pt solid #bac5cf!important;border-collapse:collapse!important;font-size:8.5pt!important}
-    .grupo-master-view .grupo-master-student-table thead{display:table-header-group}
-    .grupo-master-view .grupo-master-student-table th,.grupo-master-view .grupo-master-student-table td{padding:2.2mm 1.8mm!important;border:0.55pt solid #c7d0d8!important;color:#203040!important;background:#fff!important;font-family:Arial,Helvetica,sans-serif!important;font-size:8.5pt!important;line-height:1.25!important;vertical-align:middle!important}
-    .grupo-master-view .grupo-master-student-table thead th{background:#eef2f5!important;color:#31485c!important;font-size:7.2pt!important;font-weight:700!important;letter-spacing:.035em;text-transform:uppercase}
-    .grupo-master-view .grupo-master-student-table tbody tr:nth-child(even) td{background:#f8fafb!important}
-    .grupo-master-view .grupo-master-student-table th:nth-child(7),.grupo-master-view .grupo-master-student-table td:nth-child(7),.grupo-master-view .grupo-master-student-table th:nth-child(8),.grupo-master-view .grupo-master-student-table td:nth-child(8){display:none!important}
-    .grupo-master-view .grupo-master-student-table th:nth-child(1),.grupo-master-view .grupo-master-student-table td:nth-child(1){width:7%!important}
-    .grupo-master-view .grupo-master-student-table th:nth-child(2),.grupo-master-view .grupo-master-student-table td:nth-child(2){width:18%!important}
-    .grupo-master-view .grupo-master-student-table th:nth-child(3),.grupo-master-view .grupo-master-student-table td:nth-child(3),.grupo-master-view .grupo-master-student-table th:nth-child(4),.grupo-master-view .grupo-master-student-table td:nth-child(4){width:19%!important}
-    .grupo-master-view .grupo-master-student-table th:nth-child(5),.grupo-master-view .grupo-master-student-table td:nth-child(5){width:22%!important}
-    .grupo-master-view .grupo-master-student-table th:nth-child(6),.grupo-master-view .grupo-master-student-table td:nth-child(6){width:15%!important}
-    .grupo-master-view .grupo-master-student-table tbody tr{break-inside:avoid;page-break-inside:avoid}
-    .grupo-master-view .grupo-master-student-table th:last-child,.grupo-master-view .grupo-master-student-table td:last-child{width:auto!important;text-align:left!important}
-    .grupo-master-view .ui-list-panel{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-    .grupo-master-view .ui-list-panel__header{padding:0 0 2mm!important;border:0!important}
-    .grupo-master-view .ui-list-panel__header h2{color:#183b5b!important;font-size:12pt!important}
+    .grupo-master-view>.group-print-sheet{display:block!important;width:100%!important;color:#203040!important}
+    .group-print-heading{display:flex;align-items:center;gap:5mm;margin-bottom:4mm;padding-bottom:3mm;border-bottom:1.4pt solid #183b5b}
+    .group-print-heading img{width:auto;height:auto;max-width:18mm;max-height:17mm;object-fit:contain}
+    .group-print-heading p{margin:0 0 1mm;color:#566878;font-size:7.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .group-print-heading h1{margin:0;color:#183b5b;font-size:16pt;font-weight:700}
+    .group-print-heading span{display:block;margin-top:1mm;color:#617181;font-size:8pt}
+    .group-print-meta{display:grid;grid-template-columns:2fr 2fr 1fr 1fr 2fr;gap:2mm;margin:0 0 4mm;padding:0}
+    .group-print-meta>div{min-width:0;padding:2mm;border:0.6pt solid #cbd4dc}
+    .group-print-meta dt{margin:0 0 .8mm;color:#637281;font-size:6.5pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+    .group-print-meta dd{overflow-wrap:anywhere;margin:0;color:#20384f;font-size:8pt;font-weight:600}
+    .group-print-roster{width:100%;table-layout:fixed;border-collapse:collapse;border:0.7pt solid #aebbc7;font-size:7pt}
+    .group-print-roster col.print-col-number{width:7mm}.group-print-roster col.print-col-grade{width:10mm}.group-print-roster col.print-col-enrollment{width:25mm}.group-print-roster col.print-col-name{width:48mm}.group-print-roster col.print-col-email{width:45mm}.group-print-roster col.print-col-attendance{width:6mm}.group-print-roster col.print-col-notes{width:72mm}
+    .group-print-roster thead{display:table-header-group}
+    .group-print-roster th,.group-print-roster td{padding:1.3mm 1mm;border:0.55pt solid #aebbc7;color:#263746;line-height:1.2;vertical-align:middle}
+    .group-print-roster th{background:#edf1f4;color:#263f55;font-size:6.5pt;font-weight:700;text-align:center}
+    .group-print-roster tbody tr{height:7mm;break-inside:avoid;page-break-inside:avoid}
+    .group-print-roster tbody tr:nth-child(even){background:#fafbfc}
+    .group-print-roster td:nth-child(1),.group-print-roster td:nth-child(2),.group-print-roster td:nth-child(6),.group-print-roster td:nth-child(7),.group-print-roster td:nth-child(8),.group-print-roster td:nth-child(9),.group-print-roster td:nth-child(10),.group-print-roster td:nth-child(11),.group-print-roster td:nth-child(12),.group-print-roster td:nth-child(13),.group-print-roster td:nth-child(14),.group-print-roster td:nth-child(15),.group-print-roster td:nth-child(16),.group-print-roster td:nth-child(17){text-align:center}
+    .group-print-roster td:nth-child(4),.group-print-roster td:nth-child(5){overflow-wrap:anywhere}
+    .group-print-empty{text-align:center}
 }
 </style>
 @endpush

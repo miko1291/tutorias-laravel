@@ -53,6 +53,12 @@ class GrupoMasterController extends Controller
 
         $alumnos = $query->paginate(100)->withQueryString();
         $alumnos->getCollection()->load('latestExpediente');
+        $alumnosImpresion = Alumno::where('id_grupo', $model->id)
+            ->orderBy('apellidop')
+            ->orderBy('apellidom')
+            ->orderBy('nombres')
+            ->orderBy('id')
+            ->get();
         $canalizacionesPorAlumno = Canalizacion::whereIn('id_alumno', $alumnos->getCollection()->pluck('id'))
             ->orderByDesc('id')
             ->get()
@@ -62,6 +68,7 @@ class GrupoMasterController extends Controller
         return view('grupo-master.index', [
             'model' => $model,
             'alumnos' => $alumnos,
+            'alumnosImpresion' => $alumnosImpresion,
             'canalizacionesPorAlumno' => $canalizacionesPorAlumno,
             'filtros' => $filtros,
         ]);
