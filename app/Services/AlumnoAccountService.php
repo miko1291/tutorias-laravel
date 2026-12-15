@@ -66,6 +66,10 @@ class AlumnoAccountService
     private function availableEmail(Alumno $alumno, ?User $user): string
     {
         $email = trim((string) $alumno->correo);
+        if ($email === '') {
+            return Str::slug((string) $alumno->matricula).'.'.$alumno->id.'@alumnos.tutorias.local';
+        }
+
         $emailTaken = User::query()
             ->whereRaw('LOWER(email) = ?', [Str::lower($email)])
             ->when($user, fn ($query) => $query->where('id', '!=', $user->id))

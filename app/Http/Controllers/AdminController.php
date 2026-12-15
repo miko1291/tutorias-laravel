@@ -460,6 +460,9 @@ class AdminController extends Controller
             'letras' => GrupoLetra::orderBy('id')->get(),
             'tutores' => Tutor::orderBy('apellido')->get(),
             'editGroup' => $editGroup,
+            'importStatus' => $request->filled('import_token')
+                ? app(\App\Services\GrupoRosterImportService::class)->status((string) $request->query('import_token'), (int) $request->user()->id)
+                : null,
             'groupStudents' => $editGroup
                 ? Alumno::where('id_grupo', $editGroup->id)->orderBy('apellidop')->orderBy('nombres')->get()
                 : collect(),

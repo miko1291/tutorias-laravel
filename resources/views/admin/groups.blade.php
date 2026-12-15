@@ -101,6 +101,52 @@
         @endif
     </div>
 
+    <section class="card admin-roster-import">
+        <div class="card-header">
+            <div><strong>Importar grupos y listas</strong><small>Sube el ZIP de archivos del portal escolar. Detectaremos periodo, carrera, semestre y letra de cada grupo.</small></div>
+            <span class="admin-resource__step"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Carga automática</span>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ route('admin.groups.import') }}" enctype="multipart/form-data" class="admin-roster-import__form">
+                @csrf
+                <div class="form-row align-items-end">
+                    <div class="form-group col-md-5">
+                        <label for="roster-archive">Archivo ZIP con las listas</label>
+                        <input class="form-control-file" id="roster-archive" type="file" name="archivo" accept=".zip,application/zip" required>
+                        <small class="form-text text-muted">Puedes comprimir la carpeta completa. Se aceptan hasta 100 listas .xls, máximo 50 MB.</small>
+                        @error('archivo')<small class="text-danger d-block">{{ $message }}</small>@enderror
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="roster-period">Periodo destino <span class="font-weight-normal text-muted">(opcional)</span></label>
+                        <select class="form-control" id="roster-period" name="id_periodo">
+                            <option value="">Detectar desde las listas</option>
+                            @foreach($periodos as $periodo)
+                                <option value="{{ $periodo->id }}" @selected((string) old('id_periodo') === (string) $periodo->id)>{{ $periodo->nombre }} · {{ $periodo->ciclo?->nombre }} · {{ strtoupper($periodo->letra_periodo) }}</option>
+                            @endforeach
+                        </select>
+                        <small class="form-text text-muted">Solo elige uno si hay varios periodos que coinciden con el código del archivo.</small>
+                        @error('id_periodo')<small class="text-danger d-block">{{ $message }}</small>@enderror
+                    </div>
+                    <div class="form-group col-md-3 admin-roster-import__submit">
+                        <button class="btn btn-primary btn-block"><i class="fas fa-file-import" aria-hidden="true"></i> Importar listas</button>
+                    </div>
+                </div>
+            </form>
+            <div class="admin-roster-import__note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Los grupos se crean o reutilizan automáticamente y los alumnos se vinculan por matrícula. Si faltan, se crean cuentas con usuario nombre completo y contraseña matrícula. El origen no incluye fecha de nacimiento, correo personal, teléfono ni ciudad; esos datos quedan pendientes para completarse.</span></div>
+        </div>
+    </section>
+
+    @if($importStatus)
+        <section class="card admin-import-progress" id="group-import-progress" data-token="{{ $importStatus['token'] }}" data-total="{{ $importStatus['total'] }}" data-processed="{{ $importStatus['processed'] }}" data-completed="{{ $importStatus['completed'] ? '1' : '0' }}" data-endpoint="{{ route('admin.groups.import.continue', $importStatus['token']) }}">
+            <div class="card-body">
+                <div class="admin-import-progress__heading"><div><strong>Importando listas escolares</strong><span id="group-import-status">{{ $importStatus['completed'] ? 'Importación completa.' : 'Procesando alumnos y creando sus cuentas…' }}</span></div><b id="group-import-count">{{ number_format($importStatus['processed']) }} / {{ number_format($importStatus['total']) }}</b></div>
+                <progress id="group-import-bar" max="{{ max(1, $importStatus['total']) }}" value="{{ $importStatus['processed'] }}" aria-label="Progreso de importación"></progress>
+                <p class="admin-import-progress__result" id="group-import-result" aria-live="polite">{{ $importStatus['completed'] ? 'Grupos creados: '.$importStatus['results']['groups_created'].' · Reutilizados: '.$importStatus['results']['groups_reused'].' · Alumnos nuevos: '.$importStatus['results']['students_created'].' · Actualizados: '.$importStatus['results']['students_updated'].($importStatus['results']['duplicate_files'] ? ' · Duplicados omitidos: '.$importStatus['results']['duplicate_files'] : '') : 'No cierres esta pestaña mientras termina. Si recargas, continuará desde donde quedó.' }}</p>
+                <input type="hidden" id="group-import-csrf" value="{{ csrf_token() }}">
+            </div>
+        </section>
+    @endif
+
     <section class="admin-group-sections" aria-label="Grupos por estado">
         @foreach([['title' => 'Grupos activos', 'items' => $activeGroups, 'icon' => 'fa-circle-check', 'tone' => 'active', 'open' => true], ['title' => 'Grupos inactivos', 'items' => $inactiveGroups, 'icon' => 'fa-circle-pause', 'tone' => 'inactive', 'open' => false]] as $section)
             <details class="card admin-resource__groups admin-group-section admin-group-section--{{ $section['tone'] }}" @if($section['open']) open @endif>
@@ -143,12 +189,52 @@
 .admin-resource{width:100%;max-width:1600px;margin:12px auto 45px}.admin-resource__heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.admin-resource__heading span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6c7b8c}.admin-resource__heading h1{margin:5px 0;color:var(--tecm-blue);font-size:2rem}.admin-resource__heading p{margin:0;color:#718092}.admin-resource__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:22px}.admin-resource__layout.is-creating{display:block}.admin-resource__form{min-width:0}.admin-resource__form .card-header,.admin-resource__groups-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px}.admin-resource .card-header{background:#f7fafd;color:var(--tecm-blue);border-bottom-color:#e1e8f0}.admin-resource .card-header small,.admin-resource__groups-heading small{display:block;margin-top:4px;color:#718092;font-size:.86rem;font-weight:400}.admin-resource__step{padding:6px 10px;border-radius:999px;background:#eaf2f9;color:#355672;font-size:.78rem;font-weight:700;white-space:nowrap}.admin-resource__form .card-body{padding:24px}.admin-resource__form .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 20px}.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(5,minmax(0,1fr))}.admin-resource__form .form-row>[class*="col-"]{width:auto;max-width:none;padding:0}.admin-resource label{font-weight:700;color:#355672}.admin-resource .form-control{min-height:48px;border-color:#d4e0eb;border-radius:7px}.admin-resource__form-actions{display:flex;justify-content:flex-end;border-top:1px solid #e7edf3;padding-top:18px}.admin-resource__form-actions .btn{min-width:165px;min-height:46px}.admin-resource__groups{overflow:hidden}.admin-resource__groups-heading .badge{padding:8px 11px;color:#355672;font-weight:600}.admin-resource .table{margin:0}.admin-resource .table th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#6c7b8c;background:#f7fafd;border-top:0;border-bottom:1px solid #e1e8f0;padding:14px 18px}.admin-resource .table td{vertical-align:middle;padding:14px 18px;border-color:#e8eef4}.admin-resource .table tbody tr:hover{background:#f8fbfe}.admin-resource .card-body>.pagination{margin-bottom:0}@media(max-width:1100px){.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.admin-resource__layout{grid-template-columns:1fr}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.admin-resource__heading{display:block}.admin-resource__heading .btn{margin-top:12px}.admin-resource__form .card-body{padding:18px}.admin-resource__form .form-row,.admin-resource__layout.is-creating .form-row{grid-template-columns:1fr;gap:12px}.admin-resource__form .form-inline{display:block}.admin-resource__form .form-inline select{width:100%;margin-right:0!important}.admin-resource__form-actions{justify-content:stretch}.admin-resource__form-actions .btn{width:100%}}
 .admin-group-sections{display:grid;gap:16px}.admin-group-section>summary{list-style:none;cursor:pointer;user-select:none}.admin-group-section>summary::-webkit-details-marker{display:none}.admin-group-section__title{display:flex;align-items:center;gap:13px}.admin-group-section__title strong{font-size:1rem}.admin-group-section__icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#e7f3ec;color:#26734b}.admin-group-section--inactive .admin-group-section__icon{background:#edf1f5;color:#738092}.admin-group-section__toggle{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#edf3f8;color:#315675;transition:transform .2s}.admin-group-section[open] .admin-group-section__toggle{transform:rotate(180deg)}.admin-group-actions{min-width:250px}.admin-group-actions .btn{margin:2px}.admin-group-section:not([open]) .table-responsive{display:none}@media(max-width:600px){.admin-group-actions{min-width:220px}}
 .admin-group-filter-row th{background:#f2f6fa!important;padding:8px 10px!important}.admin-group-filter-row .form-control{min-width:100px;height:36px;font-size:.78rem}
+.admin-roster-import{margin:0 0 22px;overflow:hidden}.admin-roster-import .card-body{padding:22px 24px}.admin-roster-import__form .form-row{margin-bottom:0}.admin-roster-import__form .form-group{margin-bottom:0}.admin-roster-import__form .form-control-file{display:block;width:100%;min-height:42px;padding:9px;border:1px solid #d4e0eb;border-radius:7px;background:#fff;color:#51687c}.admin-roster-import__submit .btn{min-height:42px}.admin-roster-import__note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border:1px solid #dce9f4;border-radius:8px;background:#f5f9fc;color:#5d7185;font-size:.84rem;line-height:1.5}.admin-roster-import__note i{margin-top:3px;color:#286c9f}@media(max-width:600px){.admin-roster-import .card-body{padding:18px}.admin-roster-import__submit{margin-top:14px}}
+.admin-import-progress{margin:0 0 22px;border-color:#a9c9e2}.admin-import-progress .card-body{padding:20px 24px}.admin-import-progress__heading{display:flex;justify-content:space-between;gap:15px;color:#194a70}.admin-import-progress__heading span{display:block;margin-top:4px;color:#667b90}.admin-import-progress progress{display:block;width:100%;height:14px;margin:16px 0 10px;overflow:hidden;border:0;border-radius:999px;background:#e5edf4;accent-color:#236b9e}.admin-import-progress progress::-webkit-progress-bar{background:#e5edf4;border-radius:999px}.admin-import-progress progress::-webkit-progress-value{background:#236b9e;border-radius:999px}.admin-import-progress progress::-moz-progress-bar{background:#236b9e;border-radius:999px}.admin-import-progress__result{margin:0;color:#687c90;font-size:.86rem}.admin-import-progress.is-complete{border-color:#a9d8bd}.admin-import-progress.is-complete progress{accent-color:#258455}@media(max-width:600px){.admin-import-progress__heading{display:block}.admin-import-progress__heading>b{display:block;margin-top:8px}}
 </style>
 @endpush
 
 @push('scripts')
 <script>
 (() => {
+    const importPanel = document.getElementById('group-import-progress');
+    if (importPanel && importPanel.dataset.completed !== '1') {
+        const bar = document.getElementById('group-import-bar');
+        const count = document.getElementById('group-import-count');
+        const status = document.getElementById('group-import-status');
+        const result = document.getElementById('group-import-result');
+        const csrf = document.getElementById('group-import-csrf').value;
+        const number = value => new Intl.NumberFormat('es-MX').format(value);
+        const processNextBatch = async () => {
+            try {
+                let data;
+                do {
+                    const response = await fetch(importPanel.dataset.endpoint, {
+                        method: 'POST',
+                        headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
+                    });
+                    data = await response.json();
+                    if (!response.ok) throw new Error(data.message || 'No se pudo continuar la importación.');
+                    bar.value = data.processed;
+                    count.textContent = `${number(data.processed)} / ${number(data.total)}`;
+                } while (!data.completed);
+
+                const stats = data.results;
+                status.textContent = 'Importación completa.';
+                result.textContent = `Grupos creados: ${number(stats.groups_created)} · Reutilizados: ${number(stats.groups_reused)} · Alumnos nuevos: ${number(stats.students_created)} · Actualizados: ${number(stats.students_updated)}${stats.duplicate_files ? ` · Duplicados omitidos: ${number(stats.duplicate_files)}` : ''}`;
+                importPanel.classList.add('is-complete');
+                importPanel.dataset.completed = '1';
+                const url = new URL(window.location.href);
+                url.searchParams.delete('import_token');
+                window.history.replaceState({}, '', url);
+            } catch (error) {
+                status.textContent = error.message;
+                result.textContent = 'La importación se pausó. Recarga esta página para continuar desde donde quedó.';
+            }
+        };
+        processNextBatch();
+    }
+
     const form = document.querySelector('.admin-resource__form form[data-existing-period]');
     const period = document.getElementById('id_periodo');
     const semester = document.getElementById('id_semestre');
