@@ -77,6 +77,7 @@ class GrupoRosterImportService
                 'students_created' => 0,
                 'students_updated' => 0,
                 'students_unassigned' => 0,
+                'rows_skipped_invalid' => array_sum(array_map(fn (array $sheet): int => (int) ($sheet['invalid_rows'] ?? 0), $sheets)),
                 'groups_unassigned' => count(array_filter($sheets, fn (array $sheet): bool => ! $sheet['can_assign_group'])),
                 'students' => [],
                 'seen_enrollments' => [],
@@ -211,6 +212,7 @@ class GrupoRosterImportService
                 'students_created' => (int) $plan['students_created'],
                 'students_updated' => (int) $plan['students_updated'],
                 'students_unassigned' => (int) $plan['students_unassigned'],
+                'rows_skipped_invalid' => (int) ($plan['rows_skipped_invalid'] ?? 0),
                 'groups_unassigned' => (int) ($plan['groups_unassigned'] ?? 0),
                 'duplicate_files' => (int) $plan['duplicate_files'],
                 'files' => (int) $plan['files'],
@@ -433,7 +435,7 @@ class GrupoRosterImportService
         }
 
         $students = [];
-        $seen = [];
+        $invalidRows = 0;
         for ($rowIndex = 1; $rowIndex < $rows->length; $rowIndex++) {
             $cells = [];
             foreach ($rows->item($rowIndex)->childNodes as $cell) {
@@ -458,14 +460,10 @@ class GrupoRosterImportService
                 'nombres' => $get('NOMBRES'),
                 'genero' => $gender,
             ];
-            if ($matricula === '' || $student['apellidop'] === '' || $student['apellidom'] === '' || $student['nombres'] === '' || $gender === null) {
-                throw ValidationException::withMessages(['archivo' => 'La lista '.$filename.' contiene una fila incompleta o con género no reconocido.']);
+            if (! $this->validStudentRow($student)) {
+                $invalidRows++;
+                continue;
             }
-            $normalizedId = mb_strtolower($matricula);
-            if (isset($seen[$normalizedId])) {
-                throw ValidationException::withMessages(['archivo' => 'La matrícula '.$matricula.' está repetida en '.$filename.'.']);
-            }
-            $seen[$normalizedId] = true;
             $students[] = $student;
         }
 
@@ -476,6 +474,7 @@ class GrupoRosterImportService
             'semester_number' => $semesterNumber,
             'group_letter_key' => $groupLetter,
             'students' => $students,
+            'invalid_rows' => $invalidRows,
         ];
     }
 
@@ -549,7 +548,7 @@ class GrupoRosterImportService
             ];
             $metadata = ['PERIODO' => '', 'CARRERA' => '', 'SEMESTRE' => '', 'GRUPO' => ''];
             $students = [];
-            $seen = [];
+            $invalidRows = 0;
             for ($row = 2; $row <= $info['totalRows']; $row++) {
                 foreach (array_keys($metadata) as $key) {
                     $value = isset($headers[$key]) ? trim((string) $sheet->getCell([$headers[$key], $row])->getFormattedValue()) : '';
@@ -583,19 +582,18 @@ class GrupoRosterImportService
                     'nombres' => $value('NOMBRES'),
                     'genero' => $gender,
                 ];
-                if ($matricula === '' || $student['apellidop'] === '' || $student['apellidom'] === '' || $student['nombres'] === '' || $gender === null) {
-                    throw ValidationException::withMessages(['archivo' => 'La fila '.$row.' de '.$filename.' contiene datos incompletos o género no reconocido.']);
+                if (! $this->validStudentRow($student)) {
+                    $invalidRows++;
+                    continue;
                 }
-                $normalizedId = mb_strtolower($matricula);
-                if (isset($seen[$normalizedId])) {
-                    throw ValidationException::withMessages(['archivo' => 'La matrícula '.$matricula.' aparece más de una vez en '.$filename.'.']);
-                }
-                $seen[$normalizedId] = true;
 
                 foreach (['CORREO' => 'correo', 'TELEFONO' => 'telefono', 'CIUDAD' => 'ciudad'] as $column => $field) {
                     $optional = $value($column);
                     if ($optional !== '') {
-                        $student[$field] = $optional;
+                        $max = $field === 'correo' ? 50 : ($field === 'telefono' ? 20 : 50);
+                        if (mb_strlen($optional) <= $max) {
+                            $student[$field] = $optional;
+                        }
                     }
                 }
                 if (isset($headers['FECHA NAC'])) {
@@ -607,8 +605,8 @@ class GrupoRosterImportService
                         $student['fecha_nac'] = ExcelDate::excelToDateTimeObject((float) $date)->format('Y-m-d');
                     } elseif ($value('FECHA NAC') !== '') {
                         $student['fecha_nac'] = $value('FECHA NAC');
-                        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $student['fecha_nac'])) {
-                            throw ValidationException::withMessages(['archivo' => 'La fecha de nacimiento de la fila '.$row.' debe tener formato AAAA-MM-DD.']);
+                        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $student['fecha_nac']) || ! strtotime($student['fecha_nac'])) {
+                            unset($student['fecha_nac']);
                         }
                     }
                 }
@@ -621,7 +619,7 @@ class GrupoRosterImportService
                 ];
             }
 
-            if (! $students) {
+            if (! $students && $invalidRows === 0) {
                 throw ValidationException::withMessages(['archivo' => 'La plantilla '.$filename.' no contiene alumnos.']);
             }
 
@@ -638,6 +636,21 @@ class GrupoRosterImportService
                 ];
                 unset($student['period_code'], $student['career_name'], $student['semester_number'], $student['group_letter_key']);
                 $groups[$key]['students'][] = $student;
+            }
+
+            if ($groups) {
+                $firstKey = array_key_first($groups);
+                $groups[$firstKey]['invalid_rows'] = $invalidRows;
+            } elseif ($invalidRows > 0) {
+                $groups[] = [
+                    'period_code' => strtoupper(trim($metadata['PERIODO'])),
+                    'career_name' => trim($metadata['CARRERA']),
+                    'semester_number' => $semesterMap[$this->normalize($metadata['SEMESTRE'])] ?? null,
+                    'group_letter_key' => strtoupper(trim($metadata['GRUPO'])),
+                    'students' => [],
+                    'filename' => $filename,
+                    'invalid_rows' => $invalidRows,
+                ];
             }
 
             return array_values($groups);
@@ -668,7 +681,10 @@ class GrupoRosterImportService
                 $sheet['semester_number'],
                 $sheet['group_letter_key'],
             ]);
-            $signature = hash('sha256', json_encode($sheet['students'], JSON_UNESCAPED_UNICODE));
+            $signature = hash('sha256', json_encode([
+                'students' => $sheet['students'],
+                'invalid_rows' => $sheet['invalid_rows'] ?? 0,
+            ], JSON_UNESCAPED_UNICODE));
             $duplicateKey = $key.'|'.$signature;
             if (isset($byGroup[$duplicateKey])) {
                 $this->duplicateCount++;
@@ -689,14 +705,27 @@ class GrupoRosterImportService
             foreach ($sheet['students'] as $student) {
                 $key = mb_strtolower($student['matricula']);
                 $enrollments[$key] ??= ['matricula' => $student['matricula'], 'groups' => []];
-                $enrollments[$key]['groups'][$groupName] = true;
+                $enrollments[$key]['groups'][$groupName] = ($enrollments[$key]['groups'][$groupName] ?? 0) + 1;
             }
         }
 
         return array_fill_keys(array_keys(array_filter(
             $enrollments,
-            fn (array $item): bool => count($item['groups']) > 1,
+            fn (array $item): bool => count($item['groups']) > 1 || array_sum($item['groups']) > 1,
         )), true);
+    }
+
+    private function validStudentRow(array $student): bool
+    {
+        return $student['matricula'] !== ''
+            && mb_strlen($student['matricula']) <= 50
+            && $student['nombres'] !== ''
+            && mb_strlen($student['nombres']) <= 100
+            && $student['apellidop'] !== ''
+            && mb_strlen($student['apellidop']) <= 50
+            && $student['apellidom'] !== ''
+            && mb_strlen($student['apellidom']) <= 50
+            && in_array($student['genero'], [0, 1], true);
     }
 
     private function findCatalog($items, string $name, string $catalog): mixed

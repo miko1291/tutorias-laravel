@@ -149,9 +149,10 @@
                 <progress id="group-import-bar" max="{{ max(1, $importStatus['total']) }}" value="{{ $importStatus['processed'] }}" aria-label="Progreso de importación"></progress>
                 <p class="admin-import-progress__result" id="group-import-result" aria-live="polite">
                     @if($importStatus['completed'])
-                        Grupos creados: {{ $importStatus['results']['groups_created'] }} · Reutilizados: {{ $importStatus['results']['groups_reused'] }} · Alumnos nuevos: {{ $importStatus['results']['students_created'] }} · Actualizados: {{ $importStatus['results']['students_updated'] }} · Alumnos sin grupo para revisar: {{ $importStatus['results']['students_unassigned'] }} · Listas sin grupo asignable: {{ $importStatus['results']['groups_unassigned'] }}{{ $importStatus['results']['duplicate_files'] ? ' · Archivos repetidos omitidos: '.$importStatus['results']['duplicate_files'] : '' }}
+                        Grupos creados: {{ $importStatus['results']['groups_created'] }} · Reutilizados: {{ $importStatus['results']['groups_reused'] }} · Alumnos nuevos: {{ $importStatus['results']['students_created'] }} · Actualizados: {{ $importStatus['results']['students_updated'] }} · Alumnos sin grupo para revisar: {{ $importStatus['results']['students_unassigned'] }} · Filas omitidas por datos inválidos: {{ $importStatus['results']['rows_skipped_invalid'] ?? 0 }} · Listas sin grupo asignable: {{ $importStatus['results']['groups_unassigned'] }}{{ $importStatus['results']['duplicate_files'] ? ' · Archivos repetidos omitidos: '.$importStatus['results']['duplicate_files'] : '' }}
                     @else
-                        @if($importStatus['results']['students_unassigned'] > 0){{ $importStatus['results']['students_unassigned'] }} alumnos quedarán sin grupo porque la matrícula aparece en varias listas o los datos del grupo no coinciden con los catálogos. @endif
+                        @if($importStatus['results']['students_unassigned'] > 0){{ $importStatus['results']['students_unassigned'] }} alumnos quedarán sin grupo porque su matrícula aparece más de una vez o los datos del grupo no coinciden con los catálogos. @endif
+                        @if(($importStatus['results']['rows_skipped_invalid'] ?? 0) > 0){{ $importStatus['results']['rows_skipped_invalid'] }} filas con matrícula, nombre o género inválido se omitirán; no se pueden guardar como alumnos hasta corregir esos datos. @endif
                         No cierres esta pestaña mientras termina. Si recargas, continuará desde donde quedó.
                     @endif
                 </p>
@@ -299,7 +300,7 @@
 
                 const stats = data.results;
                 status.textContent = 'Importación completa.';
-                result.textContent = `Grupos creados: ${number(stats.groups_created)} · Reutilizados: ${number(stats.groups_reused)} · Alumnos nuevos: ${number(stats.students_created)} · Actualizados: ${number(stats.students_updated)} · Alumnos sin grupo para revisar: ${number(stats.students_unassigned)} · Listas sin grupo asignable: ${number(stats.groups_unassigned)}${stats.duplicate_files ? ` · Archivos repetidos omitidos: ${number(stats.duplicate_files)}` : ''}`;
+                result.textContent = `Grupos creados: ${number(stats.groups_created)} · Reutilizados: ${number(stats.groups_reused)} · Alumnos nuevos: ${number(stats.students_created)} · Actualizados: ${number(stats.students_updated)} · Alumnos sin grupo para revisar: ${number(stats.students_unassigned)} · Filas omitidas por datos inválidos: ${number(stats.rows_skipped_invalid)} · Listas sin grupo asignable: ${number(stats.groups_unassigned)}${stats.duplicate_files ? ` · Archivos repetidos omitidos: ${number(stats.duplicate_files)}` : ''}`;
                 importPanel.classList.add('is-complete');
                 importPanel.dataset.completed = '1';
                 const url = new URL(window.location.href);
