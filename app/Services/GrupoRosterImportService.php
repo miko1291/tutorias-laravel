@@ -8,6 +8,7 @@ use App\Models\GrupoLetra;
 use App\Models\GrupoMaster;
 use App\Models\PeriodoEscolar;
 use App\Models\Semestre;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -197,10 +198,24 @@ class GrupoRosterImportService
         return 'group-imports/'.$token.'.json';
     }
 
+    private function stagingManifestPath(string $token): string
+    {
+        return 'group-import-staging/'.$token.'.json';
+    }
+
+    private function deleteStaging(string $token, array $manifest): void
+    {
+        $disk = Storage::disk('local');
+        foreach ($manifest['files'] ?? [] as $file) {
+            $disk->delete($file['path']);
+        }
+        $disk->delete($this->stagingManifestPath($token));
+    }
+
     private function cleanupExpiredPlans(): void
     {
         $disk = Storage::disk('local');
-        foreach ($disk->files('group-imports') as $path) {
+        foreach (array_merge($disk->allFiles('group-imports'), $disk->allFiles('group-import-staging')) as $path) {
             if (now()->timestamp - $disk->lastModified($path) > 86_400) {
                 $disk->delete($path);
             }
@@ -208,6 +223,94 @@ class GrupoRosterImportService
     }
 
     private int $duplicateCount = 0;
+
+    /** Store selected original .xls files in private temporary storage across small requests. */
+    public function stageFiles(array $uploads, string $token, int $ownerId): int
+    {
+        $this->cleanupExpiredPlans();
+        abort_unless(preg_match('/^[a-f0-9-]{36}$/i', $token), 422);
+        $disk = Storage::disk('local');
+        $manifestPath = $this->stagingManifestPath($token);
+        $manifest = $disk->exists($manifestPath)
+            ? json_decode($disk->get($manifestPath), true, 512, JSON_THROW_ON_ERROR)
+            : ['owner_id' => $ownerId, 'files' => [], 'duplicate_files' => 0];
+        abort_unless((int) ($manifest['owner_id'] ?? 0) === $ownerId, 404);
+
+        $knownHashes = array_fill_keys(array_column($manifest['files'], 'sha256'), true);
+        $seenInThisBatch = [];
+        foreach ($uploads as $upload) {
+            if (! $upload instanceof UploadedFile || strtolower($upload->getClientOriginalExtension()) !== 'xls') {
+                throw ValidationException::withMessages(['archivos' => 'Selecciona archivos .xls exportados desde el portal escolar.']);
+            }
+            $sha = hash_file('sha256', $upload->getRealPath());
+            if (isset($seenInThisBatch[$sha])) {
+                $manifest['duplicate_files']++;
+                continue;
+            }
+            $seenInThisBatch[$sha] = true;
+            if (isset($knownHashes[$sha])) {
+                continue;
+            }
+            if (count($manifest['files']) >= self::MAX_FILES) {
+                throw ValidationException::withMessages(['archivos' => 'Se admiten hasta '.self::MAX_FILES.' listas en una importación.']);
+            }
+
+            $path = 'group-import-staging/'.$token.'/'.Str::uuid().'.xls';
+            if (! $disk->putFileAs(dirname($path), $upload, basename($path))) {
+                throw ValidationException::withMessages(['archivos' => 'No se pudo guardar temporalmente una de las listas. Intenta de nuevo.']);
+            }
+            $manifest['files'][] = [
+                'path' => $path,
+                'name' => basename($upload->getClientOriginalName()),
+                'sha256' => $sha,
+            ];
+            $knownHashes[$sha] = true;
+        }
+
+        $disk->put($manifestPath, json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+
+        return count($manifest['files']);
+    }
+
+    /** Build a private archive from staged lists and begin automatic processing. */
+    public function startStaged(string $stageToken, ?int $periodOverride, int $ownerId): array
+    {
+        abort_unless(preg_match('/^[a-f0-9-]{36}$/i', $stageToken), 404);
+        $disk = Storage::disk('local');
+        $manifestPath = $this->stagingManifestPath($stageToken);
+        abort_unless($disk->exists($manifestPath), 404, 'La selección de archivos venció. Vuelve a seleccionar las listas.');
+        $manifest = json_decode($disk->get($manifestPath), true, 512, JSON_THROW_ON_ERROR);
+        abort_unless((int) ($manifest['owner_id'] ?? 0) === $ownerId, 404);
+        if (! count($manifest['files'] ?? [])) {
+            throw ValidationException::withMessages(['archivos' => 'Selecciona al menos una lista .xls.']);
+        }
+
+        $zipPath = 'group-import-staging/'.$stageToken.'.zip';
+        $zipAbsolutePath = $disk->path($zipPath);
+        $zip = new ZipArchive;
+        if ($zip->open($zipAbsolutePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw ValidationException::withMessages(['archivos' => 'No se pudieron preparar las listas para importarlas.']);
+        }
+        foreach ($manifest['files'] as $index => $file) {
+            $zip->addFile($disk->path($file['path']), sprintf('%03d-%s', $index + 1, $file['name']));
+        }
+        $zip->close();
+
+        try {
+            $result = $this->start($zipAbsolutePath, $periodOverride, $ownerId);
+            if ($manifest['duplicate_files'] ?? 0) {
+                $planPath = $this->planPath($result['token']);
+                $plan = json_decode($disk->get($planPath), true, 512, JSON_THROW_ON_ERROR);
+                $plan['duplicate_files'] += (int) $manifest['duplicate_files'];
+                $disk->put($planPath, json_encode($plan, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+            }
+            $this->deleteStaging($stageToken, $manifest);
+
+            return $result;
+        } finally {
+            $disk->delete($zipPath);
+        }
+    }
 
     private function readArchive(ZipArchive $zip): array
     {

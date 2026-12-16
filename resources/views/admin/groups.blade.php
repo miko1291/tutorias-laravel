@@ -103,18 +103,18 @@
 
     <section class="card admin-roster-import">
         <div class="card-header">
-            <div><strong>Importar grupos y listas</strong><small>Sube el ZIP de archivos del portal escolar. Detectaremos periodo, carrera, semestre y letra de cada grupo.</small></div>
+            <div><strong>Importar grupos y listas</strong><small>Selecciona directamente los archivos descargados del portal escolar. Detectaremos periodo, carrera, semestre y letra de cada grupo.</small></div>
             <span class="admin-resource__step"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Carga automática</span>
         </div>
         <div class="card-body">
-            <form method="POST" action="{{ route('admin.groups.import') }}" enctype="multipart/form-data" class="admin-roster-import__form">
+            <form method="POST" action="{{ route('admin.groups.import.start') }}" enctype="multipart/form-data" class="admin-roster-import__form" data-stage-endpoint="{{ route('admin.groups.import.stage') }}" data-start-endpoint="{{ route('admin.groups.import.start') }}">
                 @csrf
                 <div class="form-row align-items-end">
                     <div class="form-group col-md-5">
-                        <label for="roster-archive">Archivo ZIP con las listas</label>
-                        <input class="form-control-file" id="roster-archive" type="file" name="archivo" accept=".zip,application/zip" required>
-                        <small class="form-text text-muted">Puedes comprimir la carpeta completa. Se aceptan hasta 100 listas .xls, máximo 50 MB.</small>
-                        @error('archivo')<small class="text-danger d-block">{{ $message }}</small>@enderror
+                        <label for="roster-files">Listas del portal escolar</label>
+                        <input class="form-control-file" id="roster-files" type="file" name="archivos[]" accept=".xls,application/vnd.ms-excel" multiple required>
+                        <small class="form-text text-muted">Selecciona todas las listas .xls a la vez. Puedes elegir hasta 100 archivos.</small>
+                        @error('archivos')<small class="text-danger d-block">{{ $message }}</small>@enderror
                     </div>
                     <div class="form-group col-md-4">
                         <label for="roster-period">Periodo destino <span class="font-weight-normal text-muted">(opcional)</span></label>
@@ -128,8 +128,14 @@
                         @error('id_periodo')<small class="text-danger d-block">{{ $message }}</small>@enderror
                     </div>
                     <div class="form-group col-md-3 admin-roster-import__submit">
-                        <button class="btn btn-primary btn-block"><i class="fas fa-file-import" aria-hidden="true"></i> Importar listas</button>
+                        <button class="btn btn-primary btn-block" id="roster-import-submit"><i class="fas fa-file-import" aria-hidden="true"></i> Importar listas</button>
                     </div>
+                </div>
+                <input type="hidden" name="stage_token" id="roster-stage-token">
+                <div class="admin-roster-upload" id="roster-upload-progress" hidden>
+                    <div class="admin-roster-upload__heading"><strong id="roster-upload-status">Preparando archivos…</strong><span id="roster-upload-count"></span></div>
+                    <progress id="roster-upload-bar" max="1" value="0" aria-label="Progreso de carga de listas"></progress>
+                    <p class="text-danger mb-0" id="roster-upload-error" role="alert"></p>
                 </div>
             </form>
             <div class="admin-roster-import__note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Los grupos se crean o reutilizan automáticamente y los alumnos se vinculan por matrícula. Si faltan, se crean cuentas con usuario nombre completo y contraseña matrícula. El origen no incluye fecha de nacimiento, correo personal, teléfono ni ciudad; esos datos quedan pendientes para completarse.</span></div>
@@ -191,12 +197,77 @@
 .admin-group-filter-row th{background:#f2f6fa!important;padding:8px 10px!important}.admin-group-filter-row .form-control{min-width:100px;height:36px;font-size:.78rem}
 .admin-roster-import{margin:0 0 22px;overflow:hidden}.admin-roster-import .card-body{padding:22px 24px}.admin-roster-import__form .form-row{margin-bottom:0}.admin-roster-import__form .form-group{margin-bottom:0}.admin-roster-import__form .form-control-file{display:block;width:100%;min-height:42px;padding:9px;border:1px solid #d4e0eb;border-radius:7px;background:#fff;color:#51687c}.admin-roster-import__submit .btn{min-height:42px}.admin-roster-import__note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border:1px solid #dce9f4;border-radius:8px;background:#f5f9fc;color:#5d7185;font-size:.84rem;line-height:1.5}.admin-roster-import__note i{margin-top:3px;color:#286c9f}@media(max-width:600px){.admin-roster-import .card-body{padding:18px}.admin-roster-import__submit{margin-top:14px}}
 .admin-import-progress{margin:0 0 22px;border-color:#a9c9e2}.admin-import-progress .card-body{padding:20px 24px}.admin-import-progress__heading{display:flex;justify-content:space-between;gap:15px;color:#194a70}.admin-import-progress__heading span{display:block;margin-top:4px;color:#667b90}.admin-import-progress progress{display:block;width:100%;height:14px;margin:16px 0 10px;overflow:hidden;border:0;border-radius:999px;background:#e5edf4;accent-color:#236b9e}.admin-import-progress progress::-webkit-progress-bar{background:#e5edf4;border-radius:999px}.admin-import-progress progress::-webkit-progress-value{background:#236b9e;border-radius:999px}.admin-import-progress progress::-moz-progress-bar{background:#236b9e;border-radius:999px}.admin-import-progress__result{margin:0;color:#687c90;font-size:.86rem}.admin-import-progress.is-complete{border-color:#a9d8bd}.admin-import-progress.is-complete progress{accent-color:#258455}@media(max-width:600px){.admin-import-progress__heading{display:block}.admin-import-progress__heading>b{display:block;margin-top:8px}}
+.admin-roster-upload{margin-top:18px;padding:14px 16px;border:1px solid #dce9f4;border-radius:8px;background:#f8fbfd}.admin-roster-upload__heading{display:flex;justify-content:space-between;gap:10px;color:#315675}.admin-roster-upload__heading span{color:#6b7f92}.admin-roster-upload progress{display:block;width:100%;height:12px;margin:12px 0 6px;accent-color:#236b9e}.admin-roster-upload[hidden]{display:none}
 </style>
 @endpush
 
 @push('scripts')
 <script>
 (() => {
+    const uploadForm = document.querySelector('.admin-roster-import__form');
+    if (uploadForm) {
+        const filesInput = document.getElementById('roster-files');
+        const stageTokenInput = document.getElementById('roster-stage-token');
+        const uploadPanel = document.getElementById('roster-upload-progress');
+        const uploadBar = document.getElementById('roster-upload-bar');
+        const uploadStatus = document.getElementById('roster-upload-status');
+        const uploadCount = document.getElementById('roster-upload-count');
+        const uploadError = document.getElementById('roster-upload-error');
+        const submitButton = document.getElementById('roster-import-submit');
+        const csrf = uploadForm.querySelector('input[name="_token"]').value;
+        const describeError = data => Object.values(data.errors || {}).flat()[0] || data.message || 'No se pudo completar la importación.';
+        const postForm = async (endpoint, body) => {
+            const response = await fetch(endpoint, {method: 'POST', headers: {'Accept': 'application/json', 'X-CSRF-TOKEN': csrf}, body});
+            const data = await response.json();
+            if (!response.ok) throw new Error(describeError(data));
+            return data;
+        };
+
+        uploadForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const files = [...filesInput.files];
+            if (!stageTokenInput.value && !files.length) return;
+            if (files.length > 100) {
+                uploadPanel.hidden = false;
+                uploadError.textContent = 'Selecciona como máximo 100 archivos.';
+                return;
+            }
+
+            uploadPanel.hidden = false;
+            uploadError.textContent = '';
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Procesando…';
+            uploadBar.max = Math.max(1, files.length);
+            uploadBar.value = 0;
+            const randomToken = () => window.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => { const random = Math.random() * 16 | 0; return (char === 'x' ? random : (random & 3 | 8)).toString(16); });
+            stageTokenInput.value ||= randomToken();
+
+            try {
+                for (let offset = 0; offset < files.length; offset += 8) {
+                    const body = new FormData();
+                    body.append('stage_token', stageTokenInput.value);
+                    files.slice(offset, offset + 8).forEach(file => body.append('archivos[]', file, file.name));
+                    const staged = await postForm(uploadForm.dataset.stageEndpoint, body);
+                    uploadBar.value = Math.min(files.length, offset + 8);
+                    uploadCount.textContent = `${staged.files_staged} archivos recibidos`;
+                    uploadStatus.textContent = 'Subiendo las listas seleccionadas…';
+                }
+
+                uploadStatus.textContent = 'Detectando grupos y preparando alumnos…';
+                const body = new FormData();
+                body.append('stage_token', stageTokenInput.value);
+                if (uploadForm.querySelector('[name="id_periodo"]').value) body.append('id_periodo', uploadForm.querySelector('[name="id_periodo"]').value);
+                const started = await postForm(uploadForm.dataset.startEndpoint, body);
+                window.location.assign(`/admin/groups?import_token=${encodeURIComponent(started.token)}`);
+            } catch (error) {
+                uploadStatus.textContent = 'No se pudo iniciar la importación';
+                uploadError.textContent = error.message;
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-file-import" aria-hidden="true"></i> Reintentar importación';
+            }
+        });
+    }
+
     const importPanel = document.getElementById('group-import-progress');
     if (importPanel && importPanel.dataset.completed !== '1') {
         const bar = document.getElementById('group-import-bar');
