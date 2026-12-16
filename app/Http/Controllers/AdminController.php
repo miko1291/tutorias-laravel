@@ -393,7 +393,9 @@ class AdminController extends Controller
                 ? PeriodoEscolar::with(['ciclo', 'estatus'])->orderByDesc('date_start')->paginate(30)
                 : ($catalog === 'ciclos'
                     ? CicloEscolar::with('estatus')->orderByDesc('fecha_inicial')->paginate(30)
-                    : $model::orderBy('id')->paginate(30)),
+                    : ($catalog === 'semestres'
+                        ? $model::orderBy('num_semestre')->orderBy('nombre')->paginate(30)
+                        : $model::orderBy('id')->paginate(30))),
         ]);
     }
 
