@@ -138,7 +138,7 @@
                     <p class="text-danger mb-0" id="roster-upload-error" role="alert"></p>
                 </div>
             </form>
-            <div class="admin-roster-import__note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Los grupos se crean o reutilizan automáticamente y los alumnos se vinculan por matrícula. Si faltan, se crean cuentas con usuario nombre completo y contraseña matrícula. El origen no incluye fecha de nacimiento, correo personal, teléfono ni ciudad; esos datos quedan pendientes para completarse.</span></div>
+            <div class="admin-roster-import__note"><i class="fas fa-circle-info" aria-hidden="true"></i><span>Los grupos se crean o reutilizan automáticamente y los alumnos se vinculan por matrícula. Si los datos del grupo no coinciden con los catálogos o una matrícula aparece en varias listas, el alumno se importa sin grupo para revisión. Si faltan, se crean cuentas con usuario nombre completo y contraseña matrícula. El origen no incluye fecha de nacimiento, correo personal, teléfono ni ciudad; esos datos quedan pendientes para completarse.</span></div>
         </div>
     </section>
 
@@ -149,9 +149,9 @@
                 <progress id="group-import-bar" max="{{ max(1, $importStatus['total']) }}" value="{{ $importStatus['processed'] }}" aria-label="Progreso de importación"></progress>
                 <p class="admin-import-progress__result" id="group-import-result" aria-live="polite">
                     @if($importStatus['completed'])
-                        Grupos creados: {{ $importStatus['results']['groups_created'] }} · Reutilizados: {{ $importStatus['results']['groups_reused'] }} · Alumnos nuevos: {{ $importStatus['results']['students_created'] }} · Actualizados: {{ $importStatus['results']['students_updated'] }} · Sin grupo para revisar: {{ $importStatus['results']['students_unassigned'] }}{{ $importStatus['results']['duplicate_files'] ? ' · Archivos repetidos omitidos: '.$importStatus['results']['duplicate_files'] : '' }}
+                        Grupos creados: {{ $importStatus['results']['groups_created'] }} · Reutilizados: {{ $importStatus['results']['groups_reused'] }} · Alumnos nuevos: {{ $importStatus['results']['students_created'] }} · Actualizados: {{ $importStatus['results']['students_updated'] }} · Alumnos sin grupo para revisar: {{ $importStatus['results']['students_unassigned'] }} · Listas sin grupo asignable: {{ $importStatus['results']['groups_unassigned'] }}{{ $importStatus['results']['duplicate_files'] ? ' · Archivos repetidos omitidos: '.$importStatus['results']['duplicate_files'] : '' }}
                     @else
-                        @if($importStatus['results']['students_unassigned'] > 0){{ $importStatus['results']['students_unassigned'] }} matrículas aparecen en más de un grupo; esos alumnos quedarán sin grupo para que puedas revisarlos. @endif
+                        @if($importStatus['results']['students_unassigned'] > 0){{ $importStatus['results']['students_unassigned'] }} alumnos quedarán sin grupo porque la matrícula aparece en varias listas o los datos del grupo no coinciden con los catálogos. @endif
                         No cierres esta pestaña mientras termina. Si recargas, continuará desde donde quedó.
                     @endif
                 </p>
@@ -299,7 +299,7 @@
 
                 const stats = data.results;
                 status.textContent = 'Importación completa.';
-                result.textContent = `Grupos creados: ${number(stats.groups_created)} · Reutilizados: ${number(stats.groups_reused)} · Alumnos nuevos: ${number(stats.students_created)} · Actualizados: ${number(stats.students_updated)} · Sin grupo para revisar: ${number(stats.students_unassigned)}${stats.duplicate_files ? ` · Archivos repetidos omitidos: ${number(stats.duplicate_files)}` : ''}`;
+                result.textContent = `Grupos creados: ${number(stats.groups_created)} · Reutilizados: ${number(stats.groups_reused)} · Alumnos nuevos: ${number(stats.students_created)} · Actualizados: ${number(stats.students_updated)} · Alumnos sin grupo para revisar: ${number(stats.students_unassigned)} · Listas sin grupo asignable: ${number(stats.groups_unassigned)}${stats.duplicate_files ? ` · Archivos repetidos omitidos: ${number(stats.duplicate_files)}` : ''}`;
                 importPanel.classList.add('is-complete');
                 importPanel.dataset.completed = '1';
                 const url = new URL(window.location.href);

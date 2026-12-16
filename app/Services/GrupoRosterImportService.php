@@ -54,18 +54,17 @@ class GrupoRosterImportService
         foreach ($sheets as &$sheet) {
             $sheet['periodo'] = $this->resolvePeriod($sheet['period_code'], $periods, $periodOverride);
             $sheet['career'] = $this->findCatalog(Carreras::query()->get(), $sheet['career_name'], 'carrera');
-            $sheet['semester'] = Semestre::query()->where('num_semestre', $sheet['semester_number'])->first();
-            $sheet['group_letter'] = GrupoLetra::query()
-                ->whereRaw('UPPER(letra_key) = ?', [$sheet['group_letter_key']])
-                ->first();
-
-            if (! $sheet['semester']) {
-                throw ValidationException::withMessages(['archivo' => 'Falta el semestre '.$sheet['semester_number'].' en el catálogo de semestres.']);
-            }
-            if (! $sheet['group_letter']) {
-                throw ValidationException::withMessages(['archivo' => 'Falta la letra '.$sheet['group_letter_key'].' en el catálogo de grupos.']);
-            }
-            $this->validatePeriodSemester($sheet['periodo'], $sheet['semester_number']);
+            $sheet['semester'] = $sheet['semester_number']
+                ? Semestre::query()->where('num_semestre', $sheet['semester_number'])->first()
+                : null;
+            $sheet['group_letter'] = preg_match('/^[A-Z]$/', $sheet['group_letter_key'])
+                ? GrupoLetra::query()->whereRaw('UPPER(letra_key) = ?', [$sheet['group_letter_key']])->first()
+                : null;
+            $sheet['can_assign_group'] = $sheet['periodo']
+                && $sheet['career']
+                && $sheet['semester']
+                && $sheet['group_letter']
+                && $this->validatePeriodSemester($sheet['periodo'], $sheet['semester_number']);
         }
         unset($sheet);
 
@@ -77,24 +76,29 @@ class GrupoRosterImportService
                 'files' => count($sheets),
                 'students_created' => 0,
                 'students_updated' => 0,
-                'students_unassigned' => count($conflictingEnrollments),
+                'students_unassigned' => 0,
+                'groups_unassigned' => count(array_filter($sheets, fn (array $sheet): bool => ! $sheet['can_assign_group'])),
                 'students' => [],
                 'seen_enrollments' => [],
             ];
 
             foreach ($sheets as $sheet) {
-                $group = GrupoMaster::query()->firstOrNew([
-                    'id_periodo' => $sheet['periodo']->id,
-                    'id_carrera' => $sheet['career']->id,
-                    'id_semestre' => $sheet['semester']->id,
-                    'id_grupoLetra' => $sheet['group_letter']->id,
-                ]);
+                $groupId = 0;
+                if ($sheet['can_assign_group']) {
+                    $group = GrupoMaster::query()->firstOrNew([
+                        'id_periodo' => $sheet['periodo']->id,
+                        'id_carrera' => $sheet['career']->id,
+                        'id_semestre' => $sheet['semester']->id,
+                        'id_grupoLetra' => $sheet['group_letter']->id,
+                    ]);
 
-                if ($group->exists) {
-                    $plan['groups_reused']++;
-                } else {
-                    $group->save();
-                    $plan['groups_created']++;
+                    if ($group->exists) {
+                        $plan['groups_reused']++;
+                    } else {
+                        $group->save();
+                        $plan['groups_created']++;
+                    }
+                    $groupId = (int) $group->id;
                 }
 
                 foreach ($sheet['students'] as $studentData) {
@@ -103,7 +107,10 @@ class GrupoRosterImportService
                         continue;
                     }
                     $plan['seen_enrollments'][$key] = true;
-                    $studentData['id_grupo'] = isset($conflictingEnrollments[$key]) ? 0 : (int) $group->id;
+                    $studentData['id_grupo'] = isset($conflictingEnrollments[$key]) ? 0 : $groupId;
+                    if ($studentData['id_grupo'] === 0) {
+                        $plan['students_unassigned']++;
+                    }
                     $plan['students'][] = $studentData;
                 }
             }
@@ -204,6 +211,7 @@ class GrupoRosterImportService
                 'students_created' => (int) $plan['students_created'],
                 'students_updated' => (int) $plan['students_updated'],
                 'students_unassigned' => (int) $plan['students_unassigned'],
+                'groups_unassigned' => (int) ($plan['groups_unassigned'] ?? 0),
                 'duplicate_files' => (int) $plan['duplicate_files'],
                 'files' => (int) $plan['files'],
             ],
@@ -399,12 +407,7 @@ class GrupoRosterImportService
         $semesterName = $this->metadataValue($paragraphs, 'Semestre');
         $groupLetter = strtoupper($this->metadataValue($paragraphs, 'Grupo'));
 
-        if ($career === '' || ! preg_match('/^(\d{4})([AB])$/i', $periodCode, $periodMatch)) {
-            throw ValidationException::withMessages(['archivo' => 'La lista '.$filename.' necesita carrera y periodo con formato AAAAB, por ejemplo 2026B.']);
-        }
-        if (! preg_match('/^[A-Z]$/', $groupLetter)) {
-            throw ValidationException::withMessages(['archivo' => 'La lista '.$filename.' no tiene una letra de grupo válida.']);
-        }
+        preg_match('/^(\d{4}[AB])$/i', $periodCode, $periodMatch);
 
         $semesterMap = [
             'PRIMER SEMESTRE' => 1, 'SEGUNDO SEMESTRE' => 2,
@@ -412,10 +415,6 @@ class GrupoRosterImportService
             'QUINTO SEMESTRE' => 5, 'SEXTO SEMESTRE' => 6,
         ];
         $semesterNumber = $semesterMap[$this->normalize($semesterName)] ?? null;
-        if (! $semesterNumber) {
-            throw ValidationException::withMessages(['archivo' => 'No se reconoce el semestre de la lista '.$filename.'.']);
-        }
-
         $rows = $xpath->query('//table[1]//tr');
         if (! $rows || $rows->length < 2) {
             throw ValidationException::withMessages(['archivo' => 'La lista '.$filename.' no contiene alumnos.']);
@@ -472,7 +471,7 @@ class GrupoRosterImportService
 
         return [
             'filename' => $filename,
-            'period_code' => $periodMatch[1].strtoupper($periodMatch[2]),
+            'period_code' => strtoupper($periodMatch[1] ?? $periodCode),
             'career_name' => $career,
             'semester_number' => $semesterNumber,
             'group_letter_key' => $groupLetter,
@@ -535,9 +534,9 @@ class GrupoRosterImportService
                 }
             }
 
-            $required = ['PERIODO', 'CARRERA', 'SEMESTRE', 'GRUPO', 'MATRICULA', 'APELLIDO PATERNO', 'APELLIDO MATERNO', 'NOMBRES', 'GENERO'];
+            $required = ['MATRICULA', 'APELLIDO PATERNO', 'APELLIDO MATERNO', 'NOMBRES', 'GENERO'];
             if (array_diff($required, array_keys($headers))) {
-                throw ValidationException::withMessages(['archivo' => 'La plantilla de '.$filename.' requiere periodo, carrera, semestre, grupo, matrícula, apellidos, nombres y género.']);
+                throw ValidationException::withMessages(['archivo' => 'El archivo '.$filename.' requiere matrícula, apellidos, nombres y género.']);
             }
 
             $semesterMap = [
@@ -553,7 +552,7 @@ class GrupoRosterImportService
             $seen = [];
             for ($row = 2; $row <= $info['totalRows']; $row++) {
                 foreach (array_keys($metadata) as $key) {
-                    $value = trim((string) $sheet->getCell([$headers[$key], $row])->getFormattedValue());
+                    $value = isset($headers[$key]) ? trim((string) $sheet->getCell([$headers[$key], $row])->getFormattedValue()) : '';
                     if ($value !== '') {
                         $metadata[$key] = $value;
                     }
@@ -567,15 +566,10 @@ class GrupoRosterImportService
                 }
 
                 $periodCode = strtoupper(trim($metadata['PERIODO']));
-                if (! preg_match('/^(\d{4})([AB])$/', $periodCode, $periodMatch)) {
-                    throw ValidationException::withMessages(['archivo' => 'La fila '.$row.' de '.$filename.' no tiene un periodo como 2026B.']);
-                }
+                preg_match('/^(\d{4}[AB])$/', $periodCode, $periodMatch);
                 $semesterKey = $this->normalize($metadata['SEMESTRE']);
                 $semesterNumber = $semesterMap[$semesterKey] ?? null;
                 $groupLetter = strtoupper(trim($metadata['GRUPO']));
-                if (! $semesterNumber || ! preg_match('/^[A-Z]$/', $groupLetter) || trim($metadata['CARRERA']) === '') {
-                    throw ValidationException::withMessages(['archivo' => 'Completa periodo, carrera, semestre y grupo en la fila '.$row.' de '.$filename.'.']);
-                }
 
                 $gender = match ($this->normalize($value('GENERO'))) {
                     'MASCULINO', 'M' => 0,
@@ -620,7 +614,7 @@ class GrupoRosterImportService
                 }
 
                 $students[] = $student + [
-                    'period_code' => $periodMatch[1].$periodMatch[2],
+                    'period_code' => strtoupper($periodMatch[1] ?? $periodCode),
                     'career_name' => trim($metadata['CARRERA']),
                     'semester_number' => $semesterNumber,
                     'group_letter_key' => $groupLetter,
@@ -675,14 +669,12 @@ class GrupoRosterImportService
                 $sheet['group_letter_key'],
             ]);
             $signature = hash('sha256', json_encode($sheet['students'], JSON_UNESCAPED_UNICODE));
-            if (isset($byGroup[$key])) {
-                if ($byGroup[$key] !== $signature) {
-                    throw ValidationException::withMessages(['archivo' => 'Hay más de una lista distinta para el mismo grupo '.$sheet['career_name'].' · semestre '.$sheet['semester_number'].' · grupo '.$sheet['group_letter_key'].'.']);
-                }
+            $duplicateKey = $key.'|'.$signature;
+            if (isset($byGroup[$duplicateKey])) {
                 $this->duplicateCount++;
                 continue;
             }
-            $byGroup[$key] = $signature;
+            $byGroup[$duplicateKey] = true;
             $unique[] = $sheet;
         }
 
@@ -711,16 +703,14 @@ class GrupoRosterImportService
     {
         $normalized = $this->normalize($name);
         $match = $items->first(fn ($item) => $this->normalize((string) $item->nombre) === $normalized);
-        if (! $match) {
-            throw ValidationException::withMessages(['archivo' => 'No se encontró la '.$catalog.' «'.$name.'» en el catálogo. Agrégala y vuelve a importar.']);
-        }
-
         return $match;
     }
 
-    private function resolvePeriod(string $code, $periods, ?int $periodOverride): PeriodoEscolar
+    private function resolvePeriod(string $code, $periods, ?int $periodOverride): ?PeriodoEscolar
     {
-        preg_match('/^(\d{4})([AB])$/', $code, $match);
+        if (! preg_match('/^(\d{4})([AB])$/', $code, $match)) {
+            return null;
+        }
         $year = $match[1];
         $letter = $match[2];
         $matches = $periods->filter(function (PeriodoEscolar $period) use ($year, $letter): bool {
@@ -736,28 +726,26 @@ class GrupoRosterImportService
         if ($periodOverride) {
             $selected = $periods->firstWhere('id', $periodOverride);
             if (! $selected || ! $matches->contains('id', $selected->id)) {
-                throw ValidationException::withMessages(['id_periodo' => 'El periodo elegido no corresponde al código '.$code.' que viene en las listas.']);
+                return null;
             }
 
             return $selected;
         }
         if ($matches->count() !== 1) {
-            $message = $matches->isEmpty()
-                ? 'No existe un periodo escolar de catálogo que coincida con '.$code.'. Créalo en Catálogos antes de importar.'
-                : 'Hay varios periodos que coinciden con '.$code.'. Selecciona el destino en el formulario para continuar.';
-            throw ValidationException::withMessages(['id_periodo' => $message]);
+            return null;
         }
 
         return $matches->first();
     }
 
-    private function validatePeriodSemester(PeriodoEscolar $period, int $semester): void
+    private function validatePeriodSemester(PeriodoEscolar $period, ?int $semester): bool
     {
+        if (! $semester) {
+            return false;
+        }
         $letter = strtoupper((string) $period->letra_periodo);
         $allowed = $letter === 'A' ? [2, 4, 6] : ($letter === 'B' ? [1, 3, 5] : range(1, 6));
-        if (! in_array($semester, $allowed, true)) {
-            throw ValidationException::withMessages(['archivo' => 'El semestre '.$semester.' no corresponde al bloque '.$letter.' del periodo '.$period->nombre.'.']);
-        }
+        return in_array($semester, $allowed, true);
     }
 
     private function normalize(string $value): string
