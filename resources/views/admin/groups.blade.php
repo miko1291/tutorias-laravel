@@ -104,16 +104,16 @@
     <section class="card admin-roster-import">
         <div class="card-header">
             <div><strong>Importar grupos y listas</strong><small>Selecciona directamente los archivos descargados del portal escolar. Detectaremos periodo, carrera, semestre y letra de cada grupo.</small></div>
-            <span class="admin-resource__step"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Carga automática</span>
+            <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.groups.import.template') }}"><i class="fas fa-download" aria-hidden="true"></i> Descargar formato</a>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('admin.groups.import.start') }}" enctype="multipart/form-data" class="admin-roster-import__form" data-stage-endpoint="{{ route('admin.groups.import.stage') }}" data-start-endpoint="{{ route('admin.groups.import.start') }}">
                 @csrf
                 <div class="form-row align-items-end">
                     <div class="form-group col-md-5">
-                        <label for="roster-files">Listas del portal escolar</label>
-                        <input class="form-control-file" id="roster-files" type="file" name="archivos[]" accept=".xls,application/vnd.ms-excel" multiple required>
-                        <small class="form-text text-muted">Selecciona todas las listas .xls a la vez. Puedes elegir hasta 100 archivos.</small>
+                        <label for="roster-files">Listas del portal o archivo de plantilla</label>
+                        <input class="form-control-file" id="roster-files" type="file" name="archivos[]" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple required>
+                        <small class="form-text text-muted">Sube los .xls originales del portal o usa el formato .xlsx descargable. Puedes seleccionar hasta 100 archivos.</small>
                         @error('archivos')<small class="text-danger d-block">{{ $message }}</small>@enderror
                     </div>
                     <div class="form-group col-md-4">

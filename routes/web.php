@@ -68,6 +68,7 @@ Route::middleware(['auth', 'session.idle'])->group(function () {
         Route::post('/admin/tutors/{id}/save', [AdminController::class, 'saveTutor']);
         Route::post('/admin/tutors/{id}/delete', [AdminController::class, 'deleteTutor']);
         Route::get('/admin/groups', [AdminController::class, 'groups']);
+        Route::get('/admin/groups/import/template', [GrupoImportController::class, 'template'])->name('admin.groups.import.template');
         Route::post('/admin/groups/import/stage', [GrupoImportController::class, 'stage'])->name('admin.groups.import.stage');
         Route::post('/admin/groups/import/start', [GrupoImportController::class, 'start'])->name('admin.groups.import.start');
         Route::post('/admin/groups/import/{token}/continue', [GrupoImportController::class, 'continue'])->name('admin.groups.import.continue');

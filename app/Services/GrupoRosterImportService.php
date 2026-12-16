@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use ZipArchive;
 
 class GrupoRosterImportService
@@ -147,7 +149,7 @@ class GrupoRosterImportService
                     'matricula' => $studentData['matricula'],
                     'genero' => $studentData['genero'],
                     'id_grupo' => $studentData['id_grupo'],
-                ]);
+                ] + array_intersect_key($studentData, array_flip(['correo', 'telefono', 'fecha_nac', 'ciudad'])));
                 $student->save();
 
                 if (! $student->id_user) {
@@ -254,8 +256,8 @@ class GrupoRosterImportService
         $knownHashes = array_fill_keys(array_column($manifest['files'], 'sha256'), true);
         $seenInThisBatch = [];
         foreach ($uploads as $upload) {
-            if (! $upload instanceof UploadedFile || strtolower($upload->getClientOriginalExtension()) !== 'xls') {
-                throw ValidationException::withMessages(['archivos' => 'Selecciona archivos .xls exportados desde el portal escolar.']);
+            if (! $upload instanceof UploadedFile || ! in_array(strtolower($upload->getClientOriginalExtension()), ['xls', 'xlsx'], true)) {
+                throw ValidationException::withMessages(['archivos' => 'Selecciona archivos .xls del portal o .xlsx de la plantilla.']);
             }
             $sha = hash_file('sha256', $upload->getRealPath());
             if (isset($seenInThisBatch[$sha])) {
@@ -270,7 +272,8 @@ class GrupoRosterImportService
                 throw ValidationException::withMessages(['archivos' => 'Se admiten hasta '.self::MAX_FILES.' listas en una importación.']);
             }
 
-            $path = 'group-import-staging/'.$token.'/'.Str::uuid().'.xls';
+            $extension = strtolower($upload->getClientOriginalExtension());
+            $path = 'group-import-staging/'.$token.'/'.Str::uuid().'.'.$extension;
             if (! $disk->putFileAs(dirname($path), $upload, basename($path))) {
                 throw ValidationException::withMessages(['archivos' => 'No se pudo guardar temporalmente una de las listas. Intenta de nuevo.']);
             }
@@ -341,7 +344,7 @@ class GrupoRosterImportService
             if (! is_string($name) || str_ends_with($name, '/')) {
                 continue;
             }
-            if (strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'xls') {
+            if (! in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['xls', 'xlsx'], true)) {
                 continue;
             }
 
@@ -354,16 +357,18 @@ class GrupoRosterImportService
                 throw ValidationException::withMessages(['archivo' => 'El contenido total del ZIP no puede superar 50 MB descomprimido.']);
             }
             $content = $zip->getFromIndex($index);
-            if (! is_string($content) || stripos($content, '<html') === false) {
-                throw ValidationException::withMessages(['archivo' => 'El archivo '.$name.' no tiene el formato de lista exportada esperado.']);
+            if (! is_string($content) || $content === '') {
+                throw ValidationException::withMessages(['archivo' => 'No se pudo leer el archivo '.$name.'.']);
             }
 
-            $sheet = $this->parseSheet($content, basename($name));
-            $totalStudents += count($sheet['students']);
-            if ($totalStudents > self::MAX_STUDENTS) {
-                throw ValidationException::withMessages(['archivo' => 'El ZIP supera el límite de '.number_format(self::MAX_STUDENTS).' alumnos.']);
+            $parsedSheets = $this->parseSheet($content, basename($name));
+            foreach (array_is_list($parsedSheets) ? $parsedSheets : [$parsedSheets] as $sheet) {
+                $totalStudents += count($sheet['students']);
+                if ($totalStudents > self::MAX_STUDENTS) {
+                    throw ValidationException::withMessages(['archivo' => 'El archivo supera el límite de '.number_format(self::MAX_STUDENTS).' alumnos.']);
+                }
+                $sheets[] = $sheet;
             }
-            $sheets[] = $sheet;
         }
 
         return $sheets;
@@ -371,6 +376,10 @@ class GrupoRosterImportService
 
     private function parseSheet(string $html, string $filename): array
     {
+        if (stripos($html, '<html') === false) {
+            return $this->parseSpreadsheet($html, $filename);
+        }
+
         $previous = libxml_use_internal_errors(true);
         $document = new \DOMDocument;
         $loaded = $document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
@@ -480,6 +489,177 @@ class GrupoRosterImportService
         }
 
         return '';
+    }
+
+    /** Read the standard .xlsx template with group metadata in each row. */
+    private function parseSpreadsheet(string $content, string $filename): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'grupo-import-');
+        if ($path === false || file_put_contents($path, $content) === false) {
+            throw ValidationException::withMessages(['archivo' => 'No se pudo preparar el archivo '.$filename.'.']);
+        }
+
+        $book = null;
+        try {
+            $type = IOFactory::identify($path, ['Xls', 'Xlsx']);
+            $reader = IOFactory::createReader($type);
+            $reader->setReadDataOnly(true);
+            $info = $reader->listWorksheetInfo($path)[0] ?? null;
+            if (! $info || $info['totalRows'] > self::MAX_STUDENTS + 1 || $info['totalColumns'] > 30) {
+                throw ValidationException::withMessages(['archivo' => 'El archivo '.$filename.' supera los límites de filas o columnas.']);
+            }
+            $reader->setLoadSheetsOnly($info['worksheetName']);
+            $book = $reader->load($path);
+            $sheet = $book->getSheet(0);
+            $headers = [];
+            $aliases = [
+                'PERIODO ESCOLAR' => 'PERIODO', 'PERIODO' => 'PERIODO',
+                'CARRERA' => 'CARRERA', 'SEMESTRE' => 'SEMESTRE',
+                'GRUPO LETRA' => 'GRUPO', 'GRUPO' => 'GRUPO',
+                'MATRICULA' => 'MATRICULA',
+                'APELLIDOP' => 'APELLIDO PATERNO', 'APELLIDO PATERNO' => 'APELLIDO PATERNO',
+                'APELLIDOM' => 'APELLIDO MATERNO', 'APELLIDO MATERNO' => 'APELLIDO MATERNO',
+                'NOMBRES' => 'NOMBRES', 'GENERO' => 'GENERO',
+                'CORREO' => 'CORREO', 'TELEFONO' => 'TELEFONO',
+                'FECHA NAC' => 'FECHA NAC', 'FECHA NACIMIENTO' => 'FECHA NAC',
+                'CIUDAD' => 'CIUDAD',
+            ];
+            for ($column = 1; $column <= $info['totalColumns']; $column++) {
+                $header = $this->normalizeHeader((string) $sheet->getCell([$column, 1])->getFormattedValue());
+                $key = $aliases[$header] ?? null;
+                if ($key) {
+                    if (isset($headers[$key])) {
+                        throw ValidationException::withMessages(['archivo' => 'La columna '.$key.' está repetida en '.$filename.'.']);
+                    }
+                    $headers[$key] = $column;
+                }
+            }
+
+            $required = ['PERIODO', 'CARRERA', 'SEMESTRE', 'GRUPO', 'MATRICULA', 'APELLIDO PATERNO', 'APELLIDO MATERNO', 'NOMBRES', 'GENERO'];
+            if (array_diff($required, array_keys($headers))) {
+                throw ValidationException::withMessages(['archivo' => 'La plantilla de '.$filename.' requiere periodo, carrera, semestre, grupo, matrícula, apellidos, nombres y género.']);
+            }
+
+            $semesterMap = [
+                '1' => 1, 'PRIMER SEMESTRE' => 1,
+                '2' => 2, 'SEGUNDO SEMESTRE' => 2,
+                '3' => 3, 'TERCER SEMESTRE' => 3,
+                '4' => 4, 'CUARTO SEMESTRE' => 4,
+                '5' => 5, 'QUINTO SEMESTRE' => 5,
+                '6' => 6, 'SEXTO SEMESTRE' => 6,
+            ];
+            $metadata = ['PERIODO' => '', 'CARRERA' => '', 'SEMESTRE' => '', 'GRUPO' => ''];
+            $students = [];
+            $seen = [];
+            for ($row = 2; $row <= $info['totalRows']; $row++) {
+                foreach (array_keys($metadata) as $key) {
+                    $value = trim((string) $sheet->getCell([$headers[$key], $row])->getFormattedValue());
+                    if ($value !== '') {
+                        $metadata[$key] = $value;
+                    }
+                }
+                $value = fn (string $key): string => isset($headers[$key])
+                    ? trim((string) $sheet->getCell([$headers[$key], $row])->getFormattedValue())
+                    : '';
+                $matricula = $value('MATRICULA');
+                if ($matricula === '' && $value('NOMBRES') === '' && $value('APELLIDO PATERNO') === '') {
+                    continue;
+                }
+
+                $periodCode = strtoupper(trim($metadata['PERIODO']));
+                if (! preg_match('/^(\d{4})([AB])$/', $periodCode, $periodMatch)) {
+                    throw ValidationException::withMessages(['archivo' => 'La fila '.$row.' de '.$filename.' no tiene un periodo como 2026B.']);
+                }
+                $semesterKey = $this->normalize($metadata['SEMESTRE']);
+                $semesterNumber = $semesterMap[$semesterKey] ?? null;
+                $groupLetter = strtoupper(trim($metadata['GRUPO']));
+                if (! $semesterNumber || ! preg_match('/^[A-Z]$/', $groupLetter) || trim($metadata['CARRERA']) === '') {
+                    throw ValidationException::withMessages(['archivo' => 'Completa periodo, carrera, semestre y grupo en la fila '.$row.' de '.$filename.'.']);
+                }
+
+                $gender = match ($this->normalize($value('GENERO'))) {
+                    'MASCULINO', 'M' => 0,
+                    'FEMENINO', 'F' => 1,
+                    default => null,
+                };
+                $student = [
+                    'matricula' => $matricula,
+                    'apellidop' => $value('APELLIDO PATERNO'),
+                    'apellidom' => $value('APELLIDO MATERNO'),
+                    'nombres' => $value('NOMBRES'),
+                    'genero' => $gender,
+                ];
+                if ($matricula === '' || $student['apellidop'] === '' || $student['apellidom'] === '' || $student['nombres'] === '' || $gender === null) {
+                    throw ValidationException::withMessages(['archivo' => 'La fila '.$row.' de '.$filename.' contiene datos incompletos o género no reconocido.']);
+                }
+                $normalizedId = mb_strtolower($matricula);
+                if (isset($seen[$normalizedId])) {
+                    throw ValidationException::withMessages(['archivo' => 'La matrícula '.$matricula.' aparece más de una vez en '.$filename.'.']);
+                }
+                $seen[$normalizedId] = true;
+
+                foreach (['CORREO' => 'correo', 'TELEFONO' => 'telefono', 'CIUDAD' => 'ciudad'] as $column => $field) {
+                    $optional = $value($column);
+                    if ($optional !== '') {
+                        $student[$field] = $optional;
+                    }
+                }
+                if (isset($headers['FECHA NAC'])) {
+                    $cell = $sheet->getCell([$headers['FECHA NAC'], $row]);
+                    $date = $cell->getValue();
+                    if ($date instanceof \DateTimeInterface) {
+                        $student['fecha_nac'] = $date->format('Y-m-d');
+                    } elseif (is_numeric($date) && ExcelDate::isDateTime($cell)) {
+                        $student['fecha_nac'] = ExcelDate::excelToDateTimeObject((float) $date)->format('Y-m-d');
+                    } elseif ($value('FECHA NAC') !== '') {
+                        $student['fecha_nac'] = $value('FECHA NAC');
+                        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $student['fecha_nac'])) {
+                            throw ValidationException::withMessages(['archivo' => 'La fecha de nacimiento de la fila '.$row.' debe tener formato AAAA-MM-DD.']);
+                        }
+                    }
+                }
+
+                $students[] = $student + [
+                    'period_code' => $periodMatch[1].$periodMatch[2],
+                    'career_name' => trim($metadata['CARRERA']),
+                    'semester_number' => $semesterNumber,
+                    'group_letter_key' => $groupLetter,
+                ];
+            }
+
+            if (! $students) {
+                throw ValidationException::withMessages(['archivo' => 'La plantilla '.$filename.' no contiene alumnos.']);
+            }
+
+            $groups = [];
+            foreach ($students as $student) {
+                $key = implode('|', [$student['period_code'], $this->normalize($student['career_name']), $student['semester_number'], $student['group_letter_key']]);
+                $groups[$key] ??= [
+                    'period_code' => $student['period_code'],
+                    'career_name' => $student['career_name'],
+                    'semester_number' => $student['semester_number'],
+                    'group_letter_key' => $student['group_letter_key'],
+                    'students' => [],
+                    'filename' => $filename,
+                ];
+                unset($student['period_code'], $student['career_name'], $student['semester_number'], $student['group_letter_key']);
+                $groups[$key]['students'][] = $student;
+            }
+
+            return array_values($groups);
+        } catch (ValidationException $exception) {
+            throw $exception;
+        } catch (\Throwable $exception) {
+            throw ValidationException::withMessages(['archivo' => 'No se pudo leer la plantilla '.$filename.'. Descarga una nueva y vuelve a intentarlo.']);
+        } finally {
+            $book?->disconnectWorksheets();
+            @unlink($path);
+        }
+    }
+
+    private function normalizeHeader(string $value): string
+    {
+        return $this->normalize(str_replace(['_', '-'], ' ', $value));
     }
 
     private function removeDuplicateSheets(array $sheets): array
