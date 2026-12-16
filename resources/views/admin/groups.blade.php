@@ -147,7 +147,14 @@
             <div class="card-body">
                 <div class="admin-import-progress__heading"><div><strong>Importando listas escolares</strong><span id="group-import-status">{{ $importStatus['completed'] ? 'Importación completa.' : 'Procesando alumnos y creando sus cuentas…' }}</span></div><b id="group-import-count">{{ number_format($importStatus['processed']) }} / {{ number_format($importStatus['total']) }}</b></div>
                 <progress id="group-import-bar" max="{{ max(1, $importStatus['total']) }}" value="{{ $importStatus['processed'] }}" aria-label="Progreso de importación"></progress>
-                <p class="admin-import-progress__result" id="group-import-result" aria-live="polite">{{ $importStatus['completed'] ? 'Grupos creados: '.$importStatus['results']['groups_created'].' · Reutilizados: '.$importStatus['results']['groups_reused'].' · Alumnos nuevos: '.$importStatus['results']['students_created'].' · Actualizados: '.$importStatus['results']['students_updated'].($importStatus['results']['duplicate_files'] ? ' · Duplicados omitidos: '.$importStatus['results']['duplicate_files'] : '') : 'No cierres esta pestaña mientras termina. Si recargas, continuará desde donde quedó.' }}</p>
+                <p class="admin-import-progress__result" id="group-import-result" aria-live="polite">
+                    @if($importStatus['completed'])
+                        Grupos creados: {{ $importStatus['results']['groups_created'] }} · Reutilizados: {{ $importStatus['results']['groups_reused'] }} · Alumnos nuevos: {{ $importStatus['results']['students_created'] }} · Actualizados: {{ $importStatus['results']['students_updated'] }} · Sin grupo para revisar: {{ $importStatus['results']['students_unassigned'] }}{{ $importStatus['results']['duplicate_files'] ? ' · Archivos repetidos omitidos: '.$importStatus['results']['duplicate_files'] : '' }}
+                    @else
+                        @if($importStatus['results']['students_unassigned'] > 0){{ $importStatus['results']['students_unassigned'] }} matrículas aparecen en más de un grupo; esos alumnos quedarán sin grupo para que puedas revisarlos. @endif
+                        No cierres esta pestaña mientras termina. Si recargas, continuará desde donde quedó.
+                    @endif
+                </p>
                 <input type="hidden" id="group-import-csrf" value="{{ csrf_token() }}">
             </div>
         </section>
@@ -292,7 +299,7 @@
 
                 const stats = data.results;
                 status.textContent = 'Importación completa.';
-                result.textContent = `Grupos creados: ${number(stats.groups_created)} · Reutilizados: ${number(stats.groups_reused)} · Alumnos nuevos: ${number(stats.students_created)} · Actualizados: ${number(stats.students_updated)}${stats.duplicate_files ? ` · Duplicados omitidos: ${number(stats.duplicate_files)}` : ''}`;
+                result.textContent = `Grupos creados: ${number(stats.groups_created)} · Reutilizados: ${number(stats.groups_reused)} · Alumnos nuevos: ${number(stats.students_created)} · Actualizados: ${number(stats.students_updated)} · Sin grupo para revisar: ${number(stats.students_unassigned)}${stats.duplicate_files ? ` · Archivos repetidos omitidos: ${number(stats.duplicate_files)}` : ''}`;
                 importPanel.classList.add('is-complete');
                 importPanel.dataset.completed = '1';
                 const url = new URL(window.location.href);

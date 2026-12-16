@@ -46,7 +46,7 @@ class GrupoRosterImportService
         }
 
         $sheets = $this->removeDuplicateSheets($sheets);
-        $this->validateUniqueEnrollments($sheets);
+        $conflictingEnrollments = $this->findConflictingEnrollments($sheets);
 
         $periods = PeriodoEscolar::with('ciclo')->get();
         foreach ($sheets as &$sheet) {
@@ -67,7 +67,7 @@ class GrupoRosterImportService
         }
         unset($sheet);
 
-        $plan = DB::transaction(function () use ($sheets): array {
+        $plan = DB::transaction(function () use ($sheets, $conflictingEnrollments): array {
             $plan = [
                 'groups_created' => 0,
                 'groups_reused' => 0,
@@ -75,7 +75,9 @@ class GrupoRosterImportService
                 'files' => count($sheets),
                 'students_created' => 0,
                 'students_updated' => 0,
+                'students_unassigned' => count($conflictingEnrollments),
                 'students' => [],
+                'seen_enrollments' => [],
             ];
 
             foreach ($sheets as $sheet) {
@@ -94,10 +96,17 @@ class GrupoRosterImportService
                 }
 
                 foreach ($sheet['students'] as $studentData) {
-                    $studentData['id_grupo'] = (int) $group->id;
+                    $key = mb_strtolower($studentData['matricula']);
+                    if (isset($plan['seen_enrollments'][$key])) {
+                        continue;
+                    }
+                    $plan['seen_enrollments'][$key] = true;
+                    $studentData['id_grupo'] = isset($conflictingEnrollments[$key]) ? 0 : (int) $group->id;
                     $plan['students'][] = $studentData;
                 }
             }
+
+            unset($plan['seen_enrollments']);
 
             return $plan;
         });
@@ -109,7 +118,12 @@ class GrupoRosterImportService
         $plan['completed'] = false;
         Storage::disk('local')->put($this->planPath($token), json_encode($plan, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 
-        return ['token' => $token, 'total' => $plan['total'], 'groups' => $plan['groups_created'] + $plan['groups_reused']];
+        return [
+            'token' => $token,
+            'total' => $plan['total'],
+            'groups' => $plan['groups_created'] + $plan['groups_reused'],
+            'unassigned' => $plan['students_unassigned'],
+        ];
     }
 
     /** Import a small number of students per request to avoid web timeouts during password hashing. */
@@ -187,6 +201,7 @@ class GrupoRosterImportService
                 'groups_reused' => (int) $plan['groups_reused'],
                 'students_created' => (int) $plan['students_created'],
                 'students_updated' => (int) $plan['students_updated'],
+                'students_unassigned' => (int) $plan['students_unassigned'],
                 'duplicate_files' => (int) $plan['duplicate_files'],
                 'files' => (int) $plan['files'],
             ],
@@ -494,18 +509,22 @@ class GrupoRosterImportService
         return $unique;
     }
 
-    private function validateUniqueEnrollments(array $sheets): void
+    private function findConflictingEnrollments(array $sheets): array
     {
         $enrollments = [];
         foreach ($sheets as $sheet) {
+            $groupName = $sheet['career_name'].' · Semestre '.$sheet['semester_number'].' · Grupo '.$sheet['group_letter_key'];
             foreach ($sheet['students'] as $student) {
                 $key = mb_strtolower($student['matricula']);
-                if (isset($enrollments[$key])) {
-                    throw ValidationException::withMessages(['archivo' => 'Una matrícula aparece en más de un grupo. Revisa las listas antes de importar.']);
-                }
-                $enrollments[$key] = true;
+                $enrollments[$key] ??= ['matricula' => $student['matricula'], 'groups' => []];
+                $enrollments[$key]['groups'][$groupName] = true;
             }
         }
+
+        return array_fill_keys(array_keys(array_filter(
+            $enrollments,
+            fn (array $item): bool => count($item['groups']) > 1,
+        )), true);
     }
 
     private function findCatalog($items, string $name, string $catalog): mixed
