@@ -14,14 +14,12 @@
     </div>
 
     <div class="admin-resource__layout {{ $editGroup ? 'is-editing' : 'is-creating' }}">
-        <section class="card admin-resource__form">
-            <div class="card-header">
-                <div>
-                    <strong>{{ $editGroup ? 'Editar grupo' : 'Crear grupo' }}</strong>
-                    <small>{{ $editGroup ? 'Actualiza la asignación académica y el tutor responsable.' : 'Define el periodo, la carrera y el grupo tutorial.' }}</small>
-                </div>
-                @unless($editGroup)<span class="admin-resource__step">Nuevo grupo</span>@endunless
-            </div>
+        <details class="card admin-resource__form admin-group-create" @if($editGroup) open @endif>
+            <summary class="card-header admin-group-create__summary">
+                <span class="admin-group-create__icon"><i class="fas {{ $editGroup ? 'fa-pen' : 'fa-plus' }}" aria-hidden="true"></i></span>
+                <span class="admin-group-create__copy"><strong>{{ $editGroup ? 'Editar grupo' : 'Crear grupo' }}</strong><small>{{ $editGroup ? 'Actualiza la asignación académica y el tutor responsable.' : 'Abre el formulario para definir periodo, carrera, semestre y tutor.' }}</small></span>
+                <span class="admin-group-create__action">{{ $editGroup ? 'Formulario de edición' : 'Nuevo grupo' }} <i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+            </summary>
             <div class="card-body">
                 <form method="POST" action="{{ url($editGroup ? '/admin/groups/'.$editGroup->id.'/save' : '/admin/groups/save') }}" data-existing-period="{{ $editGroup?->id_periodo }}" data-existing-semester="{{ $editGroup?->id_semestre }}">
                     @csrf
@@ -33,7 +31,7 @@
                             'id_grupoLetra' => ['label' => 'Letra', 'items' => $letras],
                             'id_tutor' => ['label' => 'Tutor', 'items' => $tutores],
                         ] as $field => $definition)
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-6 admin-group-field admin-group-field--{{ $field }}">
                                 <label for="{{ $field }}">{{ $definition['label'] }}</label>
                                 <select id="{{ $field }}" class="form-control" name="{{ $field }}" {{ $field !== 'id_tutor' ? 'required' : '' }}>
                                     <option value="">{{ $field === 'id_tutor' ? 'Sin tutor asignado' : 'Selecciona una opción' }}</option>
@@ -56,7 +54,7 @@
                     </div>
                 </form>
             </div>
-        </section>
+        </details>
 
         @if($editGroup)
         <section class="card admin-resource__form">
@@ -206,6 +204,8 @@
 .admin-roster-import{margin:0 0 22px;overflow:hidden}.admin-roster-import .card-body{padding:22px 24px}.admin-roster-import__form .form-row{margin-bottom:0}.admin-roster-import__form .form-group{margin-bottom:0}.admin-roster-import__form .form-control-file{display:block;width:100%;min-height:42px;padding:9px;border:1px solid #d4e0eb;border-radius:7px;background:#fff;color:#51687c}.admin-roster-import__submit .btn{min-height:42px}.admin-roster-import__note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border:1px solid #dce9f4;border-radius:8px;background:#f5f9fc;color:#5d7185;font-size:.84rem;line-height:1.5}.admin-roster-import__note i{margin-top:3px;color:#286c9f}@media(max-width:600px){.admin-roster-import .card-body{padding:18px}.admin-roster-import__submit{margin-top:14px}}
 .admin-import-progress{margin:0 0 22px;border-color:#a9c9e2}.admin-import-progress .card-body{padding:20px 24px}.admin-import-progress__heading{display:flex;justify-content:space-between;gap:15px;color:#194a70}.admin-import-progress__heading span{display:block;margin-top:4px;color:#667b90}.admin-import-progress progress{display:block;width:100%;height:14px;margin:16px 0 10px;overflow:hidden;border:0;border-radius:999px;background:#e5edf4;accent-color:#236b9e}.admin-import-progress progress::-webkit-progress-bar{background:#e5edf4;border-radius:999px}.admin-import-progress progress::-webkit-progress-value{background:#236b9e;border-radius:999px}.admin-import-progress progress::-moz-progress-bar{background:#236b9e;border-radius:999px}.admin-import-progress__result{margin:0;color:#687c90;font-size:.86rem}.admin-import-progress.is-complete{border-color:#a9d8bd}.admin-import-progress.is-complete progress{accent-color:#258455}@media(max-width:600px){.admin-import-progress__heading{display:block}.admin-import-progress__heading>b{display:block;margin-top:8px}}
 .admin-roster-upload{margin-top:18px;padding:14px 16px;border:1px solid #dce9f4;border-radius:8px;background:#f8fbfd}.admin-roster-upload__heading{display:flex;justify-content:space-between;gap:10px;color:#315675}.admin-roster-upload__heading span{color:#6b7f92}.admin-roster-upload progress{display:block;width:100%;height:12px;margin:12px 0 6px;accent-color:#236b9e}.admin-roster-upload[hidden]{display:none}
+.admin-group-create{overflow:hidden;border-radius:12px;box-shadow:0 4px 14px rgba(24,57,84,.045)}.admin-group-create>summary{list-style:none;cursor:pointer;user-select:none}.admin-group-create>summary::-webkit-details-marker{display:none}.admin-group-create__summary{display:flex;justify-content:flex-start!important;gap:14px!important;min-height:82px;padding:16px 20px!important;background:#fff!important;border:0!important}.admin-group-create__summary:hover{background:#f8fbfe!important}.admin-group-create__icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#eaf2f9;color:#15598a}.admin-group-create__copy{flex:1;min-width:0}.admin-group-create__copy strong{color:#123e63}.admin-group-create__copy small{margin-top:4px!important}.admin-group-create__action{display:flex;align-items:center;gap:12px;padding:9px 13px;border:1px solid #d6e2ed;border-radius:8px;background:#f8fbfd;color:#164d77;font-size:.84rem;font-weight:700;white-space:nowrap}.admin-group-create[open] .admin-group-create__action{background:#eaf2f9;border-color:#c7d9e8}.admin-group-create__action i{transition:transform .2s}.admin-group-create[open] .admin-group-create__action i{transform:rotate(180deg)}.admin-group-create .card-body{padding:22px 24px!important;border-top:1px solid #e6edf3}.admin-resource__layout.is-creating .admin-group-create .form-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-bottom:4px}.admin-group-field--id_periodo,.admin-group-field--id_carrera,.admin-group-field--id_semestre{grid-column:span 2}.admin-group-field--id_grupoLetra,.admin-group-field--id_tutor{grid-column:span 3}.admin-group-create .form-control{min-height:44px}.admin-group-create .form-text{min-height:1.3em}.admin-group-create .admin-resource__form-actions{padding-top:16px}.admin-group-create .admin-resource__form-actions .btn{min-height:42px}@media(max-width:1100px){.admin-resource__layout.is-creating .admin-group-create .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-group-field--id_periodo,.admin-group-field--id_carrera,.admin-group-field--id_semestre,.admin-group-field--id_grupoLetra,.admin-group-field--id_tutor{grid-column:span 1}}@media(max-width:600px){.admin-group-create__summary{gap:10px!important;padding:14px!important}.admin-group-create__icon{flex-basis:36px;height:36px}.admin-group-create__action{padding:8px;font-size:0}.admin-group-create__action i{font-size:.8rem}.admin-group-create .card-body{padding:16px!important}}
+@media(max-width:600px){.admin-resource__layout.is-creating .admin-group-create .form-row{grid-template-columns:1fr}}
 </style>
 @endpush
 
