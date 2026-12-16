@@ -310,6 +310,10 @@ class AdminController extends Controller
     public function saveUser(Request $request, ?int $id = null): RedirectResponse
     {
         $user = $id ? User::findOrFail($id) : new User;
+        $isRoot = $user->exists && $user->username === 'root';
+        if ($isRoot) {
+            $request->merge(['username' => 'root', 'status' => User::STATUS_ACTIVE, 'role' => 'admin']);
+        }
         $data = $request->validate([
             'username' => ['required', 'string', 'max:255', 'unique:user,username'.($id ? ','.$id : '')],
             'email' => ['required', 'email', 'max:255'],
@@ -340,7 +344,12 @@ class AdminController extends Controller
 
     public function deleteUser(int $id): RedirectResponse
     {
-        User::findOrFail($id)->update(['status' => User::STATUS_DELETED]);
+        $user = User::findOrFail($id);
+        if ($user->username === 'root') {
+            return back()->with('error', 'La cuenta root es el administrador principal del sistema y no se puede desactivar.');
+        }
+
+        $user->update(['status' => User::STATUS_DELETED]);
 
         return back()->with('success', 'Usuario desactivado correctamente.');
     }
