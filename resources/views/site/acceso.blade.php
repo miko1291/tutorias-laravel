@@ -6,7 +6,7 @@
 <div class="auth-page auth-access-page">
     <div class="auth-layout">
         <section class="auth-story"><span class="portal-kicker">Programa Institucional de Tutorías</span><div class="auth-story-logo"><img src="{{ asset('images/tutorias.png') }}" alt="Logo del Programa Institucional de Tutorías del ITSVA"></div><h1>Sistema de tutorías</h1><p>Consulta tu expediente, revisa los avisos y da seguimiento a tus actividades de tutoría.</p></section>
-        <section class="auth-panel" aria-labelledby="access-title"><h2 id="access-title">Bienvenido a Tutorías</h2><p>Elige tu perfil para continuar con tus actividades.</p><div class="auth-roles">
+        <section class="auth-panel" aria-labelledby="access-title"><h2 id="access-title">Bienvenido a Tutorías</h2><p>Selecciona tu tipo de cuenta para ingresar al sistema.</p><div class="auth-roles">
         @foreach([
             ['alumno', 'Alumno', 'Mi perfil, expediente y avisos.', 'mortarboard'],
             ['tutor', 'Tutor', 'Grupos, asistencia y seguimiento.', 'people'],
